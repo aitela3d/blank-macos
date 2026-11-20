@@ -1,0 +1,370 @@
+# UI strings: key ¦ English ¦ Русский
+# Regenerate the String Catalog after editing: swift scripts/gen_strings.swift
+
+# Navigation
+tab.media ¦ Media ¦ Медиа
+tab.text ¦ Text ¦ Текст
+tab.history ¦ History ¦ История
+tab.settings ¦ Settings ¦ Настройки
+
+# Common
+common.details ¦ Details ¦ Подробности
+common.choose ¦ Choose… ¦ Выбрать…
+common.cancel ¦ Cancel ¦ Отмена
+common.ok ¦ OK ¦ OK
+common.close ¦ Close ¦ Закрыть
+
+# Media
+media.empty.title ¦ Drop files or folders here ¦ Перетащите сюда файлы или папки
+media.empty.hint ¦ Photos, RAW, video, audio, PDF and DOCX. Folders are scanned with all subfolders. ¦ Фото, RAW, видео, аудио, PDF и DOCX. Папки просматриваются вместе с вложенными.
+
+# Masking levels
+mask.level.soft ¦ Soft ¦ Мягко
+mask.level.medium ¦ Medium ¦ Средне
+mask.level.hard ¦ Strong ¦ Жёстко
+
+# Text
+text.empty.title ¦ Paste text or drop a file ¦ Вставьте текст или перетащите файл
+text.empty.hint ¦ TXT, MD, DOCX, PDF and EPUB are supported. ¦ Поддерживаются TXT, MD, DOCX, PDF и EPUB.
+
+# History
+history.empty.title ¦ No rewrites yet ¦ Пока нет рерайтов
+history.empty.hint ¦ Finished rewrites will appear here. ¦ Здесь появятся готовые рерайты.
+
+# Settings
+settings.section.general ¦ General ¦ Общие
+settings.language ¦ Interface language ¦ Язык интерфейса
+
+# Bundled tools self-check
+tools.checking ¦ Checking built-in tools… ¦ Проверяю встроенные инструменты…
+tools.ok ¦ All built-in tools work ¦ Все встроенные инструменты работают
+tools.failed.title ¦ Built-in tools are not responding ¦ Встроенные инструменты не отвечают
+tools.failed.message ¦ Cleaning and reading metadata are unavailable. Try reinstalling the app. Your files were not changed. ¦ Чтение и очистка метаданных недоступны. Попробуйте переустановить приложение. Ваши файлы не изменялись.
+tools.not.responding ¦ not responding ¦ не отвечает
+tools.recheck ¦ Check again ¦ Проверить снова
+
+# About
+settings.section.about ¦ About ¦ О приложении
+about.version ¦ Version %@ ¦ Версия %@
+about.description ¦ Works offline. Internet is used only in the Text tab (OpenRouter) and by “Open in Maps”. ¦ Работает без интернета. Сеть используется только во вкладке «Текст» (OpenRouter) и кнопкой «Открыть в Картах».
+about.licenses ¦ Licenses of built-in tools ¦ Лицензии встроенных инструментов
+about.licenses.show ¦ Show in Finder ¦ Показать в Finder
+
+# Media list & metadata panel
+common.add ¦ Add ¦ Добавить
+media.clear.list ¦ Clear list ¦ Очистить список
+media.clear.list.help ¦ Removes files from the list only. Files on disk are not touched. ¦ Убирает файлы только из списка. Файлы на диске не трогаются.
+media.notice.unsupported ¦ Skipped unsupported files: %ld. ¦ Пропущено неподдерживаемых файлов: %ld.
+media.notice.limit ¦ Only the first %ld files were added. ¦ Добавлены только первые %ld файлов.
+media.notice.nothing ¦ No supported files found. ¦ Подходящих файлов не найдено.
+media.error.read ¦ Could not read metadata ¦ Не удалось прочитать метаданные
+media.error.read.hint ¦ The file may be damaged or in an unusual format. It was not changed. ¦ Возможно, файл повреждён или в необычном формате. Он не изменялся.
+media.reveal ¦ Show in Finder ¦ Показать в Finder
+media.remove.from.list ¦ Remove from list ¦ Убрать из списка
+media.count ¦ Files: %ld ¦ Файлов: %ld
+media.selected ¦ selected: %ld ¦ выбрано: %ld
+media.has.gps ¦ Contains GPS coordinates ¦ Есть GPS-координаты
+media.clean ¦ No fields with information ¦ Нет полей с информацией
+media.fields.count.help ¦ Fields with information ¦ Полей с информацией
+media.ai.badge ¦ AI ¦ ИИ
+media.ai.help ¦ Traces of AI generation ¦ Следы генерации ИИ
+media.multi.title ¦ Selected files: %ld ¦ Выбрано файлов: %ld
+media.multi.hint ¦ Actions below apply to all selected files. ¦ Действия ниже применятся ко всем выбранным файлам.
+media.select.title ¦ Select a file ¦ Выберите файл
+media.select.hint ¦ Its metadata will appear here. ¦ Здесь появятся его метаданные.
+media.reading ¦ Reading metadata… ¦ Читаю метаданные…
+media.modified ¦ modified %@ ¦ изменён %@
+media.zero.fields ¦ 0 fields with information left ¦ Осталось 0 полей с информацией
+media.fields.with.info ¦ Fields with information: %ld ¦ Полей с информацией: %ld
+media.gps.title ¦ GPS coordinates ¦ GPS-координаты
+media.open.maps ¦ Open in Maps ¦ Открыть в Картах
+media.section.important ¦ Important ¦ Главное
+media.section.secondary ¦ Secondary ¦ Второстепенное
+media.section.technical ¦ Technical ¦ Технические
+media.technical.hint ¦ Technical, needed for the file to work. ¦ Технические, необходимы для работы файла.
+media.section.xattr ¦ macOS extended attributes ¦ Расширенные атрибуты macOS
+media.xattr.protected ¦ system, cannot be removed ¦ системный, не удаляется
+media.value.expand ¦ Show all (%ld characters) ¦ Показать полностью (%ld символов)
+media.value.collapse ¦ Collapse ¦ Свернуть
+
+# Actions
+media.boom ¦ Boom ¦ Boom
+media.boom.help ¦ Remove all metadata with information ¦ Удалить все метаданные с информацией
+media.original ¦ Original: ¦ Оригинал:
+media.original.trash ¦ to Trash ¦ в Корзину
+media.original.delete ¦ delete now ¦ удалять сразу
+media.preset.gps ¦ GPS only ¦ Только GPS
+media.preset.gps.help ¦ Remove only location data ¦ Удалить только данные о местоположении
+media.preset.essentials ¦ Keep essentials ¦ Оставить главное
+media.preset.essentials.help ¦ Remove GPS and secondary data, keep the capture date, camera and what is needed to display the file ¦ Удалить GPS и второстепенное, оставить дату съёмки, камеру и необходимое для отображения
+media.target.all ¦ Applies to all files: %ld ¦ Применится ко всем файлам: %ld
+media.target.selected ¦ Applies to selected: %ld ¦ Применится к выбранным: %ld
+media.rename.on ¦ Files will get random names ¦ Файлы получат случайные имена
+media.delete.confirm.title ¦ Delete originals permanently? ¦ Удалить оригиналы безвозвратно?
+media.delete.confirm.message ¦ “Delete now” is on: originals will not go to the Trash. ¦ Включено «удалять сразу»: оригиналы не попадут в Корзину.
+media.delete.confirm.action ¦ Process and delete originals ¦ Обработать и удалить оригиналы
+media.progress ¦ %ld of %ld ¦ %ld из %ld
+media.summary.done ¦ Done: %ld ¦ Готово: %ld
+media.summary.failed ¦ Errors: %ld ¦ Ошибки: %ld
+media.summary.skipped ¦ Skipped: %ld ¦ Пропущено: %ld
+media.summary.cancelled ¦ Cancelled: %ld ¦ Отменено: %ld
+media.job.queued ¦ Waiting ¦ В очереди
+media.job.failed ¦ Not processed ¦ Не обработан
+media.job.skipped ¦ Skipped ¦ Пропущен
+media.job.done ¦ Done ¦ Готово
+media.job.cancelled ¦ Cancelled. The file was not changed. ¦ Отменено. Файл не изменялся.
+media.stage.preparing ¦ Preparing a safe copy… ¦ Готовлю безопасную копию…
+media.stage.processing ¦ Processing… ¦ Обработка…
+media.stage.verifying ¦ Checking the result… ¦ Проверяю результат…
+media.stage.saving ¦ Saving… ¦ Сохраняю…
+
+# Cleaning errors and notes
+clean.error.cancelled ¦ Cancelled ¦ Отменено
+clean.error.generic ¦ Something went wrong. The original was not changed. ¦ Что-то пошло не так. Оригинал не изменён.
+clean.error.trash ¦ Could not move the original to the Trash (this disk may have no Trash). Nothing was changed. Choose “delete now” to process files on this disk. ¦ Не удалось переместить оригинал в Корзину (у этого диска может не быть Корзины). Ничего не изменено. Чтобы обработать файлы на этом диске, выберите «удалять сразу».
+clean.error.exiftool ¦ Metadata could not be removed from this file. The original was not changed. ¦ Не удалось удалить метаданные из этого файла. Оригинал не изменён.
+clean.error.verify ¦ The check after processing failed, so the result was discarded. The original was not changed. ¦ Проверка после обработки не прошла, результат отброшен. Оригинал не изменён.
+clean.error.decode.original ¦ The file does not open as an image, so it cannot be processed safely. ¦ Файл не открывается как изображение, обрабатывать его небезопасно.
+clean.error.media.open ¦ The video or audio file could not be read. ¦ Не удалось прочитать видео или аудио.
+clean.error.media.nostreams ¦ The file has no video or audio streams. ¦ В файле нет видео- или аудиопотоков.
+clean.error.media.remux ¦ The video or audio file could not be rewritten. The original was not changed. ¦ Не удалось перезаписать видео или аудио. Оригинал не изменён.
+clean.error.media.verify ¦ The video or audio file could not be checked. ¦ Не удалось проверить видео или аудио.
+clean.error.pdf.open ¦ The PDF could not be opened. ¦ Не удалось открыть PDF.
+clean.error.pdf.write ¦ The PDF could not be saved. The original was not changed. ¦ Не удалось сохранить PDF. Оригинал не изменён.
+clean.error.docx.open ¦ The DOCX could not be opened. ¦ Не удалось открыть DOCX.
+clean.error.docx.write ¦ The DOCX could not be saved. The original was not changed. ¦ Не удалось сохранить DOCX. Оригинал не изменён.
+clean.error.unsupported ¦ This format is not supported for this action. ¦ Этот формат не поддерживается для этого действия.
+clean.skip.pdf.encrypted ¦ The PDF is password-protected, so it was not changed. ¦ PDF защищён паролем, поэтому не изменялся.
+clean.skip.pdf.signed ¦ The PDF has a digital signature; changing it would break the signature, so it was not changed. ¦ PDF подписан электронной подписью; изменение сломает подпись, поэтому он не изменялся.
+clean.note.mpeg ¦ MPEG files have no metadata fields, so the content was not changed (only file attributes were cleaned). ¦ В MPEG нет полей метаданных, поэтому содержимое не менялось (очищены только атрибуты файла).
+clean.error.svg.read ¦ The SVG could not be read (it must be an XML file in UTF-8). The original was not changed. ¦ Не удалось прочитать SVG (нужен XML-файл в UTF-8). Оригинал не изменён.
+clean.note.pdf.rebuilt ¦ The PDF was rebuilt so the old metadata is really gone. Accessibility tags and scripts may be lost. ¦ PDF пересобран, чтобы старые метаданные действительно исчезли. Теги доступности и скрипты могут пропасть.
+clean.note.pdf.inplace ¦ The PDF was cleaned without rebuilding: a rebuild would have changed its text (fonts). ¦ PDF очищен без пересборки: пересборка исказила бы текст (шрифты).
+clean.skip.pdf.rebuild ¦ This PDF can't be cleaned safely: a rebuild would change its text, and its data can't be removed in place. It was not changed. ¦ Этот PDF нельзя очистить безопасно: пересборка исказила бы текст, а убрать данные на месте не получается. Файл не изменён.
+edit.error.pdf.rebuild ¦ This PDF can't be changed without damaging its text (its fonts don't survive re-saving). Fields can still be deleted. ¦ Этот PDF нельзя изменить без искажения текста (шрифты не переживают пересохранение). Удалять поля можно.
+clean.note.bmp ¦ BMP files store no metadata inside; extended attributes, dates and the name were cleaned. ¦ BMP не хранит метаданных внутри; очищены атрибуты, даты и имя.
+clean.note.nogps ¦ No GPS data found in the file. ¦ GPS-данных в файле не найдено.
+
+# Editing
+common.save ¦ Save ¦ Сохранить
+edit.field.edit ¦ Change value ¦ Изменить значение
+edit.field.delete ¦ Delete this field ¦ Удалить это поле
+edit.error.failed ¦ The field could not be changed. The original was not changed. ¦ Не удалось изменить поле. Оригинал не изменён.
+edit.error.unchanged ¦ The format does not allow changing this field, so nothing was saved. ¦ Формат не позволяет изменить это поле, поэтому ничего не сохранено.
+edit.error.unsupported ¦ This field cannot be edited in this format. ¦ Это поле нельзя редактировать в этом формате.
+edit.error.format ¦ This format does not support these fields. ¦ Этот формат не поддерживает эти поля.
+media.batch.edit ¦ Edit… ¦ Изменить…
+media.batch.edit.help ¦ Batch edit date, camera, lens, exposure and author ¦ Массово изменить дату, камеру, объектив, экспозицию и автора
+batch.title ¦ Batch edit ¦ Массовое редактирование
+batch.subtitle ¦ Applies to files: %ld. Only checked fields are written. ¦ Применится к файлам: %ld. Записываются только отмеченные поля.
+batch.date ¦ Capture date and time ¦ Дата и время съёмки
+batch.date.none ¦ Keep ¦ Не менять
+batch.date.set ¦ Set ¦ Установить
+batch.date.shift ¦ Shift ¦ Сдвинуть
+batch.date.value ¦ Date ¦ Дата
+batch.shift.hours ¦ Shift by %ld h ¦ Сдвиг на %ld ч
+batch.fields ¦ Fields ¦ Поля
+batch.field.make ¦ Manufacturer ¦ Производитель
+batch.field.model ¦ Model ¦ Модель
+batch.field.lens ¦ Lens ¦ Объектив
+batch.field.exposureTime ¦ Shutter speed ¦ Выдержка
+batch.field.fNumber ¦ Aperture ¦ Диафрагма
+batch.field.iso ¦ ISO ¦ ISO
+batch.field.focalLength ¦ Focal length ¦ Фокусное
+batch.field.author ¦ Author ¦ Автор
+batch.placeholder.make ¦ Apple ¦ Apple
+batch.placeholder.model ¦ iPhone 15 Pro ¦ iPhone 15 Pro
+batch.placeholder.lens ¦ 24-70mm f/2.8 ¦ 24-70mm f/2.8
+batch.placeholder.exposureTime ¦ 1/250 ¦ 1/250
+batch.placeholder.fNumber ¦ 2.8 ¦ 2,8
+batch.placeholder.iso ¦ 100 ¦ 100
+batch.placeholder.focalLength ¦ 50 (mm) ¦ 50 (мм)
+batch.placeholder.author ¦ Name ¦ Имя
+batch.hint ¦ Photos, RAW and MP4/MOV are supported. Other formats are skipped. Originals are handled as set under Boom. ¦ Поддерживаются фото, RAW и MP4/MOV. Остальные форматы пропускаются. Оригиналы — по переключателю под Boom.
+batch.apply ¦ Apply ¦ Применить
+batch.error.exposure ¦ Shutter speed: use a number like 1/250 or 0.5. ¦ Выдержка: укажите число вида 1/250 или 0,5.
+batch.error.fnumber ¦ Aperture: use a number like 2.8. ¦ Диафрагма: укажите число, например 2,8.
+batch.error.iso ¦ ISO: use a whole number like 100. ¦ ISO: укажите целое число, например 100.
+batch.error.focal ¦ Focal length: use a number like 50. ¦ Фокусное: укажите число, например 50.
+batch.error.shift ¦ Shift: choose a non-zero number of hours. ¦ Сдвиг: выберите ненулевое число часов.
+
+# Masking
+mask.button ¦ Masking ¦ Маскировка
+mask.help ¦ Subtle random changes: almost invisible to the eye, but algorithms see a different picture. Boom runs afterwards. ¦ Небольшие случайные изменения: глазу почти незаметно, а для алгоритмов картинка заметно иная. После маскировки выполняется Boom.
+mask.preview ¦ Preview ¦ Предпросмотр
+mask.preview.help ¦ Before/after for the selected photo ¦ «До — после» для выбранного фото
+mask.video ¦ Including video (re-encoding, slower) ¦ Включая видео (перекодирование, дольше)
+mask.video.help ¦ Videos are re-encoded with the hardware encoder at a high bitrate; audio is copied unchanged. ¦ Видео перекодируется аппаратным кодеком с высоким битрейтом; звук копируется без изменений.
+mask.hard.warning ¦ May be noticeable when compared ¦ Может быть заметно при сравнении
+mask.preview.title ¦ Masking preview ¦ Предпросмотр маскировки
+mask.preview.before ¦ Before ¦ До
+mask.preview.after ¦ After ¦ После
+mask.preview.hint ¦ Exactly these parameters will be applied to this file. ¦ К этому файлу будут применены именно эти параметры.
+mask.preview.another ¦ Another variant ¦ Другой вариант
+mask.error.preview ¦ The preview could not be built. ¦ Не удалось построить предпросмотр.
+mask.error.decode ¦ The photo could not be opened for masking. ¦ Не удалось открыть фото для маскировки.
+mask.error.render ¦ The masked photo could not be created. The original was not changed. ¦ Не удалось создать маскированное фото. Оригинал не изменён.
+mask.error.write ¦ The masked photo could not be saved. The original was not changed. ¦ Не удалось сохранить маскированное фото. Оригинал не изменён.
+mask.error.video.probe ¦ The video could not be read. ¦ Не удалось прочитать видео.
+mask.error.video.encode ¦ The video could not be re-encoded. The original was not changed. ¦ Не удалось перекодировать видео. Оригинал не изменён.
+mask.skip.raw ¦ RAW files are not masked (they would stop being RAW). Use Boom. ¦ RAW не маскируется (иначе он перестанет быть RAW). Используйте Boom.
+mask.skip.video ¦ Video skipped: turn on “Including video”. ¦ Видео пропущено: включите «Включая видео».
+mask.skip.format ¦ Masking works for photos (JPEG, PNG, HEIC, WebP, TIFF, AVIF) and, optionally, video. Vector SVG, GIF and audio are not masked. ¦ Маскировка работает для фото (JPEG, PNG, HEIC, WebP, TIFF, AVIF) и, по желанию, для видео. Векторные SVG, GIF и аудио не маскируются.
+mask.note.done ¦ Masked (%@) and cleaned. ¦ Маскировано (%@) и очищено.
+mask.note.webp ¦ WebP was re-encoded with libwebp; its color profile is not kept. ¦ WebP перекодирован через libwebp; цветовой профиль не сохраняется.
+mask.note.video ¦ Video masked and re-encoded; audio copied unchanged. ¦ Видео маскировано и перекодировано; звук скопирован без изменений.
+mask.video.short ¦ Including video ¦ Включая видео
+mask.video.caption ¦ re-encoding, slower ¦ перекодирование, дольше
+mask.preview.fullframe ¦ Show the original frame ¦ Показать исходный кадр
+mask.preview.fullframe.help ¦ Off: “before” uses the same crop and tilt, so the split compares colors and grain. On: the whole original frame. ¦ Выкл.: «до» с той же обрезкой и наклоном — шторка сравнивает цвет и зерно. Вкл.: весь исходный кадр.
+
+# Text: import/export
+text.new ¦ New text ¦ Новый текст
+text.choose.file ¦ Choose file… ¦ Выбрать файл…
+text.paste.clipboard ¦ Paste from clipboard ¦ Вставить из буфера
+text.continue ¦ Continue ¦ Продолжить
+text.words ¦ Words: %ld ¦ Слов: %ld
+text.pasted.name ¦ Pasted text ¦ Вставленный текст
+text.image.placeholder ¦ [image] ¦ [изображение]
+text.export ¦ Export… ¦ Экспорт…
+text.export.format ¦ Format ¦ Формат
+text.export.done ¦ Saved: %@ ¦ Сохранено: %@
+text.error.format ¦ This file type is not supported. Use TXT, MD, DOCX, PDF or EPUB. ¦ Этот тип файла не поддерживается. Используйте TXT, MD, DOCX, PDF или EPUB.
+text.error.import ¦ The file could not be opened. ¦ Не удалось открыть файл.
+text.error.empty ¦ There is no text to work with. ¦ Нет текста для работы.
+text.error.export ¦ The file could not be saved. ¦ Не удалось сохранить файл.
+text.error.hint ¦ Your files were not changed. ¦ Ваши файлы не изменялись.
+text.error.pdf.locked ¦ The PDF is password-protected. ¦ PDF защищён паролем.
+text.warning.pdf.layout ¦ PDF: only text and images are taken; the page layout is not preserved. ¦ PDF: берутся только текст и картинки; вёрстка страниц не сохраняется.
+text.warning.docx.tracked ¦ Paragraphs with tracked changes are left unchanged. ¦ Абзацы с записанными исправлениями остаются без изменений.
+text.warning.epub.chapter ¦ A chapter could not be read and is left unchanged: %@ ¦ Глава не прочитана и останется без изменений: %@
+
+# Rewrite
+text.view.original ¦ Original ¦ Исходный
+text.view.result ¦ Result ¦ Результат
+text.view.compare ¦ Compare ¦ Сравнить
+rewrite.title ¦ Rewrite ¦ Рерайт
+rewrite.need.key ¦ Add your OpenRouter key in Settings to start. ¦ Чтобы начать, добавьте ключ OpenRouter в Настройках.
+rewrite.need.models ¦ Star models in Settings → Models to choose them here. ¦ Отметьте звёздочкой модели в Настройках → Модели, чтобы выбирать их здесь.
+rewrite.open.settings ¦ Open Settings ¦ Открыть Настройки
+rewrite.model ¦ Model ¦ Модель
+rewrite.model.none ¦ Not selected ¦ Не выбрана
+rewrite.level ¦ Degree ¦ Степень
+rewrite.level.light ¦ Light ¦ Лёгкая
+rewrite.level.medium ¦ Medium ¦ Средняя
+rewrite.level.strong ¦ Strong ¦ Сильная
+rewrite.style ¦ Style ¦ Стиль
+rewrite.style.neutral ¦ Neutral ¦ Нейтральный
+rewrite.style.conversational ¦ Conversational ¦ Разговорный
+rewrite.style.business ¦ Business ¦ Деловой
+rewrite.style.scientific ¦ Scientific ¦ Научный
+rewrite.style.literary ¦ Literary ¦ Художественный
+rewrite.liveliness ¦ Liveliness ¦ Живость
+rewrite.liveliness.hint ¦ How boldly the model picks words. Lower: calmer and more exact. Higher: livelier and less predictable, but odd phrases become more likely. 0.9–1.1 usually works best. ¦ Насколько смело модель подбирает слова. Ниже: спокойнее и точнее. Выше: живее и непредсказуемее, но чаще странные фразы. Обычно лучше всего 0.9–1.1.
+rewrite.selfcheck ¦ Self-check ¦ Самопроверка
+rewrite.selfcheck.hint ¦ If the result still has stock phrases, an even rhythm or repeated sentence openings, the model fixes just those places (one more request, only when needed). ¦ Если в результате остались штампы, ровный ритм или повторы в началах фраз, модель исправит только эти места (ещё один запрос, только когда нужно).
+rewrite.double ¦ Double pass ¦ Двойной проход
+rewrite.double.hint ¦ The second model makes a final humanizing edit. Both passes are counted in the estimate. ¦ Вторая модель делает финальную очеловечивающую правку. Оба прохода учтены в оценке.
+rewrite.estimate ¦ ≈ %ld tokens · parts: %ld ¦ ≈ %ld токенов · частей: %ld
+rewrite.estimate.cost ¦ ≈ $%@ ¦ ≈ $%@
+rewrite.estimate.cost.unknown ¦ Price unknown: refresh the model list ¦ Цена неизвестна: обновите список моделей
+rewrite.spent ¦ This month: $%@ of $%@ ¦ За месяц: $%@ из $%@
+rewrite.progress ¦ Parts done: %ld of %ld ¦ Готово частей: %ld из %ld
+rewrite.start ¦ Rewrite ¦ Переписать
+rewrite.again ¦ Rewrite again ¦ Переписать заново
+rewrite.pause ¦ Pause ¦ Пауза
+rewrite.continue ¦ Continue ¦ Продолжить
+rewrite.discard ¦ Stop ¦ Остановить
+rewrite.error.title ¦ Rewrite stopped ¦ Рерайт остановлен
+rewrite.error.nomodel ¦ Choose a model first. ¦ Сначала выберите модель.
+rewrite.restored ¦ An unfinished rewrite was found (%ld of %ld parts). Press Continue to finish it. ¦ Найден незавершённый рерайт (%ld из %ld частей). Нажмите «Продолжить», чтобы закончить.
+rewrite.done.partial ¦ Done, but parts not rewritten: %ld (original text kept there). ¦ Готово, но не переписано частей: %ld (там оставлен исходный текст).
+rewrite.note.second.failed ¦ The second pass failed for one part; the first pass result is used. ¦ Второй проход не удался для одной части; использован результат первого.
+rewrite.block.failed ¦ Not rewritten: the original text is kept ¦ Не переписано: оставлен исходный текст
+rewrite.limit.title ¦ Monthly limit will be exceeded ¦ Будет превышен месячный лимит
+rewrite.limit.message ¦ Spent this month: $%@. This rewrite: ≈ $%@. Limit: $%@. ¦ Потрачено за месяц: $%@. Этот рерайт: ≈ $%@. Лимит: $%@.
+rewrite.limit.continue ¦ Continue anyway ¦ Всё равно продолжить
+or.error.nokey ¦ No OpenRouter key. Add it in Settings. ¦ Нет ключа OpenRouter. Добавьте его в Настройках.
+or.error.key ¦ OpenRouter did not accept the key. ¦ OpenRouter не принял ключ.
+or.error.credits ¦ Not enough credits on OpenRouter. ¦ Недостаточно средств на OpenRouter.
+or.error.rate ¦ Too many requests; try again a bit later. ¦ Слишком много запросов; попробуйте чуть позже.
+or.error.server ¦ OpenRouter server error %ld ¦ Ошибка сервера OpenRouter %ld
+or.error.request ¦ OpenRouter rejected the request ¦ OpenRouter отклонил запрос
+or.error.network ¦ No connection to OpenRouter. Press Continue when the internet is back. ¦ Нет связи с OpenRouter. Нажмите «Продолжить», когда интернет появится.
+or.error.truncated ¦ The answer was cut off (the part is too long for this model). ¦ Ответ обрезан (часть слишком длинная для этой модели).
+or.error.empty ¦ Empty answer from the model. ¦ Пустой ответ модели.
+or.error.decoding ¦ Unexpected answer from OpenRouter ¦ Неожиданный ответ OpenRouter
+
+# Settings: media & OpenRouter
+settings.section.media ¦ Media ¦ Медиа
+settings.rename ¦ Random file names ¦ Случайные имена файлов
+settings.rename.hint ¦ After Boom and presets: 8 characters a–z, 0–9. ¦ После Boom и пресетов: 8 символов a–z, 0–9.
+settings.original ¦ Original ¦ Оригинал
+settings.original.hint ¦ Also available right under Boom. ¦ Также доступно прямо под Boom.
+settings.mask.level ¦ Default masking level ¦ Уровень маскировки по умолчанию
+settings.section.openrouter ¦ OpenRouter ¦ OpenRouter
+settings.key ¦ API key ¦ Ключ API
+settings.key.placeholder ¦ sk-or-… ¦ sk-or-…
+settings.key.saved ¦ Key saved — type to replace ¦ Ключ сохранён — введите, чтобы заменить
+settings.key.check ¦ Check ¦ Проверить
+settings.key.remove ¦ Remove key ¦ Удалить ключ
+settings.key.dontremember ¦ Don’t remember the key (keep only until quit) ¦ Не запоминать ключ (только до выхода)
+settings.key.hint ¦ The key is stored in the macOS Keychain. ¦ Ключ хранится в Связке ключей macOS.
+settings.key.stored ¦ Key is set ¦ Ключ задан
+settings.key.none ¦ No key ¦ Ключа нет
+settings.key.checking ¦ Checking… ¦ Проверяю…
+settings.key.valid ¦ Key works ¦ Ключ работает
+settings.key.invalid ¦ Key not accepted ¦ Ключ не принят
+settings.models ¦ Models ¦ Модели
+settings.models.hint ¦ Favorites: %ld. Only favorites are shown in the Text tab. ¦ В избранном: %ld. Во вкладке «Текст» видны только избранные.
+settings.models.open ¦ Choose… ¦ Выбрать…
+settings.models.title ¦ OpenRouter models ¦ Модели OpenRouter
+settings.models.refresh ¦ Refresh list ¦ Обновить список
+settings.models.search ¦ Search ¦ Поиск
+settings.models.favorites ¦ Favorites only ¦ Только избранные
+settings.models.error ¦ The model list could not be loaded ¦ Не удалось загрузить список моделей
+settings.models.name ¦ MODEL ¦ МОДЕЛЬ
+settings.models.price ¦ $ PER 1M TOKENS (IN / OUT) ¦ $ ЗА 1 МЛН ТОКЕНОВ (ВХОД / ВЫХОД)
+settings.models.price.hint ¦ Prices from OpenRouter. ¦ Цены по данным OpenRouter.
+settings.models.star ¦ Add to favorites ¦ В избранное
+settings.limit ¦ Monthly limit, $ ¦ Месячный лимит, $
+settings.limit.hint ¦ Spent this month: $%@. Above the limit the app asks before starting. ¦ Потрачено за месяц: $%@. Сверх лимита приложение спросит перед запуском.
+
+# AI signs, compare, history, rewrite settings
+compare.pending ¦ Not rewritten yet ¦ Ещё не переписано
+signs.title ¦ AI signs ¦ Признаки ИИ
+signs.highlight ¦ Highlight ¦ Подсветка
+signs.stoplist ¦ Stop-list matches ¦ Совпадения со стоп-листом
+signs.dashes ¦ Dashes ¦ Тире
+signs.variation ¦ Sentence length variety ¦ Разброс длины предложений
+signs.variation.help ¦ Standard deviation / mean of sentence length. Below 0.35 the rhythm is suspiciously even. ¦ Стандартное отклонение / среднее длины предложений. Ниже 0,35 ритм подозрительно ровный.
+signs.starts ¦ Repeated sentence starts ¦ Повторяющиеся начала
+signs.disclaimer ¦ A guide, not a detector. ¦ Ориентир, не детектор.
+history.clear ¦ Clear history ¦ Очистить историю
+history.clear.confirm ¦ Delete all saved rewrites? ¦ Удалить все сохранённые рерайты?
+history.delete ¦ Delete ¦ Удалить
+history.meta ¦ Words: %ld · $%@ ¦ Слов: %ld · $%@
+history.select ¦ Select a rewrite ¦ Выберите рерайт
+history.select.hint ¦ Its result will appear here. ¦ Здесь появится его результат.
+history.copy ¦ Copy text ¦ Скопировать текст
+text.copy ¦ Copy all ¦ Скопировать всё
+common.copied ¦ Copied ¦ Скопировано
+common.copy.all.help ¦ Copies the whole text. You can also select text with the mouse or press ⌘A. ¦ Копирует весь текст. Можно также выделить мышью или нажать ⌘A.
+settings.section.rewrite ¦ Rewrite ¦ Рерайт
+settings.edit ¦ Edit… ¦ Изменить…
+settings.stoplists ¦ Stop-lists of AI words ¦ Стоп-листы ИИ-слов
+settings.stoplists.hint ¦ RU: %ld, EN: %ld. Inserted into the prompt and used by the AI-signs counter. ¦ RU: %ld, EN: %ld. Подставляются в промт и используются счётчиком признаков ИИ.
+settings.stoplists.title ¦ Stop-lists ¦ Стоп-листы
+settings.stoplists.explain ¦ Words and phrases the model should avoid. The list for the text’s language is used. ¦ Слова и обороты, которых модель должна избегать. Используется список языка текста.
+settings.stoplists.add.placeholder ¦ New word or phrase ¦ Новое слово или оборот
+settings.stoplists.add ¦ Add ¦ Добавить
+settings.stoplists.remove ¦ Remove ¦ Удалить
+settings.stoplists.reset ¦ Reset to defaults ¦ Сбросить к стандартному
+settings.stoplists.count ¦ Items: %ld ¦ Элементов: %ld
+settings.prompt ¦ System prompt ¦ Системный промт
+settings.prompt.default ¦ Standard prompt ¦ Стандартный промт
+settings.prompt.custom ¦ Your own prompt ¦ Свой промт
+settings.prompt.title ¦ System prompt ¦ Системный промт
+settings.prompt.explain ¦ {stoplist}, {level}, {style} and {tips} (language advice) are replaced automatically. Keep the rule about ⟦P12⟧ placeholders, otherwise parts will fail and stay unchanged. ¦ {stoplist}, {level}, {style} и {tips} (советы для языка) подставляются автоматически. Оставьте правило о метках ⟦P12⟧, иначе части не пройдут проверку и останутся без изменений.
+settings.prompt.warning ¦ The prompt does not mention ⟦P…⟧ placeholders. ¦ В промте нет правила о метках ⟦P…⟧.
+settings.prompt.reset ¦ Reset to standard ¦ Сбросить к стандартному

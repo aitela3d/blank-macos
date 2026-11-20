@@ -1,0 +1,23 @@
+# Build output
+build/
+DerivedData/
+*.xcresult
+xcuserdata/
+*.xcuserstate
+.swiftpm/
+.build/
+
+# Vendor build workspace (downloads, sources) — results live in Vendor/Tools
+Vendor/.work/
+
+# macOS
+.DS_Store
+
+# Coverage artifacts
+*.profraw
+
+
+# Built or downloaded by scripts/build_vendor.sh and scripts/fetch_raw_fixtures.sh
+Vendor/Tools/
+TestFixtures/raw/*
+!TestFixtures/raw/SHA256SUMS
