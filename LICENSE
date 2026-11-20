@@ -19,6 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
-Bundled third-party tools (Perl, ExifTool, FFmpeg) and the vendored ZIPFoundation package keep their own
-licenses; see Vendor/ZIPFoundation and the licenses that scripts/build_vendor.sh copies into Vendor/Tools/licenses.
