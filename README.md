@@ -11,7 +11,15 @@ Offline by default, no telemetry, no accounts, no subscriptions.
 problems along the way (Perl vs. a newer SDK, Nikon serial numbers as decryption keys, PDFs that change
 their text when rebuilt, a 2× faster video pipeline).
 
-<!-- Screenshots go here: docs/screenshots/media.png, boom.png, masking.png, text.png -->
+![A photo with GPS coordinates, camera, author and software shown before cleaning](docs/screenshots/media.jpg)
+
+| After Boom: nothing informative left | Masking preview: before / after |
+|---|---|
+| ![Five files cleaned, 0 fields with information left](docs/screenshots/boom.jpg) | ![Before/after slider with the exact masking parameters](docs/screenshots/masking.jpg) |
+
+![Text tab: stock AI phrases highlighted, sentence rhythm and dashes counted](docs/screenshots/text.jpg)
+
+<sub>Screenshots use made-up demo data. Sample photo: Leica M8 RAW from raw.pixls.us (CC0).</sub>
 
 ## Media
 

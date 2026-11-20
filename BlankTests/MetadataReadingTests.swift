@@ -28,6 +28,8 @@ final class FieldClassifierTests: XCTestCase {
         XCTAssertEqual(category("QuickTime", "CreateDate", "0000:00:00 00:00:00"), .technical)
         XCTAssertEqual(category("Matroska", "MuxingApp", "Lavf"), .technical)
         XCTAssertEqual(category("MPEG", "CopyrightFlag", "False"), .technical)
+        XCTAssertEqual(category("PDF", "TaggedPDF", "Yes"), .technical)
+        XCTAssertEqual(category("PDF", "PageMode", "UseNone"), .technical)
     }
 
     func testSecondaryFields() {

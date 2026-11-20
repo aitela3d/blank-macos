@@ -51,7 +51,7 @@ enum FieldClassifier {
         "compressorid", "compressorname", "balance", "avgbitrate", "rotation", "imagesize", "megapixels",
         "segmentuid", "framerate", "maxdatarate", "framecount", "quality", "samplesize", "encoding",
         "numchannels", "samplerate", "avgbytespersec", "audiolayer", "audiobitrate", "channelmode", "msstereo",
-        "intensitystereo", "copyrightflag", "originalmedia", "emphasis", "pdfversion", "linearized", "pagecount",
+        "intensitystereo", "copyrightflag", "originalmedia", "emphasis", "pdfversion", "linearized", "pagecount", "taggedpdf", "pagemode", "pagelayout",
         "colormode", "iccprofilename", "colorrepresentation", "pixelaspectratio", "exifbyteorder",
         "currentiptcdigest", "encodingprocess", "filetype", "filetypeextension", "mimetype",
         "applicationrecordversion", "codedcharacterset", "iptcdigest", "language", "languagecode",
