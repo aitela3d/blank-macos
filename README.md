@@ -11,6 +11,9 @@ Offline by default, no telemetry, no accounts, no subscriptions.
 problems along the way (Perl vs. a newer SDK, Nikon serial numbers as decryption keys, PDFs that change
 their text when rebuilt, a 2× faster video pipeline).
 
+**[Interesting facts (PDF)](docs/blank-facts.pdf)**: how Blank was built in one day, with the time, cost, stages
+and code size in numbers and charts.
+
 ![A photo with GPS coordinates, camera, author and software shown before cleaning](docs/screenshots/media.jpg)
 
 | After Boom: nothing informative left | Masking preview: before / after |
@@ -81,6 +84,8 @@ Requires macOS 26, Xcode 27, Apple Silicon. Ad-hoc signed, not sandboxed, for pe
 
 I wrote the product spec: priorities, formats, safety rules, UI. Claude Code (Claude Opus 5.5) implemented it
 stage by stage, with tests at every step, in about three hours of agent time.
+The numbers behind this (time, cost, the 15 stages, code and app size) are in the
+[interesting facts PDF](docs/blank-facts.pdf).
 
 ## Licenses
 
