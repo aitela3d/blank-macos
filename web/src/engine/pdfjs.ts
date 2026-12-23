@@ -12,6 +12,8 @@ export async function openPDF(data: Uint8Array) {
     data: data.slice(), useSystemFonts: false, disableFontFace: true, verbosity: 0, stopAtErrors: false,
     // Tables for Chinese, Japanese and Korean fonts; loaded only when a file needs them.
     useWorkerFetch: true, cMapUrl: `${import.meta.env.BASE_URL}cmaps/`, cMapPacked: true,
+    // Helvetica, Times… that a file uses without carrying them; without these the pages are compared with a stand-in font.
+    standardFontDataUrl: `${import.meta.env.BASE_URL}pdf-fonts/`,
   })
   const document = await task.promise
   return { document, close: () => task.destroy() }

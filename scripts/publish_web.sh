@@ -26,7 +26,7 @@ BAD="(gh[pousr]_[A-Za-z0-9]{20}|github_pat_[A-Za-z0-9_]{30}|sk-or-v1-[a-f0-9]{20
 if grep -rnoIEi "$BAD" "$WORK/pages" | head -5 | grep .; then echo "Stopped: personal data or a key found."; exit 1; fi
 if [ -f scripts/.public-blocklist ] && grep -rnoIi -f scripts/.public-blocklist "$WORK/pages" | cut -c1-200 | head -5 | grep .; then echo "Stopped: a word from scripts/.public-blocklist found."; exit 1; fi
 du -sh "$WORK/pages" | cut -f1
-if [ "$DRY" = --dry-run ]; then (cd "$WORK/pages" && find . -type f ! -path './cmaps/*' | sort); echo "Dry run: nothing was published."; exit 0; fi
+if [ "$DRY" = --dry-run ]; then (cd "$WORK/pages" && find . -type f ! -path './cmaps/*' ! -path './pdf-fonts/*' | sort); echo "Dry run: nothing was published."; exit 0; fi
 
 echo "==> Publishing"
 # The address that GitHub gives for public commits, never the one from the settings of this Mac.

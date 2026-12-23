@@ -1,6 +1,7 @@
 // Prepares what the phone version shares with the Mac app or takes from packages:
 // - public/tools/*.bin   exiftool (Perl) and ffmpeg for the browser, gzip-compressed, name = content hash
 // - public/cmaps        tables of pdf.js for Asian fonts
+// - public/pdf-fonts    fonts of pdf.js for files that do not carry their own
 // - src/generated/*      UI strings, field rules, prompts and stop-lists taken from the Mac sources
 import { createHash } from 'node:crypto'
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
@@ -165,6 +166,7 @@ writeIfChanged(join(generated, 'prompts.json'), JSON.stringify({
   secondPass: line('secondPassLevel'), fixPass: line('fixPassLevel'),
   stoplistRU: swiftList(options, 'russian'), stoplistEN: swiftList(options, 'english'),
 }))
+if (!existsSync(join(web, 'public/pdf-fonts'))) cpSync(join(web, 'node_modules/pdfjs-dist/standard_fonts'), join(web, 'public/pdf-fonts'), { recursive: true })
 if (!existsSync(join(web, 'public/cmaps'))) cpSync(join(web, 'node_modules/pdfjs-dist/cmaps'), join(web, 'public/cmaps'), { recursive: true })
 writeIfChanged(join(web, 'public/licenses.txt'), licenses(web))
 console.log(`prepared: ${Object.keys(strings).length} strings, ${Object.keys(names).length} names of fields, tools ${(Object.values(manifest).reduce((sum, t) => sum + t.packed, 0) / 1e6).toFixed(1)} MB packed`)

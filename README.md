@@ -107,7 +107,7 @@ Every new file is opened again and compared with the source before it is saved.
 - The only third-party Swift code is ZIPFoundation.
 - Network is used only by the Text tab (OpenRouter) and "Open in Maps".
 - About 19,500 lines of Swift and 224 XCTest tests, including real RAW files from 8 cameras by 7 makers.
-- Phone version: React and TypeScript, about 7,700 lines, 45 unit tests and 155 browser tests in WebKit. See [web/README.md](web/README.md).
+- Phone version: React and TypeScript, about 7,700 lines, 45 unit tests and 156 browser tests in WebKit. See [web/README.md](web/README.md).
 - Everything is in English and Russian and switches at once: about 500 UI strings and a dictionary with 9,600+ names of metadata fields
   and 2,000+ of their values (`Localization/`).
 

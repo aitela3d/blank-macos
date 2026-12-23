@@ -27,6 +27,9 @@ export function licenses(web) {
   }
   const perl = (file) => readFileSync(join(web, '../Vendor/Tools/licenses', file), 'latin1').trim()
   out.push(`${line}\nCMap files by Adobe (part of pdfjs-dist)\n`, readFileSync(join(web, 'node_modules/pdfjs-dist/cmaps/LICENSE'), 'utf8').trim(), '')
+  for (const [name, file] of [['Liberation Sans', 'LICENSE_LIBERATION'], ['Foxit fonts', 'LICENSE_FOXIT']]) {
+    out.push(`${line}\n${name} (part of pdfjs-dist)\n`, readFileSync(join(web, 'node_modules/pdfjs-dist/standard_fonts', file), 'utf8').trim(), '')
+  }
   out.push(`${line}\nPerl and ExifTool: the Artistic License\n`, perl('perl-Artistic.txt'), '')
   return out.join('\n') + '\n'
 }

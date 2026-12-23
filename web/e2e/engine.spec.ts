@@ -49,6 +49,15 @@ test.describe('Boom removes everything', () => {
   for (const name of ['a.bmp', 'a.mpg']) test(`${name}: nothing to remove`, async ({ engine: page }) => { expect(await run(page, name, { kind: 'clean', preset: 'boom' })).toMatchObject({ status: 'unchanged' }) })
 })
 
+test('PDF pages are drawn with fonts that the site really has', async ({ engine: page }) => {
+  const fonts: string[] = []
+  const listen = (response: { url(): string }) => { if (/\.(ttf|pfb)$/.test(response.url())) fonts.push(new URL(response.url()).pathname) }
+  page.context().on('response', listen)
+  try { expect(await run(page, 'note.pdf', { kind: 'clean', preset: 'boom' })).toMatchObject({ status: 'done' }) } finally { page.context().off('response', listen) }
+  expect(fonts.length).toBeGreaterThan(0)
+  expect(fonts.filter((path) => !path.startsWith('/blank/pdf-fonts/'))).toEqual([])
+})
+
 test.describe('only the location', () => {
   for (const name of [...photos, 'a.mp4', 'a.mov', 'a.mkv', 'a.mp3', 'a.flac', 'a.ogg', 'a.opus', 'a.docx', 'a.pdf', 'a.svg', ...office]) {
     test(name, async ({ engine: page }) => {

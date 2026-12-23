@@ -54,8 +54,8 @@ export default defineConfig({
         ],
       },
       workbox: {
-        cacheId: 'blank', globPatterns: ['**/*.{js,mjs,css,html,png,json,txt,ttf,webmanifest}'], globIgnores: ['tools/**', 'cmaps/**'],
-        runtimeCaching: [{ urlPattern: /\/blank\/cmaps\//, handler: 'CacheFirst', options: { cacheName: 'blank-cmaps' } }],
+        cacheId: 'blank', globPatterns: ['**/*.{js,mjs,css,html,png,json,txt,ttf,webmanifest}'], globIgnores: ['tools/**', 'cmaps/**', 'pdf-fonts/**'],
+        runtimeCaching: [{ urlPattern: /\/blank\/(?:cmaps|pdf-fonts)\//, handler: 'CacheFirst', options: { cacheName: 'blank-cmaps' } }],
         maximumFileSizeToCacheInBytes: 6_000_000, navigateFallback: '/blank/index.html', cleanupOutdatedCaches: true,
       },
     }),

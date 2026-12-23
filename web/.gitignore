@@ -3,6 +3,7 @@ dist/
 public/tools/
 public/licenses.txt
 public/cmaps/
+public/pdf-fonts/
 src/generated/
 test-results/
 playwright-report/
