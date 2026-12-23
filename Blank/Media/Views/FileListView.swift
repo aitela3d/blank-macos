@@ -51,7 +51,7 @@ private struct FileRow: View {
                     .font(.system(size: 13))
                     .lineLimit(1)
                     .truncationMode(.middle)
-                Text("\(item.format.label) · \(ByteCountFormatter.string(fromByteCount: item.info.size, countStyle: .file))")
+                Text("\(item.format.label(for: item.url)) · \(Localized.size(item.info.size))")
                     .font(.system(size: 11))
                     .foregroundStyle(Theme.textTertiary)
             }
@@ -72,7 +72,7 @@ private struct FileRow: View {
                 .help(L("media.job.queued"))
         case .working:
             if let progress = item.progress {
-                Text("\(Int(progress * 100)) %")
+                Text(Localized.percent(progress))
                     .font(.system(size: 11, design: .rounded))
                     .foregroundStyle(Theme.textSecondary)
             } else {
@@ -86,6 +86,10 @@ private struct FileRow: View {
             Image(systemName: "arrow.uturn.right.circle")
                 .foregroundStyle(Theme.warning)
                 .help(L("media.job.skipped"))
+        case let .converted(url, _):
+            Image(systemName: "checkmark.circle")
+                .foregroundStyle(Theme.success)
+                .help(url.lastPathComponent)
         case .idle, .done, .cancelled:
             metadataStatus
         }
@@ -111,7 +115,9 @@ private struct FileRow: View {
                         .foregroundStyle(Theme.accent)
                         .help(L("media.has.gps"))
                 }
-                if metadata.informativeCount == 0 {
+                if metadata.informativeCount == 0, item.format.isConvertOnly {
+                    EmptyView()
+                } else if metadata.informativeCount == 0 {
                     Image(systemName: "checkmark.circle.fill")
                         .foregroundStyle(Theme.success)
                         .help(L("media.clean"))

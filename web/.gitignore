@@ -1,0 +1,10 @@
+node_modules/
+dist/
+public/tools/
+public/licenses.txt
+public/cmaps/
+src/generated/
+test-results/
+playwright-report/
+dist-test/
+e2e/.fixtures*

@@ -17,7 +17,7 @@ enum ImageMasker {
     static func loadSource(_ url: URL) throws -> Source {
         guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
               let image = CGImageSourceCreateImageAtIndex(source, 0, [kCGImageSourceShouldCache: false] as CFDictionary) else {
-            throw CleanError(L("mask.error.decode"))
+            throw CleanError(Phrase("mask.error.decode"))
         }
         let props = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any]
         let orientation = (props?[kCGImagePropertyOrientation] as? NSNumber)?.intValue
@@ -169,7 +169,7 @@ enum ImageMasker {
         let rect = image.extent.integral
         guard let rendered = context.createCGImage(image, from: rect, format: sixteenBit ? .RGBA16 : .RGBA8,
                                                    colorSpace: colorSpace, deferred: false) else {
-            throw CleanError(L("mask.error.render"))
+            throw CleanError(Phrase("mask.error.render"))
         }
         if keepAlpha { return rendered }
         // Same bytes, alpha ignored: writers store RGB only.
@@ -193,7 +193,7 @@ enum ImageMasker {
 
     /// Masks `file` in place (it is the work copy). Returns the output size.
     static func apply(_ params: MaskParams, file: URL, format: MediaFormat, tools: Tools, work: WorkArea) async throws -> (Int, Int) {
-        guard format.isMaskablePhoto else { throw CleanError(L("mask.skip.format")) }
+        guard format.isMaskablePhoto else { throw CleanError(Phrase("mask.skip.format")) }
         let source = try loadSource(file)
         let input = CIImage(cgImage: source.image)
         let output = process(input, params: params, hasAlpha: source.hasAlpha)
@@ -228,17 +228,17 @@ enum ImageMasker {
             type = .tiff
             props[kCGImagePropertyTIFFDictionary] = [kCGImagePropertyTIFFCompression: 5] // LZW, lossless
         default:
-            throw CleanError(L("mask.skip.format"))
+            throw CleanError(Phrase("mask.skip.format"))
         }
         if let orientation, orientation != 1 { props[kCGImagePropertyOrientation] = orientation }
         let temp = url.deletingLastPathComponent().appendingPathComponent("masked-\(UUID().uuidString).\(url.pathExtension)")
         guard let destination = CGImageDestinationCreateWithURL(temp as CFURL, type.identifier as CFString, 1, nil) else {
-            throw CleanError(L("mask.error.write"), details: "no destination for \(type.identifier)")
+            throw CleanError(Phrase("mask.error.write"), details: "no destination for \(type.identifier)")
         }
         CGImageDestinationAddImage(destination, image, props as CFDictionary)
         guard CGImageDestinationFinalize(destination) else {
             try? FileManager.default.removeItem(at: temp)
-            throw CleanError(L("mask.error.write"), details: "finalize \(type.identifier)")
+            throw CleanError(Phrase("mask.error.write"), details: "finalize \(type.identifier)")
         }
         _ = try FileManager.default.replaceItemAt(url, withItemAt: temp, backupItemName: nil, options: [.usingNewMetadataOnly])
     }
@@ -254,10 +254,10 @@ enum ImageMasker {
     static func writeWebP(_ image: CGImage, to url: URL, lossless: Bool, quality: Int, tools: Tools, work: WorkArea) async throws {
         let png = work.url("webp-source-\(UUID().uuidString).png")
         guard let destination = CGImageDestinationCreateWithURL(png as CFURL, UTType.png.identifier as CFString, 1, nil) else {
-            throw CleanError(L("mask.error.write"))
+            throw CleanError(Phrase("mask.error.write"))
         }
         CGImageDestinationAddImage(destination, image, nil)
-        guard CGImageDestinationFinalize(destination) else { throw CleanError(L("mask.error.write")) }
+        guard CGImageDestinationFinalize(destination) else { throw CleanError(Phrase("mask.error.write")) }
         let out = work.url("webp-out-\(UUID().uuidString).webp")
         var args = ["-v", "error", "-i", png.path, "-c:v", "libwebp", "-map_metadata", "-1"]
         args += lossless ? ["-lossless", "1", "-compression_level", "6"] : ["-lossless", "0", "-quality", "\(quality)", "-preset", "photo"]
@@ -265,7 +265,7 @@ enum ImageMasker {
         let result = try await tools.ffmpeg(args)
         try? FileManager.default.removeItem(at: png)
         guard result.succeeded, SafeWriter.fileSize(out) > 0 else {
-            throw CleanError(L("mask.error.write"), details: result.stderrString)
+            throw CleanError(Phrase("mask.error.write"), details: result.stderrString)
         }
         _ = try FileManager.default.replaceItemAt(url, withItemAt: out, backupItemName: nil, options: [.usingNewMetadataOnly])
     }

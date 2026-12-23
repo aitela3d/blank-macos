@@ -126,18 +126,23 @@ enum PlainTextFormat {
     static func pasted(_ text: String) -> TextDocument? {
         let blocks = parse(text, markdown: true)
         guard blocks.contains(where: \.rewritable) else { return nil }
-        return TextDocument(source: .pasted, sourceName: L("text.pasted.name"), blocks: blocks)
+        return TextDocument(source: .pasted, sourceName: "", blocks: blocks)
     }
 
     // MARK: - Writing
 
     static func plainText(_ document: TextDocument) -> String {
-        document.blocks.map { StructureToken.strip($0.finalText) }.joined(separator: "\n\n") + "\n"
+        document.blocks.map(\.plainFinal).joined(separator: "\n\n") + "\n"
     }
 
     static func markdown(_ document: TextDocument) -> String {
         document.blocks.map { block -> String in
-            let body = StructureToken.strip(block.finalText)
+            let body = switch block.role {
+            case .verbatim: block.plainFinal
+            case .heading: block.plainFinal.replacingOccurrences(of: "\n", with: " ")
+            // Two spaces at the end of a line keep a line break in Markdown.
+            default: block.plainFinal.replacingOccurrences(of: "\n", with: "  \n")
+            }
             switch block.role {
             case let .heading(level):
                 return block.prefix.isEmpty ? String(repeating: "#", count: min(max(level, 1), 6)) + " " + body : block.prefix + body

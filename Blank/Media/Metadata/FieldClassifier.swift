@@ -36,7 +36,11 @@ enum FieldClassifier {
 
     // MARK: - Rule tables (lowercased)
 
-    private static let technicalGroupPrefixes = ["ICC", "File", "JFIF", "MPEG", "PNG-pHYs", "ZIP", "Adobe", "GIF"]
+    private static let technicalGroupPrefixes = [
+        "ICC", "File", "JFIF", "MPEG", "PNG-pHYs", "ZIP", "Adobe", "GIF",
+        // HDR gain map and portrait depth map: numbers a screen or an editor needs, nothing personal.
+        "MPF", "MPImage", "XMP-HDRGainMap", "XMP-hdrgm", "XMP-GContainer", "XMP-depthData", "XMP-depthBlurEffect", "XMP-apdi",
+    ]
 
     private static let technicalNames: Set<String> = [
         "orientation", "xresolution", "yresolution", "resolutionunit", "ycbcrpositioning", "ycbcrsubsampling",
@@ -77,7 +81,22 @@ enum FieldClassifier {
         "audiocodec", "vendorid", "purchasefileformat", "layoutflags", "gpsversionid", "serialnumberformat",
         "audiochannellayout", "channellayout", "blocksizemin", "blocksizemax", "framesizemin", "framesizemax",
         "channels", "totalsamples", "md5signature", "opusversion", "outputgain", "numsampleframes",
-        "vorbisversion", "nominalbitrate", "minimumbitrate", "maximumbitrate",
+        "vorbisversion", "nominalbitrate", "minimumbitrate", "maximumbitrate", "hdrheadroom", "hdrgain", "gainmapimage",
+        "displayedunitsx", "displayedunitsy", "layercount", "videofieldorder", "alphaisused", "profilename",
+        // Tracks of MP4 and MOV: frame geometry, links between tracks, codec settings.
+        "cleanaperturedimensions", "productionaperturedimensions", "encodedpixelsdimensions", "cleanaperturewidth",
+        "cleanapertureheight", "cleanapertureoffsetx", "cleanapertureoffsety", "gengraphicsmode", "genbalance",
+        "genflags", "genmediaversion", "genopcolor", "extendedlanguagetag", "nullmediaheader", "metaformat", "metatype",
+        "otherformat", "playbackframerate", "horizontalfieldofview", "stereoscopic3d", "avcconfiguration", "endianness",
+        "highbitdepth", "twelvebit", "initialdelaysamples", "seqlevelidx0", "seqprofile", "seqtier0", "hintformat",
+        "hinttrackversion", "maxpacketsize", "rtptimescale", "sequencenumberrandomoffset", "timestamprandomoffset",
+        "itempropertyassociation", "alternateformattrack", "chapterlisttrackid", "closedcaptiontrack",
+        "contentdescribes", "elementarystreamtrack", "forcedsubtitletrack", "non-primarysourcetrack", "subtitletrack",
+        "syncronizedtrack", "transcripttrack", "audioattributes", "audioavgbitrate", "audiocodecinfo",
+        "audiomaxbitrate", "audioprofileversion", "audiotrackid", "videoattributes", "videoavgbitrate",
+        "videoavgframerate", "videomaxbitrate", "videomaxframerate", "videoprofileversion", "videosize", "videotrackid",
+        "ambisonicchannelmap", "ambisonicchannelordering", "ambisonicchannels", "ambisonicnormalization",
+        "ambisonicorder", "ambisonictype", "spatialaudioversion",
     ]
 
     private static let technicalPrefixes = [
@@ -99,34 +118,36 @@ enum FieldClassifier {
         "altitude", "latitude", "longitude"
     ]
 
-    private static let deviceNames: Set<String> = [
+    static let deviceNames: Set<String> = [
         "make", "model", "cameramodelname", "uniquecameramodel", "localizedcameramodel", "lensmodel", "lensmake",
         "lens", "lensid", "lensinfo", "lenstype", "lensspec", "lensspecification", "cameraid", "hostcomputer",
         "androidmodel", "androidmanufacturer", "androidversion", "cameratype", "devicemanufacturer", "devicemodel",
         "devicesettingdescription", "camera", "cameraname", "phonemodel", "manufacturer", "model_name"
     ]
 
-    private static let identifierNames: Set<String> = [
+    static let identifierNames: Set<String> = [
         "imageuniqueid", "documentid", "instanceid", "originaldocumentid", "derivedfromdocumentid",
         "derivedfrominstanceid", "derivedfromoriginaldocumentid", "contentidentifier", "mediagroupuuid",
         "burstuuid", "imageid", "uniqueid", "uuid", "sessionid"
     ]
 
-    private static let authorNames: Set<String> = [
+    static let authorNames: Set<String> = [
         "artist", "author", "creator", "by-line", "byline", "writer", "copyright", "copyrightnotice", "rights",
         "credit", "owner", "ownername", "cameraownername", "lastmodifiedby", "company", "manager", "publisher",
         "contact", "xpauthor", "composer", "albumartist", "album_artist", "performer", "authorsposition",
-        "by-linetitle", "usageterms", "webstatement", "people", "commentauthors", "revisionauthors",
-        "templatepath", "lastauthor", "typist", "editor"
+        "by-linetitle", "userdata_aut", "usageterms", "webstatement", "people", "commentauthors", "revisionauthors",
+        "templatepath", "lastauthor", "typist", "editor",
+        "filepath", "lasteditor", "sharedusers", "scenarioauthors", "pivotrefreshedby", "printer", "changehistory",
+        "sensitivitylabel", "linkedfiles", "sharepointproperties"
     ]
 
-    private static let softwareNames: Set<String> = [
+    static let softwareNames: Set<String> = [
         "software", "creatortool", "processingsoftware", "historysoftwareagent", "application", "appversion",
         "producer", "encoder", "encodedby", "encoded_by", "encodingsettings", "originatingprogram",
         "programversion", "xmptoolkit", "_statistics_writing_app", "applicationversion", "editingsoftware"
     ]
 
-    private static let aiNames: Set<String> = [
+    static let aiNames: Set<String> = [
         "prompt", "workflow", "parameters", "negativeprompt", "negative_prompt", "sd-metadata", "sdmetadata",
         "dream", "invokeai_metadata", "invokeai_graph", "generation_data", "generationdata", "comfyui",
         "aigc", "ai_metadata", "aimetadata", "a1111", "comfy", "c2pa", "jumbf", "claimgenerator",
@@ -136,7 +157,7 @@ enum FieldClassifier {
     private static let aiGroupPrefixes = ["JUMBF", "C2PA", "CBOR", "JUMD"]
 
     private static let aiValueRegex: NSRegularExpression? = try? NSRegularExpression(
-        pattern: #"trainedalgorithmicmedia|algorithmicmedia|stable[ -]?diffusion|midjourney|dall[-·]?e\b|adobe firefly|comfyui|novelai|invokeai|automatic1111|made with ai|ai[- ]generated|generated (?:by|with) ai|negative prompt|\bsampler: |cfg scale|\bsdxl\b|flux\.1|openai|chatgpt|google ai|contentcredentials|content credentials|\bc2pa\b|class_type"#,
+        pattern: #"trainedalgorithmicmedia|algorithmicmedia|stable[ -]?diffusion|midjourney|dall[-·]?e\b|adobe firefly|comfyui|novelai|invokeai|automatic1111|made with ai|ai[- ]generated|generated (?:by|with) ai|negative prompt|\bsampler: |cfg scale|\bsdxl\b|\bflux[ .-]?[12]\b|openai|chatgpt|google ai|contentcredentials|content credentials|\bc2pa\b|class_type|nano[ -]?banana|seedream|qwen[ -]?image|gpt[ -]?image|\bimagen[ -]?[2-5]\b|\bsora[ -]?2\b|\bveo[ -]?[2-5]\b|\bkling[ -]?(?:ai|[1-4])|ideogram(?:\.ai|[ -]?[1-4])|hunyuan|\bwan[ -]?2\.\d|\bz[ -]image\b|leonardo\.ai|recraft(?:\.ai|[ -]?v\d)|grok imagine|seedance|runwayml"#,
         options: [.caseInsensitive]
     )
 
@@ -193,6 +214,10 @@ enum FieldClassifier {
         if group == "SVG", !["title", "desc", "description", "aria-label", "aria-description"].contains(lname) {
             return Classification(category: .technical, priority: Priority.technical, isAI: false)
         }
+        // Name of Apple's or Adobe's XMP library, the same for everyone.
+        if lname == "xmptoolkit", value.hasPrefix("XMP Core") {
+            return Classification(category: .technical, priority: Priority.technical, isAI: false)
+        }
         // Muxer stamp without a version ("Lavf"): mandatory in Matroska, carries no information.
         if ["encoder", "writingapp", "muxingapp", "encodedby", "software"].contains(lname),
            ["lavf", "lavc"].contains(value.trimmingCharacters(in: .whitespaces).lowercased()) {
@@ -242,8 +267,20 @@ enum FieldClassifier {
         if technicalPrefixes.contains(where: { lname.hasPrefix($0) }) {
             return Classification(category: .technical, priority: Priority.technical, isAI: false)
         }
+        // Formats that are only converted: their own tables of sizes and codecs. Dates, names, devices and
+        // software were found above; texts written by a person stay informative.
+        if structuralGroups.contains(where: { group.hasPrefix($0) }), !descriptiveNames.contains(lname) {
+            return Classification(category: .technical, priority: Priority.technical, isAI: false)
+        }
         return Classification(category: .secondary, priority: Priority.secondary, isAI: false)
     }
+
+    private static let structuralGroups = ["Flash", "M2TS", "MXF", "ASF", "AAC", "Theora", "Jpeg2000", "PCX", "OpenEXR", "AC3", "DV", "Real"]
+
+    private static let descriptiveNames: Set<String> = [
+        "title", "description", "comment", "subject", "keywords", "caption", "genre", "album", "category", "notes", "lyrics",
+        "annotation", "headline", "label", "name", "clipname", "essencetitle", "event",
+    ]
 
     static func isAI(group: String, lname: String, value: String) -> Bool {
         if aiGroupPrefixes.contains(where: { group.uppercased().hasPrefix($0) }) { return true }
@@ -268,5 +305,6 @@ enum FieldClassifier {
         let trimmed = value.trimmingCharacters(in: .whitespaces)
         return trimmed.hasPrefix("0000:00:00") || trimmed.hasPrefix("1904:01:01 00:00:00")
             || trimmed.hasPrefix("1970:01:01 00:00:00") || trimmed.hasPrefix("1904-01-01")
+            || trimmed.hasPrefix("1970-01-01T00:00:00")
     }
 }

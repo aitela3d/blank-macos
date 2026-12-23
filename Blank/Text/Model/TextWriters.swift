@@ -12,7 +12,7 @@ enum DocxWriter {
         var relationships = ""
         var imageIndex = 0
         for block in document.blocks {
-            let text = XMLTokenizer.escapeText(StructureToken.strip(block.finalText))
+            let text = XMLTokenizer.escapeText(block.plainFinal)
             switch block.role {
             case let .heading(level):
                 body += paragraph(text, style: "Heading\(min(max(level, 1), 3))")
@@ -43,15 +43,16 @@ enum DocxWriter {
             ZipItem(path: "word/document.xml", data: Data(documentXML.utf8), isDirectory: false),
             ZipItem(path: "word/styles.xml", data: Data(styles.utf8), isDirectory: false),
             ZipItem(path: "word/_rels/document.xml.rels", data: Data((documentRelsHead + relationships + "</Relationships>").utf8), isDirectory: false),
-            ZipItem(path: "docProps/core.xml", data: Data(DocxCleaner.emptyCore.utf8), isDirectory: false),
-            ZipItem(path: "docProps/app.xml", data: Data(DocxCleaner.emptyApp.utf8), isDirectory: false),
+            ZipItem(path: "docProps/core.xml", data: Data(OfficeCleaner.emptyCore.utf8), isDirectory: false),
+            ZipItem(path: "docProps/app.xml", data: Data(OfficeCleaner.emptyApp.utf8), isDirectory: false),
         ] + mediaItems
         try ZipPackage.write(items, to: url)
     }
 
     private static func paragraph(_ escapedText: String, style: String?) -> String {
         let pPr = style.map { "<w:pPr><w:pStyle w:val=\"\($0)\"/></w:pPr>" } ?? ""
-        return "<w:p>\(pPr)<w:r><w:t xml:space=\"preserve\">\(escapedText)</w:t></w:r></w:p>"
+        let lines = escapedText.components(separatedBy: "\n").map { "<w:t xml:space=\"preserve\">\($0)</w:t>" }
+        return "<w:p>\(pPr)<w:r>\(lines.joined(separator: "<w:br/>"))</w:r></w:p>"
     }
 
     private static func imageSize(_ data: Data) -> CGSize? {
@@ -102,7 +103,7 @@ enum PDFWriter {
         paragraphStyle.paragraphSpacing = 8
         paragraphStyle.lineHeightMultiple = 1.15
         for block in document.blocks where block.role != .image {
-            let content = StructureToken.strip(block.finalText)
+            let content = block.plainFinal
             var attributes: [NSAttributedString.Key: Any] = [.font: body, .paragraphStyle: paragraphStyle, .foregroundColor: NSColor.black]
             var line = content
             switch block.role {

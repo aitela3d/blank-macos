@@ -16,7 +16,7 @@ common.close ¦ Close ¦ Закрыть
 
 # Media
 media.empty.title ¦ Drop files or folders here ¦ Перетащите сюда файлы или папки
-media.empty.hint ¦ Photos, RAW, video, audio, PDF and DOCX. Folders are scanned with all subfolders. ¦ Фото, RAW, видео, аудио, PDF и DOCX. Папки просматриваются вместе с вложенными.
+media.empty.hint ¦ Photos, RAW, video, audio, PDF, Word, Excel and PowerPoint: clean, edit, convert. Folders are scanned with all subfolders. ¦ Фото, RAW, видео, аудио, PDF, Word, Excel и PowerPoint: очистить, изменить, конвертировать. Папки просматриваются вместе с вложенными.
 
 # Masking levels
 mask.level.soft ¦ Soft ¦ Мягко
@@ -34,6 +34,7 @@ history.empty.hint ¦ Finished rewrites will appear here. ¦ Здесь появ
 # Settings
 settings.section.general ¦ General ¦ Общие
 settings.language ¦ Interface language ¦ Язык интерфейса
+settings.language.hint ¦ The menu at the top and the windows for choosing files change after Blank is restarted. ¦ Меню сверху и окна выбора файлов сменят язык после перезапуска Blank.
 
 # Bundled tools self-check
 tools.checking ¦ Checking built-in tools… ¦ Проверяю встроенные инструменты…
@@ -81,6 +82,16 @@ media.open.maps ¦ Open in Maps ¦ Открыть в Картах
 media.section.important ¦ Important ¦ Главное
 media.section.secondary ¦ Secondary ¦ Второстепенное
 media.section.technical ¦ Technical ¦ Технические
+media.tool.remark ¦ Remark of exiftool: %@ ¦ Замечание exiftool: %@
+group.container ¦ Whole file ¦ Файл целиком
+group.stream ¦ Stream %@ ¦ Поток %@
+group.track ¦ Track %@ ¦ Дорожка %@
+group.chapter ¦ Chapter %@ ¦ Глава %@
+group.picture ¦ Picture %@ ¦ Картинка %@
+group.properties ¦ properties ¦ свойства
+group.custom ¦ custom fields ¦ свои поля
+group.images ¦ pictures inside ¦ картинки внутри
+group.media ¦ video and sound inside ¦ видео и звук внутри
 media.technical.hint ¦ Technical, needed for the file to work. ¦ Технические, необходимы для работы файла.
 media.section.xattr ¦ macOS extended attributes ¦ Расширенные атрибуты macOS
 media.xattr.protected ¦ system, cannot be removed ¦ системный, не удаляется
@@ -98,6 +109,7 @@ media.preset.gps.help ¦ Remove only location data ¦ Удалить тольк�
 media.preset.essentials ¦ Keep essentials ¦ Оставить главное
 media.preset.essentials.help ¦ Remove GPS and secondary data, keep the capture date, camera and what is needed to display the file ¦ Удалить GPS и второстепенное, оставить дату съёмки, камеру и необходимое для отображения
 media.target.all ¦ Applies to all files: %ld ¦ Применится ко всем файлам: %ld
+media.target.reset ¦ Apply to all files ¦ Применить ко всем
 media.target.selected ¦ Applies to selected: %ld ¦ Применится к выбранным: %ld
 media.rename.on ¦ Files will get random names ¦ Файлы получат случайные имена
 media.delete.confirm.title ¦ Delete originals permanently? ¦ Удалить оригиналы безвозвратно?
@@ -122,6 +134,7 @@ media.stage.saving ¦ Saving… ¦ Сохраняю…
 clean.error.cancelled ¦ Cancelled ¦ Отменено
 clean.error.generic ¦ Something went wrong. The original was not changed. ¦ Что-то пошло не так. Оригинал не изменён.
 clean.error.trash ¦ Could not move the original to the Trash (this disk may have no Trash). Nothing was changed. Choose “delete now” to process files on this disk. ¦ Не удалось переместить оригинал в Корзину (у этого диска может не быть Корзины). Ничего не изменено. Чтобы обработать файлы на этом диске, выберите «удалять сразу».
+clean.error.putback ¦ The result could not be saved, and the original could not be moved back. It is safe in the Trash: “%@”. Move it out by hand. ¦ Не удалось сохранить результат и вернуть оригинал на место. Он цел и лежит в Корзине: «%@». Верните его вручную.
 clean.error.exiftool ¦ Metadata could not be removed from this file. The original was not changed. ¦ Не удалось удалить метаданные из этого файла. Оригинал не изменён.
 clean.error.verify ¦ The check after processing failed, so the result was discarded. The original was not changed. ¦ Проверка после обработки не прошла, результат отброшен. Оригинал не изменён.
 clean.error.decode.original ¦ The file does not open as an image, so it cannot be processed safely. ¦ Файл не открывается как изображение, обрабатывать его небезопасно.
@@ -131,8 +144,8 @@ clean.error.media.remux ¦ The video or audio file could not be rewritten. The o
 clean.error.media.verify ¦ The video or audio file could not be checked. ¦ Не удалось проверить видео или аудио.
 clean.error.pdf.open ¦ The PDF could not be opened. ¦ Не удалось открыть PDF.
 clean.error.pdf.write ¦ The PDF could not be saved. The original was not changed. ¦ Не удалось сохранить PDF. Оригинал не изменён.
-clean.error.docx.open ¦ The DOCX could not be opened. ¦ Не удалось открыть DOCX.
-clean.error.docx.write ¦ The DOCX could not be saved. The original was not changed. ¦ Не удалось сохранить DOCX. Оригинал не изменён.
+clean.error.docx.open ¦ The document could not be opened: it is damaged or protected with a password. ¦ Не удалось открыть документ: он повреждён или защищён паролем.
+clean.error.docx.write ¦ The document could not be saved. The original was not changed. ¦ Не удалось сохранить документ. Оригинал не изменён.
 clean.error.unsupported ¦ This format is not supported for this action. ¦ Этот формат не поддерживается для этого действия.
 clean.skip.pdf.encrypted ¦ The PDF is password-protected, so it was not changed. ¦ PDF защищён паролем, поэтому не изменялся.
 clean.skip.pdf.signed ¦ The PDF has a digital signature; changing it would break the signature, so it was not changed. ¦ PDF подписан электронной подписью; изменение сломает подпись, поэтому он не изменялся.
@@ -143,6 +156,10 @@ clean.note.pdf.inplace ¦ The PDF was cleaned without rebuilding: a rebuild woul
 clean.skip.pdf.rebuild ¦ This PDF can't be cleaned safely: a rebuild would change its text, and its data can't be removed in place. It was not changed. ¦ Этот PDF нельзя очистить безопасно: пересборка исказила бы текст, а убрать данные на месте не получается. Файл не изменён.
 edit.error.pdf.rebuild ¦ This PDF can't be changed without damaging its text (its fonts don't survive re-saving). Fields can still be deleted. ¦ Этот PDF нельзя изменить без искажения текста (шрифты не переживают пересохранение). Удалять поля можно.
 clean.note.bmp ¦ BMP files store no metadata inside; extended attributes, dates and the name were cleaned. ¦ BMP не хранит метаданных внутри; очищены атрибуты, даты и имя.
+clean.note.hdr.lost ¦ The photo is intact, but on an HDR screen its highlights may look less bright. ¦ Фото цело, но на HDR-экране яркие места могут выглядеть скромнее.
+clean.note.links ¦ Links to other files now hold only the file name. They work when those files lie next to the document. ¦ В ссылках на другие файлы осталось только имя файла. Они работают, если эти файлы лежат рядом с документом.
+clean.note.pdf.photos ¦ Coordinates were removed from the photos inside the PDF, together with their other shooting data. ¦ Из фото внутри PDF удалены координаты вместе с остальными данными съёмки.
+clean.note.original.stays ¦ The new file is ready, but the original “%@” could not be deleted: delete it yourself ¦ Новый файл готов, но исходный «%@» удалить не удалось: удалите его сами
 clean.note.nogps ¦ No GPS data found in the file. ¦ GPS-данных в файле не найдено.
 
 # Editing
@@ -181,6 +198,7 @@ batch.placeholder.iso ¦ 100 ¦ 100
 batch.placeholder.focalLength ¦ 50 (mm) ¦ 50 (мм)
 batch.placeholder.author ¦ Name ¦ Имя
 batch.hint ¦ Photos, RAW and MP4/MOV are supported. Other formats are skipped. Originals are handled as set under Boom. ¦ Поддерживаются фото, RAW и MP4/MOV. Остальные форматы пропускаются. Оригиналы — по переключателю под Boom.
+batch.note.raw.camera ¦ RAW: the camera maker and model stay as they are, without them the photo may not open. ¦ RAW: производитель и модель камеры оставлены как есть, без них снимок может не открыться.
 batch.apply ¦ Apply ¦ Применить
 batch.error.exposure ¦ Shutter speed: use a number like 1/250 or 0.5. ¦ Выдержка: укажите число вида 1/250 или 0,5.
 batch.error.fnumber ¦ Aperture: use a number like 2.8. ¦ Диафрагма: укажите число, например 2,8.
@@ -200,6 +218,7 @@ mask.preview.title ¦ Masking preview ¦ Предпросмотр маскиро
 mask.preview.before ¦ Before ¦ До
 mask.preview.after ¦ After ¦ После
 mask.preview.hint ¦ Exactly these parameters will be applied to this file. ¦ К этому файлу будут применены именно эти параметры.
+mask.preview.recipe ¦ Crop: left %.1f, right %.1f, top %.1f, bottom %.1f %% · tilt %+.2f° · scale %.1f %% · brightness, contrast, saturation, gamma: %+.1f/%+.1f/%+.1f/%+.1f %% · grain %.1f %% ¦ Обрезка: слева %.1f, справа %.1f, сверху %.1f, снизу %.1f %% · наклон %+.2f° · масштаб %.1f %% · яркость, контраст, насыщенность, гамма: %+.1f/%+.1f/%+.1f/%+.1f %% · зерно %.1f %%
 mask.preview.another ¦ Another variant ¦ Другой вариант
 mask.error.preview ¦ The preview could not be built. ¦ Не удалось построить предпросмотр.
 mask.error.decode ¦ The photo could not be opened for masking. ¦ Не удалось открыть фото для маскировки.
@@ -229,6 +248,7 @@ text.image.placeholder ¦ [image] ¦ [изображение]
 text.export ¦ Export… ¦ Экспорт…
 text.export.format ¦ Format ¦ Формат
 text.export.done ¦ Saved: %@ ¦ Сохранено: %@
+text.error.running ¦ A rewrite is running. Pause it first, then open another file. ¦ Идёт рерайт. Сначала поставьте его на паузу, потом откройте другой файл.
 text.error.format ¦ This file type is not supported. Use TXT, MD, DOCX, PDF or EPUB. ¦ Этот тип файла не поддерживается. Используйте TXT, MD, DOCX, PDF или EPUB.
 text.error.import ¦ The file could not be opened. ¦ Не удалось открыть файл.
 text.error.empty ¦ There is no text to work with. ¦ Нет текста для работы.
@@ -260,7 +280,7 @@ rewrite.style.business ¦ Business ¦ Деловой
 rewrite.style.scientific ¦ Scientific ¦ Научный
 rewrite.style.literary ¦ Literary ¦ Художественный
 rewrite.liveliness ¦ Liveliness ¦ Живость
-rewrite.liveliness.hint ¦ How boldly the model picks words. Lower: calmer and more exact. Higher: livelier and less predictable, but odd phrases become more likely. 0.9–1.1 usually works best. ¦ Насколько смело модель подбирает слова. Ниже: спокойнее и точнее. Выше: живее и непредсказуемее, но чаще странные фразы. Обычно лучше всего 0.9–1.1.
+rewrite.liveliness.hint ¦ How boldly the model picks words. Lower: calmer and more exact. Higher: livelier and less predictable, but odd phrases become more likely. 0.9–1.1 usually works best. ¦ Насколько смело модель подбирает слова. Ниже: спокойнее и точнее. Выше: живее и непредсказуемее, но чаще странные фразы. Обычно лучше всего 0,9–1,1.
 rewrite.selfcheck ¦ Self-check ¦ Самопроверка
 rewrite.selfcheck.hint ¦ If the result still has stock phrases, an even rhythm or repeated sentence openings, the model fixes just those places (one more request, only when needed). ¦ Если в результате остались штампы, ровный ритм или повторы в началах фраз, модель исправит только эти места (ещё один запрос, только когда нужно).
 rewrite.double ¦ Double pass ¦ Двойной проход
@@ -368,3 +388,69 @@ settings.prompt.title ¦ System prompt ¦ Системный промт
 settings.prompt.explain ¦ {stoplist}, {level}, {style} and {tips} (language advice) are replaced automatically. Keep the rule about ⟦P12⟧ placeholders, otherwise parts will fail and stay unchanged. ¦ {stoplist}, {level}, {style} и {tips} (советы для языка) подставляются автоматически. Оставьте правило о метках ⟦P12⟧, иначе части не пройдут проверку и останутся без изменений.
 settings.prompt.warning ¦ The prompt does not mention ⟦P…⟧ placeholders. ¦ В промте нет правила о метках ⟦P…⟧.
 settings.prompt.reset ¦ Reset to standard ¦ Сбросить к стандартному
+quit.title ¦ Files are still being processed ¦ Файлы ещё обрабатываются
+quit.message ¦ If you stop now, files that are not finished stay exactly as they were. ¦ Если остановить сейчас, незаконченные файлы останутся такими, какими были.
+quit.continue ¦ Keep working ¦ Продолжить обработку
+quit.stop ¦ Stop and quit ¦ Остановить и выйти
+
+# Converter
+convert.button ¦ Convert… ¦ Конвертировать…
+convert.button.help ¦ Save copies in another format. The originals stay where they are. ¦ Сохранить копии в другом формате. Оригиналы останутся на месте.
+convert.title ¦ Convert ¦ Конвертировать
+convert.subtitle ¦ Files: %ld. New files are saved separately, the originals are not changed. ¦ Файлов: %ld. Новые файлы сохраняются отдельно, оригиналы не меняются.
+convert.photo ¦ Photos: %ld ¦ Фото: %ld
+convert.video ¦ Videos: %ld ¦ Видео: %ld
+convert.audio ¦ Audio: %ld ¦ Аудио: %ld
+convert.documents ¦ Documents are not converted and will be skipped: %ld. ¦ Документы не конвертируются и будут пропущены: %ld.
+convert.same ¦ Already in this format and will be skipped: %ld. ¦ Уже в этом формате и будут пропущены: %ld.
+convert.group.more ¦ More formats ¦ Другие форматы
+convert.group.sound ¦ Sound only ¦ Только звук
+convert.group.animation ¦ Animation without sound ¦ Анимация без звука
+convert.group.video ¦ Video (from animated pictures) ¦ Видео (из анимаций)
+convert.codec ¦ Codec ¦ Кодек
+convert.codec.auto ¦ Automatic ¦ Автоматически
+convert.codec.auto.hint ¦ Video is copied without recompression whenever the format allows it: fast and without any loss. ¦ Если формат позволяет, видео переносится без пережатия: быстро и без потерь.
+convert.codec.h264.hint ¦ Opens everywhere, even on old devices. ¦ Открывается везде, даже на старых устройствах.
+convert.codec.hevc.hint ¦ Smaller file, for devices made after about 2017. ¦ Файл меньше, для устройств примерно с 2017 года.
+convert.codec.av1.hint ¦ The smallest file, but slow to make and not every device plays it. ¦ Самый маленький файл, но конвертируется долго и открывается не везде.
+convert.codec.vp9.hint ¦ For websites. Slow to make. ¦ Для сайтов. Конвертируется долго.
+convert.codec.prores.hint ¦ For editing in Final Cut or Premiere. Very large files. ¦ Для монтажа в Final Cut или Premiere. Файлы очень большие.
+convert.quality ¦ Quality ¦ Качество
+convert.quality.high ¦ High ¦ Высокое
+convert.quality.medium ¦ Medium ¦ Среднее
+convert.quality.compact ¦ Compact ¦ Компактное
+convert.quality.high.hint ¦ No visible difference from the original. ¦ На глаз не отличается от оригинала.
+convert.quality.medium.hint ¦ A smaller file, the difference is hard to see. ¦ Файл меньше, разницу трудно заметить.
+convert.quality.compact.hint ¦ A small file for sending. Video is reduced to 1080p. ¦ Маленький файл для отправки. Видео уменьшается до 1080p.
+convert.quality.lossless ¦ The chosen formats keep everything without loss, quality does not matter for them. ¦ Выбранные форматы сохраняют всё без потерь, качество для них не важно.
+convert.folder ¦ Save ¦ Сохранить
+convert.folder.beside ¦ Next to the original ¦ Рядом с оригиналом
+convert.folder.choose ¦ Choose a folder… ¦ Выбрать папку…
+convert.folder.prompt ¦ Save here ¦ Сохранять сюда
+convert.metadata ¦ Remove metadata (location, date, camera) from the new files ¦ Убрать из новых файлов метаданные (место, дату, камеру)
+convert.start ¦ Convert ¦ Конвертировать
+convert.done ¦ Saved: %@, %@ ¦ Сохранено: %@, %@
+convert.only ¦ This format can only be viewed and converted. To clean the file, convert it first, for example to JPEG or MP4. ¦ Этот формат можно только посмотреть и конвертировать. Чтобы очистить файл, сначала конвертируйте его, например в JPEG или MP4.
+convert.only.hint ¦ This format can be converted. Cleaning is not available for it. ¦ Этот формат можно конвертировать. Очистка для него недоступна.
+convert.skip.document ¦ Documents are not converted. ¦ Документы не конвертируются.
+convert.skip.same ¦ The file already is in this format. To make it smaller, choose medium or compact quality. ¦ Файл уже в этом формате. Чтобы его уменьшить, выберите среднее или компактное качество.
+convert.skip.small ¦ The file is already smaller than a converted one would be, so it was left as it is. ¦ Файл уже меньше, чем получился бы после конвертации, поэтому оставлен как есть.
+convert.note.copied ¦ Copied without recompression, no quality was lost. ¦ Перенесено без пережатия, качество не изменилось.
+convert.note.first.frame ¦ Animation of %ld frames: the first one was used. ¦ Анимация из %ld кадров: взят первый.
+convert.note.first.page ¦ The file has %ld pages: the first one was used. To keep all of them, choose PDF or TIFF. ¦ В файле страниц: %ld, взята первая. Чтобы сохранить все, выберите PDF или TIFF.
+convert.note.first.track ¦ The file has %ld sound tracks: the first one was used. ¦ В файле звуковых дорожек: %ld, взята первая.
+convert.note.subtitles ¦ Some subtitles do not fit this format and were left out. MKV keeps them all. ¦ Часть субтитров не поместилась в этот формат. MKV сохраняет все.
+convert.note.nosound ¦ Animations have no sound. ¦ В анимации нет звука.
+convert.note.metadata ¦ The metadata could not be carried over to this format. ¦ Перенести метаданные в этот формат не удалось.
+convert.note.raw.preview ¦ macOS does not know this camera yet, so the picture made by the camera itself was used. ¦ macOS пока не знает эту камеру, поэтому взят снимок, сделанный самой камерой.
+convert.error.folder ¦ New files cannot be saved in this folder. Choose another one in the “Convert” window. ¦ В эту папку нельзя сохранить новый файл. Выберите другую в окне «Конвертировать».
+convert.error.write ¦ The file could not be converted to this format. The original was not changed. ¦ Не удалось конвертировать в этот формат. Оригинал не изменён.
+convert.error.memory ¦ The picture is too large to convert. ¦ Изображение слишком большое для конвертации.
+convert.error.webp.size ¦ WebP holds at most 16,383 pixels on a side. Choose another format. ¦ WebP вмещает не больше 16 383 пикселей по стороне. Выберите другой формат.
+convert.error.raw ¦ macOS cannot develop RAW files of this camera. ¦ macOS не умеет открывать RAW этой камеры.
+convert.error.frames ¦ The animation is too long: more than %ld frames. ¦ Анимация слишком длинная: больше %ld кадров.
+convert.error.still ¦ This picture is not animated, so there is nothing to make a video from. ¦ Это не анимация, видео сделать не из чего.
+convert.error.novideo ¦ There is no picture in this file, only sound. ¦ В этом файле нет изображения, только звук.
+convert.error.noaudio ¦ There is no sound in this file. ¦ В этом файле нет звука.
+convert.error.gif.long ¦ Animations are made from videos up to 5 minutes long: a longer one would take gigabytes. ¦ Анимация делается из видео до 5 минут: более длинная заняла бы гигабайты.
+convert.error.space ¦ There is not enough free disk space. The original was not changed. ¦ Не хватает места на диске. Оригинал не изменён.

@@ -12,7 +12,7 @@ struct ORModel: Codable, Sendable, Identifiable, Equatable {
     var completionPerMillion: Double { price.completion * 1_000_000 }
 }
 
-enum OpenRouterError: Error, LocalizedError, Equatable, Sendable {
+enum OpenRouterError: Error, LocalizedError, PhrasedError, Equatable, Sendable {
     case noKey
     case invalidKey
     case insufficientCredits
@@ -33,20 +33,22 @@ enum OpenRouterError: Error, LocalizedError, Equatable, Sendable {
         }
     }
 
-    var errorDescription: String? {
+    var phrase: Phrase {
         switch self {
-        case .noKey: L("or.error.nokey")
-        case .invalidKey: L("or.error.key")
-        case .insufficientCredits: L("or.error.credits")
-        case .rateLimited: L("or.error.rate")
-        case let .server(code, message): L("or.error.server", code) + (message.isEmpty ? "" : " — \(message)")
-        case let .badRequest(message): L("or.error.request") + (message.isEmpty ? "" : " — \(message)")
-        case let .network(message): L("or.error.network") + " — \(message)"
-        case .truncated: L("or.error.truncated")
-        case .emptyResponse: L("or.error.empty")
-        case let .decoding(message): L("or.error.decoding") + " — \(message)"
+        case .noKey: Phrase("or.error.nokey")
+        case .invalidKey: Phrase("or.error.key")
+        case .insufficientCredits: Phrase("or.error.credits")
+        case .rateLimited: Phrase("or.error.rate")
+        case let .server(code, message): Phrase("or.error.server", code, tail: message)
+        case let .badRequest(message): Phrase("or.error.request", tail: message)
+        case let .network(message): Phrase("or.error.network", tail: message)
+        case .truncated: Phrase("or.error.truncated")
+        case .emptyResponse: Phrase("or.error.empty")
+        case let .decoding(message): Phrase("or.error.decoding", tail: message)
         }
     }
+
+    var errorDescription: String? { phrase.text }
 }
 
 struct ChatResult: Sendable, Equatable {
@@ -55,6 +57,8 @@ struct ChatResult: Sendable, Equatable {
     let completionTokens: Int
     /// Actual cost reported by OpenRouter (USD), when available.
     let cost: Double?
+    /// The model hit its length limit: the text is cut off (and still paid for).
+    var isTruncated = false
 }
 
 /// Minimal OpenRouter API client. The URLSession is injectable so tests can use a mock server.
@@ -130,36 +134,43 @@ struct OpenRouterClient: Sendable {
             "usage": ["include": true],
         ]
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
-        let data = try await send(request)
+        return try await withRetries { try Self.parseChat(try await sendOnce(request)) }
+    }
+
+    static func parseChat(_ data: Data) throws -> ChatResult {
         guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
             throw OpenRouterError.decoding("chat")
         }
         if let error = root["error"] as? [String: Any] {
             throw Self.error(code: (error["code"] as? NSNumber)?.intValue ?? 500, message: error["message"] as? String ?? "")
         }
-        guard let choice = (root["choices"] as? [[String: Any]])?.first,
-              let message = choice["message"] as? [String: Any],
-              let content = message["content"] as? String else {
-            throw OpenRouterError.emptyResponse
-        }
-        if (choice["finish_reason"] as? String) == "length" { throw OpenRouterError.truncated }
+        let choice = (root["choices"] as? [[String: Any]])?.first
+        let isTruncated = (choice?["finish_reason"] as? String) == "length"
+        // A reasoning model may spend the whole limit before writing anything.
+        let content = (choice?["message"] as? [String: Any])?["content"] as? String ?? ""
+        if content.isEmpty, !isTruncated { throw OpenRouterError.emptyResponse }
         let usage = root["usage"] as? [String: Any] ?? [:]
         return ChatResult(
             content: content,
             promptTokens: (usage["prompt_tokens"] as? NSNumber)?.intValue ?? 0,
             completionTokens: (usage["completion_tokens"] as? NSNumber)?.intValue ?? 0,
-            cost: (usage["cost"] as? NSNumber)?.doubleValue
+            cost: (usage["cost"] as? NSNumber)?.doubleValue,
+            isTruncated: isTruncated
         )
     }
 
     // MARK: - Transport with retries
 
     private func send(_ request: URLRequest) async throws -> Data {
+        try await withRetries { try await sendOnce(request) }
+    }
+
+    private func withRetries<Value: Sendable>(_ operation: () async throws -> Value) async throws -> Value {
         var attempt = 0
         while true {
             try Task.checkCancellation()
             do {
-                return try await sendOnce(request)
+                return try await operation()
             } catch let error as OpenRouterError where error.isTransient && attempt < retryDelays.count {
                 let delay = retryDelays[attempt]
                 attempt += 1
@@ -194,10 +205,11 @@ struct OpenRouterClient: Sendable {
 
     static func error(code: Int, message: String) -> OpenRouterError {
         switch code {
-        case 401, 403: .invalidKey
+        case 401: .invalidKey
         case 402: .insufficientCredits
         case 429: .rateLimited
-        case 400, 404, 413, 422: .badRequest(message)
+        // 403: the key is fine, but its limit is used up or the provider refused the text.
+        case 400, 403, 404, 413, 422: .badRequest(message)
         default: .server(code, message)
         }
     }

@@ -1,0 +1,103 @@
+# Texts that only the phone version has: key ¦ English ¦ Русский
+# The rest comes from ../Localization/strings.txt (scripts/prepare.mjs joins both files).
+
+# Media
+web.media.empty.title ¦ See and remove hidden data ¦ Посмотреть и убрать скрытые данные
+web.media.empty.hint ¦ Photos, RAW, video, audio, PDF, Word, Excel and PowerPoint. Photos, video and audio can also be converted. Files never leave the phone. ¦ Фото, RAW, видео, аудио, PDF, Word, Excel и PowerPoint. Фото, видео и аудио можно ещё и конвертировать. Файлы не покидают телефон.
+web.media.choose ¦ Choose files ¦ Выбрать файлы
+web.more ¦ More actions ¦ Другие действия
+web.back ¦ Back ¦ Назад
+web.retry ¦ Try again ¦ Повторить
+web.open.maps ¦ Maps ¦ Карты
+web.copy ¦ Copy value ¦ Скопировать значение
+web.copy.failed ¦ Could not copy ¦ Не удалось скопировать
+web.actions.title ¦ All files: %ld ¦ Все файлы: %ld
+web.clear.confirm ¦ Cleaned copies that were not saved will be lost. Originals stay where they are. ¦ Несохранённые очищенные копии пропадут. Оригиналы останутся на месте.
+web.share.all ¦ Save or share: %ld ¦ Сохранить или отправить: %ld
+web.originals ¦ Copies are saved. The originals in Photos and Files stay as they are. ¦ Сохраняются копии. Оригиналы в «Фото» и «Файлах» остаются как были.
+web.share.one ¦ Save or share ¦ Сохранить или отправить
+web.share.parts ¦ iPhone takes at most %ld files at a time: the first ones are being saved. ¦ iPhone принимает до %ld файлов за раз: сохраняются первые.
+web.share.failed ¦ Could not open the share panel. Try fewer files. ¦ Не удалось открыть панель «Поделиться». Попробуйте меньше файлов.
+web.restore ¦ Back to the original ¦ Вернуть исходный файл
+web.restore.hint ¦ Forgets the changes made here ¦ Отменяет изменения, сделанные здесь
+web.batch.subtitle ¦ Applies to files: %ld. Empty fields are not changed. ¦ Применится к файлам: %ld. Пустые поля не меняются.
+web.batch.hint ¦ Photos, RAW and MP4/MOV are supported. Other formats are skipped. ¦ Поддерживаются фото, RAW и MP4/MOV. Остальные форматы пропускаются.
+
+# Converting
+web.convert.subtitle ¦ Files: %ld. Copies are made, the originals stay as they are. ¦ Файлов: %ld. Создаются копии, оригиналы остаются как были.
+web.convert.sound.only ¦ Only the sound of the video will be saved. ¦ Сохранится только звук из видео.
+web.convert.video.hint ¦ The video is moved into another format without recompression: fast, without loss and without heating the phone. ¦ Видео переносится в другой формат без пережатия: быстро, без потерь и без нагрева телефона.
+web.convert.png.hint ¦ No loss, but photos become large: about 10 MB each. ¦ Без потерь, но фото получаются большими: примерно по 10 МБ.
+web.convert.gif.hint ¦ GIF has only 256 colours: good for drawings, bad for photos. ¦ В GIF всего 256 цветов: для рисунков хорошо, для фото плохо.
+web.convert.compact.hint ¦ A small file for sending. ¦ Маленький файл для отправки.
+web.convert.metadata ¦ Remove metadata ¦ Убрать метаданные
+web.convert.metadata.hint ¦ Location, date and camera will not be in the new files ¦ В новых файлах не будет места, даты и камеры
+web.convert.mac ¦ HEIC, AVIF, TIFF and other formats are in Blank on the Mac: iPhone does not let web pages write them. ¦ HEIC, AVIF, TIFF и другие форматы есть в Blank на Mac: iPhone не даёт веб-страницам их записывать.
+web.convert.heavy ¦ This video would have to be recompressed, which is slow and heats the phone. Convert it in Blank on the Mac. The sound can be saved here. ¦ Это видео пришлось бы пережимать, а это долго и греет телефон. Конвертируйте его в Blank на Mac. Звук можно сохранить и здесь.
+web.convert.decode ¦ iPhone cannot open this picture. Try Blank on the Mac. ¦ iPhone не открывает это изображение. Попробуйте Blank на Mac.
+web.convert.big ¦ This picture is too large for the phone. Convert it in Blank on the Mac. ¦ Изображение слишком большое для телефона. Конвертируйте его в Blank на Mac.
+web.convert.raw ¦ The picture made by the camera itself was used: %ld × %ld. Blank on the Mac develops the RAW file in full size. ¦ Взят снимок, который сделала сама камера: %ld × %ld. Полный размер из RAW получится в Blank на Mac.
+web.convert.raw.small ¦ This RAW file has only a tiny picture inside. Convert it in Blank on the Mac. ¦ Внутри этого RAW только крошечная картинка. Конвертируйте его в Blank на Mac.
+
+# HEIC and how iOS hands files to web pages
+web.heic.link ¦ How to get the original photo ¦ Как передать фото без изменений
+web.heic.title ¦ Photos without conversion ¦ Фото без конвертации
+web.heic.why ¦ By default iPhone converts HEIC photos to JPEG before giving them to a web page. To pass the original: ¦ По умолчанию iPhone превращает HEIC в JPEG, прежде чем отдать фото веб-странице. Чтобы передать оригинал:
+web.heic.step1 ¦ Tap “Choose files” → “Photo Library”. ¦ Нажмите «Выбрать файлы» → «Медиатека».
+web.heic.step2 ¦ Tap “…” at the bottom of the photo picker, then “Options”. ¦ В окне выбора фото нажмите «…» внизу, затем «Параметры».
+web.heic.step3 ¦ Under “Format” choose “Current”. iPhone remembers the choice. ¦ В разделе «Формат» выберите «Текущий». iPhone запомнит выбор.
+web.heic.files ¦ RAW files and documents are best chosen through “Files”: they always come unchanged. ¦ RAW и документы лучше выбирать через «Файлы»: они всегда приходят без изменений.
+web.heic.converted ¦ JPEG photos arrived. If they are HEIC on your phone, iPhone has converted them. ¦ Пришли фото в JPEG. Если на телефоне они в HEIC, значит, iPhone их сконвертировал.
+
+# Tools that are downloaded once
+web.tools.download ¦ Downloading the metadata tool ¦ Загружаю инструмент для метаданных
+web.tools.download.video ¦ Downloading the video and audio tool ¦ Загружаю инструмент для видео и аудио
+web.tools.download.hint ¦ %@ of %@. Only once, then it works without the internet. ¦ %@ из %@. Один раз, потом работает без интернета.
+web.tools.failed ¦ The built-in tools could not be loaded. Check the internet: it is needed for the first start. ¦ Не удалось загрузить встроенные инструменты. Проверьте интернет: он нужен для первого запуска.
+
+# Notes that differ from the Mac app
+clean.note.pdf.rebuilt.web ¦ The PDF was written anew, so the old metadata is really gone. Pages, text and pictures are unchanged. ¦ PDF записан заново, поэтому старые метаданные действительно исчезли. Страницы, текст и картинки не изменились.
+clean.note.bmp.web ¦ BMP files store no metadata inside, so there was nothing to remove. ¦ BMP не хранит метаданных внутри, удалять было нечего.
+clean.note.mpeg.web ¦ MPEG files have no metadata fields, so there was nothing to remove. ¦ В MPEG нет полей метаданных, удалять было нечего.
+clean.skip.big ¦ This file is too large for the phone's memory. Use Blank on the Mac. ¦ Файл слишком велик для памяти телефона. Обработайте его в Blank на Mac.
+edit.skip.big ¦ Fields of videos larger than 150 MB can only be changed in Blank on the Mac. Cleaning works here too. ¦ Менять поля в видео больше 150 МБ можно только в Blank на Mac. Очистка работает и здесь.
+clean.error.crash ¦ The phone ran out of memory on this file. The original was not changed. ¦ На этом файле телефону не хватило памяти. Оригинал не изменён.
+
+# App
+web.start.failed ¦ The app could not start ¦ Приложение не запустилось
+web.update ¦ A new version is ready ¦ Готова новая версия
+web.update.install ¦ Update ¦ Обновить
+web.update.hint ¦ The app will restart. Unsaved results will be lost. ¦ Приложение перезапустится. Несохранённые результаты пропадут.
+
+# Text
+web.text.placeholder ¦ Paste or type text here ¦ Вставьте или напишите текст
+web.text.clear ¦ Clear ¦ Очистить
+web.text.save ¦ Save ¦ Сохранить
+web.text.save.as ¦ Save as a file ¦ Сохранить файлом
+web.text.new.confirm ¦ The current text and its result will be closed. The finished rewrite stays in History. ¦ Текущий текст и результат закроются. Готовый рерайт останется в «Истории».
+web.text.new.unfinished ¦ The rewrite is not finished. The finished parts will be lost. ¦ Рерайт не закончен. Готовые части пропадут.
+web.rewrite.again ¦ Again ¦ Заново
+web.rewrite.received ¦ characters received: %ld ¦ получено знаков: %ld
+web.second.model ¦ Second model ¦ Вторая модель
+web.need.models ¦ Choose the models you want to use: tap the star. ¦ Выберите модели, которыми хотите пользоваться: нажмите на звёздочку.
+web.choose.models ¦ Choose models ¦ Выбрать модели
+web.export.same ¦ The structure and design of the original file are kept. ¦ Структура и оформление исходного файла сохранятся.
+web.pdf.missing ¦ Characters that the PDF font does not have: %ld (a question mark is printed instead). Choose DOCX or TXT to keep them. ¦ Символов, которых нет в шрифте PDF: %ld (вместо них «?»). Чтобы их сохранить, выберите DOCX или TXT.
+web.no ¦ no ¦ нет
+web.clean.nospace ¦ Not enough free space on the phone. The original was not changed. ¦ На телефоне не хватает места. Оригинал не изменён.
+web.storage.failed ¦ Not saved on the phone: there is no free space or the page is private. ¦ Не удалось сохранить на телефоне: нет места или включён частный доступ.
+
+# Settings
+web.key.hint ¦ The key is stored only on this phone and is sent only to OpenRouter. ¦ Ключ хранится только на этом телефоне и отправляется только в OpenRouter.
+web.key.dontremember ¦ Do not remember the key ¦ Не запоминать ключ
+web.stoplists.hint ¦ Russian: %ld, English: %ld ¦ Русских: %ld, английских: %ld
+web.stoplists.reset.confirm ¦ Your changes in this list will be lost. ¦ Ваши изменения в этом списке пропадут.
+web.prompt.reset.confirm ¦ Your prompt will be replaced by the standard one. ¦ Ваш промт заменится стандартным.
+web.refresh ¦ Refresh ¦ Обновить
+web.models.price ¦ Tap to add to favorites. Prices from OpenRouter, $ per 1M tokens: in / out. ¦ Нажмите, чтобы добавить в избранное. Цены OpenRouter, $ за 1 млн токенов: вход / выход.
+web.about ¦ Files are processed on the phone. The internet is used only by the Text tab (OpenRouter) and “Open in Maps”. ¦ Файлы обрабатываются на телефоне. Интернет нужен только вкладке «Текст» (OpenRouter) и кнопке «Открыть в Картах».
+web.offline ¦ Works without the internet ¦ Работает без интернета
+web.offline.missing ¦ Work without the internet ¦ Работа без интернета
+web.offline.hint ¦ The built-in tools (%@) are downloaded once: now or with the first file. ¦ Встроенные инструменты (%@) скачиваются один раз: сейчас или с первым файлом.
+web.offline.save ¦ Download ¦ Скачать
+web.offline.saving ¦ Downloading the built-in tools ¦ Скачиваю встроенные инструменты

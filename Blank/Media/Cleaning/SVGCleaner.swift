@@ -10,13 +10,13 @@ enum SVGCleaner {
 
     static func clean(_ data: Data) throws -> Data {
         guard let xml = String(data: data, encoding: .utf8) else {
-            throw CleanError(L("clean.error.svg.read"), details: "not UTF-8")
+            throw CleanError(Phrase("clean.error.svg.read"), details: "not UTF-8")
         }
         let tokens: [XMLToken]
         do {
             tokens = try XMLTokenizer.tokenize(xml)
         } catch {
-            throw CleanError(L("clean.error.svg.read"), details: String(describing: error))
+            throw CleanError(Phrase("clean.error.svg.read"), details: String(describing: error))
         }
         var out = ""
         var depth = 0
@@ -30,7 +30,7 @@ enum SVGCleaner {
             case let .start(name):
                 if removesElement(name, depth: depth) {
                     guard let end = XMLTokenizer.matchingEnd(tokens, from: index) else {
-                        throw CleanError(L("clean.error.svg.read"), details: "unclosed <\(name)>")
+                        throw CleanError(Phrase("clean.error.svg.read"), details: "unclosed <\(name)>")
                     }
                     index = end
                 } else {

@@ -12,7 +12,7 @@ struct SettingsScreen: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     SettingsSection(title: L("settings.section.general")) {
-                        SettingsRow(title: L("settings.language")) {
+                        SettingsRow(title: L("settings.language"), hint: L("settings.language.hint")) {
                             Picker("", selection: $settings.language) {
                                 ForEach(AppLanguage.allCases) { lang in
                                     Text(lang.nativeName).tag(lang)

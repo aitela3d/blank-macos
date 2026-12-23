@@ -215,6 +215,45 @@ enum DocxText {
         return .paragraph
     }
 
+    // MARK: - Plain text of the structure
+
+    /// Elements whose text is not part of the readable text: pictures, text boxes, deleted text, field codes.
+    private static let silent: Set<String> = ["w:drawing", "w:pict", "w:object", "mc:AlternateContent", "w:del", "w:moveFrom",
+                                              "w:instrText", "w:delText", "w:rPr", "w:pPr"]
+
+    /// Text of a link, a field, a tab, a line break… (empty for everything else).
+    static func shownText(_ xml: String) -> String {
+        guard let tokens = try? XMLTokenizer.tokenize(xml) else { return "" }
+        var out = ""
+        var skipped = 0
+        var inText = false
+        for token in tokens {
+            switch token.kind {
+            case let .start(name) where silent.contains(name): skipped += 1
+            case let .end(name) where silent.contains(name): skipped -= 1
+            case _ where skipped > 0: break
+            case .start("w:t"), .start("m:t"): inText = true
+            case .end("w:t"), .end("m:t"): inText = false
+            case .text where inText: out += XMLTokenizer.decodeEntities(token.raw) ?? ""
+            case .empty("w:tab"), .empty("w:ptab"): out += "\t"
+            case .empty("w:br"), .empty("w:cr"):
+                // Page and column breaks are layout, not text.
+                if !["page", "column"].contains(XMLTokenizer.attribute("w:type", in: token.raw)) { out += "\n" }
+            case .empty("w:noBreakHyphen"): out += "-"
+            default: break
+            }
+        }
+        return out
+    }
+
+    private static func isTracked(_ paragraph: StructuredParagraph) -> Bool {
+        paragraph.atoms.contains { atom in
+            guard case let .raw(xml, _) = atom else { return false }
+            let name = xml.dropFirst().prefix { $0 != " " && $0 != ">" && $0 != "/" }
+            return trackedChanges.contains(String(name))
+        }
+    }
+
     // MARK: - Load / export
 
     static func load(_ url: URL) throws -> TextDocument {
@@ -234,12 +273,15 @@ enum DocxText {
         }
         var blocks: [TextBlock] = []
         var ordinal = 0
+        var hasTracked = false
         for element in elements(tokens) {
             switch element {
             case let .paragraph(paragraph):
-                if !StructureToken.strip(paragraph.text).trimmingCharacters(in: .whitespaces).isEmpty {
-                    blocks.append(TextBlock(id: blocks.count, role: paragraph.role, text: paragraph.text,
-                                            rewritable: paragraph.rewritable, part: part, ordinal: ordinal))
+                let block = TextBlock(id: blocks.count, role: paragraph.role, text: paragraph.text, rewritable: paragraph.rewritable,
+                                      shown: paragraph.shown(shownText), part: part, ordinal: ordinal)
+                if !block.plainText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    blocks.append(block)
+                    if isTracked(paragraph) { hasTracked = true }
                 }
                 ordinal += 1
             case let .table(text):
@@ -250,8 +292,8 @@ enum DocxText {
         }
         guard blocks.contains(where: \.rewritable) else { throw TextImportError.empty }
         var document = TextDocument(source: .docx, sourceName: url.lastPathComponent, blocks: blocks)
-        if blocks.contains(where: { !$0.rewritable && $0.role != .verbatim }) {
-            document.warnings.append(L("text.warning.docx.tracked"))
+        if hasTracked {
+            document.warnings.append(Phrase("text.warning.docx.tracked"))
         }
         return document
     }
@@ -281,8 +323,8 @@ enum DocxText {
         }
         items[index].data = Data(apply(replacements, to: tokens).utf8)
         for i in items.indices {
-            if items[i].path == "docProps/core.xml" { items[i].data = Data(DocxCleaner.emptyCore.utf8) }
-            if items[i].path == "docProps/app.xml" { items[i].data = Data(DocxCleaner.emptyApp.utf8) }
+            if items[i].path == "docProps/core.xml" { items[i].data = Data(OfficeCleaner.emptyCore.utf8) }
+            if items[i].path == "docProps/app.xml" { items[i].data = Data(OfficeCleaner.emptyApp.utf8) }
         }
         guard ContentVerifier.isWellFormedXML(items[index].data) else {
             throw TextImportError.unreadable("rebuilt document.xml is not well-formed")

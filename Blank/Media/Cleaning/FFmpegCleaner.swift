@@ -44,7 +44,7 @@ enum FFmpegCleaner {
         guard result.succeeded,
               let root = try? JSONSerialization.jsonObject(with: result.stdout) as? [String: Any],
               let streams = root["streams"] as? [[String: Any]] else {
-            throw CleanError(L("clean.error.media.open"), details: result.stderrString)
+            throw CleanError(Phrase("clean.error.media.open"), details: result.stderrString)
         }
         return streams.map { stream in
             let disposition = stream["disposition"] as? [String: Any]
@@ -71,10 +71,10 @@ enum FFmpegCleaner {
     /// Remux removing all metadata. `extraMetadata` re-adds specific global tags (keep-essentials).
     static func stripAll(input: URL, output: URL, format: MediaFormat, tools: Tools,
                          extraMetadata: [String: String] = [:]) async throws {
-        guard let muxer = muxer(for: format) else { throw CleanError(L("clean.error.unsupported")) }
+        guard let muxer = muxer(for: format) else { throw CleanError(Phrase("clean.error.unsupported")) }
         let streams = try await probeStreams(input, tools: tools)
         let kept = keptStreams(streams, format: format)
-        guard !kept.isEmpty else { throw CleanError(L("clean.error.media.nostreams")) }
+        guard !kept.isEmpty else { throw CleanError(Phrase("clean.error.media.nostreams")) }
 
         var args = ["-v", "error", "-i", input.path]
         args += streamMaps(for: format)
@@ -102,25 +102,32 @@ enum FFmpegCleaner {
         args += ["-f", muxer, "-y", output.path]
         let result = try await tools.ffmpeg(args)
         guard result.succeeded, SafeWriter.fileSize(output) > 0 else {
-            throw CleanError(L("clean.error.media.remux"), details: result.stderrString)
+            throw CleanError(Phrase("clean.error.media.remux"), details: result.stderrString)
         }
+    }
+
+    /// ffmpeg arguments that set (or, with an empty value, delete) one tag. OGG and Opus have no tags of
+    /// their own: what looks like file tags belongs to the first audio stream.
+    static func tagArguments(key: String, value: String, stream: Int?, format: MediaFormat) -> [String] {
+        let target = stream ?? (format == .ogg || format == .opus ? 0 : nil)
+        return [target.map { "-metadata:s:\($0)" } ?? "-metadata", "\(key)=\(value)"]
     }
 
     /// Remux keeping metadata but deleting given tags (GPS-only for MKV/WebM/AVI/MP3) and dropping
     /// data streams when `dropData` is set.
     static func removeTags(input: URL, output: URL, format: MediaFormat, tools: Tools,
                            globalKeys: [String], streamKeys: [(stream: Int, key: String)], dropData: Bool) async throws {
-        guard let muxer = muxer(for: format) else { throw CleanError(L("clean.error.unsupported")) }
+        guard let muxer = muxer(for: format) else { throw CleanError(Phrase("clean.error.unsupported")) }
         var args = ["-v", "error", "-i", input.path]
         args += dropData ? streamMaps(for: format) : ["-map", "0"]
         args += ["-c", "copy", "-map_metadata", "0", "-map_chapters", "0"]
         if format.isQuickTimeFamily { args += ["-movflags", "+use_metadata_tags", "-strict", "unofficial"] }
-        for key in globalKeys { args += ["-metadata", "\(key)="] }
+        for key in globalKeys { args += tagArguments(key: key, value: "", stream: nil, format: format) }
         for item in streamKeys { args += ["-metadata:s:\(item.stream)", "\(item.key)="] }
         args += ["-f", muxer, "-y", output.path]
         let result = try await tools.ffmpeg(args)
         guard result.succeeded, SafeWriter.fileSize(output) > 0 else {
-            throw CleanError(L("clean.error.media.remux"), details: result.stderrString)
+            throw CleanError(Phrase("clean.error.media.remux"), details: result.stderrString)
         }
     }
 
@@ -131,7 +138,7 @@ enum FFmpegCleaner {
         args += ["-c", "copy", "-f", "streamhash", "-hash", "sha256", "-"]
         let result = try await tools.ffmpeg(args)
         guard result.succeeded else {
-            throw CleanError(L("clean.error.media.verify"), details: result.stderrString)
+            throw CleanError(Phrase("clean.error.media.verify"), details: result.stderrString)
         }
         // "0,v,SHA256=…" → keep type + hash (indices are compared by order).
         return result.stdoutString.split(separator: "\n").map { line in

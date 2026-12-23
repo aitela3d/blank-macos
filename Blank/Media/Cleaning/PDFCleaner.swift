@@ -8,11 +8,12 @@ import PDFKit
 ///
 /// Some PDFs do not survive a Quartz rebuild intact (e.g. non-embedded fonts get re-encoded and
 /// "€" turns into "¤"). Then the original bytes are patched in place instead, and only if nothing
-/// informative would remain.
+/// informative would remain. Photos inside a PDF carry their own EXIF (GPS, camera, author): it is
+/// blanked in both cases.
 enum PDFCleaner {
     enum Outcome {
-        case cleaned(notes: [String])
-        case skipped(reason: String)
+        case cleaned(notes: [Phrase])
+        case skipped(reason: Phrase)
     }
 
     static func isSigned(_ data: Data) -> Bool {
@@ -23,13 +24,13 @@ enum PDFCleaner {
     static func clean(_ url: URL, keepCreationDate: Bool) throws -> Outcome {
         let original = try Data(contentsOf: url)
         guard let document = PDFDocument(data: original) else {
-            throw CleanError(L("clean.error.pdf.open"))
+            throw CleanError(Phrase("clean.error.pdf.open"))
         }
         if document.isEncrypted || document.isLocked {
-            return .skipped(reason: L("clean.skip.pdf.encrypted"))
+            return .skipped(reason: Phrase("clean.skip.pdf.encrypted"))
         }
         if isSigned(original) {
-            return .skipped(reason: L("clean.skip.pdf.signed"))
+            return .skipped(reason: Phrase("clean.skip.pdf.signed"))
         }
         let creationDate = document.documentAttributes?[PDFDocumentAttribute.creationDateAttribute]
 
@@ -48,36 +49,38 @@ enum PDFCleaner {
         document.documentAttributes = attributes
 
         guard var rebuilt = document.dataRepresentation() else {
-            throw CleanError(L("clean.error.pdf.write"))
+            throw CleanError(Phrase("clean.error.pdf.write"))
         }
         let keep: Set<String> = keepCreationDate ? ["/CreationDate"] : []
         rebuilt = blankInfoDictionaries(rebuilt, keepKeys: keep)
         rebuilt = blankXMPStreams(rebuilt)
+        rebuilt = blankEmbeddedPhotos(rebuilt)
         if sameContent(original, rebuilt) {
             try rebuilt.write(to: url, options: .atomic)
-            return .cleaned(notes: [L("clean.note.pdf.rebuilt")])
+            return .cleaned(notes: [Phrase("clean.note.pdf.rebuilt")])
         }
         // The rebuild changed pages or text: clean the original bytes in place instead.
         // Annotation authors cannot be removed that way, so such files are left alone.
         guard !hasAnnotationAuthors, let patched = patchInPlace(original, keepKeys: keep) else {
-            return .skipped(reason: L("clean.skip.pdf.rebuild"))
+            return .skipped(reason: Phrase("clean.skip.pdf.rebuild"))
         }
         try patched.write(to: url, options: .atomic)
-        return .cleaned(notes: [L("clean.note.pdf.inplace")])
+        return .cleaned(notes: [Phrase("clean.note.pdf.inplace")])
     }
 
-    /// True when both PDFs open with the same page count and the same text on every page.
+    /// True when both PDFs open with the same page count, the same text on every page and pages that
+    /// look the same.
     static func sameContent(_ original: Data, _ rebuilt: Data) -> Bool {
         guard let before = ContentVerifier.pdfFingerprint(data: original),
-              let after = ContentVerifier.pdfFingerprint(data: rebuilt) else { return false }
-        return before == after
+              let after = ContentVerifier.pdfFingerprint(data: rebuilt), before == after else { return false }
+        return ContentVerifier.pdfPagesLookSame(original, rebuilt)
     }
 
     /// Blanks the Info dictionaries and XMP of the original bytes without rebuilding (content
     /// streams stay byte-identical). Nil when something informative would remain: an Info
     /// dictionary or XMP packet inside a compressed stream cannot be reached this way.
     static func patchInPlace(_ data: Data, keepKeys: Set<String>) -> Data? {
-        let patched = blankXMPStreams(blankInfoDictionaries(data, keepKeys: keepKeys))
+        let patched = blankEmbeddedPhotos(blankXMPStreams(blankInfoDictionaries(data, keepKeys: keepKeys)))
         guard let document = PDFDocument(data: patched), !document.isLocked else { return nil }
         let allowed = Set(keepKeys.map { String($0.drop(while: { $0 == "/" })) })
         for (key, value) in document.documentAttributes ?? [:] {
@@ -125,7 +128,7 @@ enum PDFCleaner {
                 let body = ns.substring(with: bodyRange)
                 var kept = ""
                 for key in keepKeys.sorted() {
-                    if let entry = extractEntry(body, key: key) { kept += " " + entry }
+                    if let entry = extractEntry(body, key: key) { kept += " " + utcDateEntry(entry) }
                 }
                 let replacement = kept.padding(toLength: bodyRange.length, withPad: " ", startingAt: 0)
                 guard replacement.utf8.count == bodyRange.length else { continue }
@@ -135,6 +138,62 @@ enum PDFCleaner {
             }
         }
         return Data(bytes)
+    }
+
+    /// Quartz writes dates in the time zone of this Mac, which would itself be information:
+    /// "/CreationDate (D:20250102080405+05'00')" → "/CreationDate (D:20250102030405Z)" (never longer).
+    static func utcDateEntry(_ entry: String) -> String {
+        guard let regex = try? NSRegularExpression(pattern: #"^(/\w+\s*)\(D:(\d{14})([+-])(\d{2})'?(\d{2})?'?\)$"#),
+              let match = regex.firstMatch(in: entry, range: NSRange(entry.startIndex..., in: entry)) else { return entry }
+        func group(_ index: Int) -> String { Range(match.range(at: index), in: entry).map { String(entry[$0]) } ?? "" }
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(identifier: "UTC")
+        formatter.dateFormat = "yyyyMMddHHmmss"
+        guard let local = formatter.date(from: group(2)), let hours = Int(group(4)) else { return entry }
+        let offset = TimeInterval(hours * 3600 + (Int(group(5)) ?? 0) * 60) * (group(3) == "-" ? -1 : 1)
+        return "\(group(1))(D:\(formatter.string(from: local.addingTimeInterval(-offset)))Z)"
+    }
+
+    /// Blanks EXIF, XMP, IPTC and comments of JPEG pictures stored as plain JPEG streams (how scanners,
+    /// printers and "photo to PDF" apps write them). The pictures themselves are not touched.
+    static func blankEmbeddedPhotos(_ data: Data) -> Data {
+        blankPhotos(data, onlyWithLocation: false).data
+    }
+
+    /// "GPS only" for a PDF: blanks the shooting data of the photos that contain coordinates.
+    /// Returns false when there are none.
+    static func removePhotoLocations(_ url: URL) throws -> Bool {
+        let original = try Data(contentsOf: url)
+        let result = blankPhotos(original, onlyWithLocation: true)
+        guard result.count > 0 else { return false }
+        if isSigned(original) { throw CleanError(Phrase("clean.skip.pdf.signed")) }
+        guard sameContent(original, result.data) else {
+            throw CleanError(Phrase("clean.error.verify"), details: "PDF pages changed after removing photo locations")
+        }
+        try result.data.write(to: url, options: .atomic)
+        return true
+    }
+
+    private static func blankPhotos(_ data: Data, onlyWithLocation: Bool) -> (data: Data, count: Int) {
+        var bytes = [UInt8](data)
+        var count = 0
+        let keyword = Data("stream".utf8)
+        var searchFrom = data.startIndex
+        while let found = data.range(of: keyword, in: searchFrom..<data.endIndex) {
+            searchFrom = found.upperBound
+            var start = found.upperBound - data.startIndex
+            if start < bytes.count, bytes[start] == 0x0D { start += 1 }
+            if start < bytes.count, bytes[start] == 0x0A { start += 1 }
+            if start + 3 < bytes.count, bytes[start] == 0xFF, bytes[start + 1] == 0xD8, bytes[start + 2] == 0xFF {
+                if onlyWithLocation {
+                    let end = JPEGMetadata.endOfImage(bytes, from: start) ?? bytes.count
+                    guard JPEGMetadata.fields(Data(bytes[start..<end])).contains(where: { $0.name == "GPSPosition" }) else { continue }
+                }
+                if JPEGMetadata.blank(&bytes, from: start) > 0 { count += 1 }
+            }
+        }
+        return (Data(bytes), count)
     }
 
     /// Blanks XMP packet contents (`<?xpacket begin` … `<?xpacket end…?>`) with spaces and removes

@@ -19,7 +19,7 @@ struct MediaCleaner: Sendable {
     struct TransformResult: Sendable {
         /// Pixels/streams changed on purpose: skip byte-identical content verification.
         var contentChanged: Bool
-        var notes: [String] = []
+        var notes: [Phrase] = []
     }
 
     func process(
@@ -31,6 +31,7 @@ struct MediaCleaner: Sendable {
         cleanMetadata: Bool = true,
         stage: @escaping @Sendable (Stage) -> Void = { _ in }
     ) async -> FileJobResult {
+        if format.isConvertOnly { return .skipped(Phrase("convert.only")) }
         let work: WorkArea
         do {
             work = try WorkArea(for: url)
@@ -56,10 +57,11 @@ struct MediaCleaner: Sendable {
             let reference = try work.copyOriginal(url, as: "reference.\(ext)")
             let result = try work.copyOriginal(url, as: "result.\(ext)")
             let fingerprint = try await contentFingerprint(reference, format: format)
+            let isHDR = format.kind == .photo && format != .svg && GainMap.exists(reference)
             try Task.checkCancellation()
 
             stage(.processing)
-            var notes: [String] = []
+            var notes: [Phrase] = []
             var contentChanged = false
             if let transform {
                 let transformed = try await transform(result, format, work)
@@ -86,6 +88,9 @@ struct MediaCleaner: Sendable {
                 }
             } else {
                 try await verifySameContent(result, format: format, fingerprint: fingerprint)
+                if isHDR, abs(GainMap.headroom(result) - GainMap.headroom(reference)) > 0.05 {
+                    notes.append(Phrase("clean.note.hdr.lost"))
+                }
             }
             if cleanMetadata { _ = XAttr.removeAll(from: result) }
             try Task.checkCancellation()
@@ -105,7 +110,7 @@ struct MediaCleaner: Sendable {
             }
             notes += commit.warnings
             let remaining = try? await reader.read(final)
-            return FileJobResult(status: .done, finalURL: final, message: nil, details: nil, notes: notes,
+            return FileJobResult(status: .done, finalURL: final, phrase: nil, details: nil, notes: notes,
                                  remaining: remaining, trashedOriginal: commit.trashedOriginal)
         } catch {
             return .failed(CleanError.from(error))
@@ -115,45 +120,55 @@ struct MediaCleaner: Sendable {
     // MARK: - Cleaning by format
 
     enum CleanOutcome {
-        case cleaned([String])
-        case skipped(String)
+        case cleaned([Phrase])
+        case skipped(Phrase)
     }
 
     private func clean(result: URL, reference: URL, format: MediaFormat, preset: CleanPreset,
                        metadata: FileMetadata, work: WorkArea) async throws -> CleanOutcome {
         switch format.kind {
         case .photo:
-            return try await cleanPhoto(result, format: format, preset: preset, metadata: metadata)
+            return try await cleanPhoto(result, format: format, preset: preset, metadata: metadata, work: work)
         case .raw:
             try await exiftool(ExifToolArgs.raw(preset: preset, metadata: metadata), file: result)
             try await sweepKeepingPixels(result, preset: preset, work: work)
             return .cleaned([])
         case .video, .audio:
-            if format.hasNoEmbeddedMetadata { return .cleaned([L("clean.note.mpeg")]) }
+            if format.hasNoEmbeddedMetadata { return .cleaned([Phrase("clean.note.mpeg")]) }
             return try await cleanMedia(result: result, reference: reference, format: format, preset: preset,
                                         metadata: metadata, work: work)
         case .document:
             if format == .pdf {
-                if preset == .gpsOnly { return .cleaned([L("clean.note.nogps")]) }
+                if preset == .gpsOnly {
+                    return .cleaned([Phrase(try PDFCleaner.removePhotoLocations(result) ? "clean.note.pdf.photos" : "clean.note.nogps")])
+                }
                 switch try PDFCleaner.clean(result, keepCreationDate: preset == .keepEssentials) {
                 case let .cleaned(notes): return .cleaned(notes)
                 case let .skipped(reason): return .skipped(reason)
                 }
             }
-            return try await cleanDocx(result, preset: preset, work: work)
+            return try await cleanOffice(result, preset: preset, work: work)
         }
     }
 
-    private func cleanPhoto(_ file: URL, format: MediaFormat, preset: CleanPreset, metadata: FileMetadata) async throws -> CleanOutcome {
+    private func cleanPhoto(_ file: URL, format: MediaFormat, preset: CleanPreset, metadata: FileMetadata, work: WorkArea) async throws -> CleanOutcome {
         if format == .bmp {
-            return .cleaned([L("clean.note.bmp")])
+            return .cleaned([Phrase("clean.note.bmp")])
         }
         if format == .svg {
-            // SVG has no location data; Boom and "keep essentials" remove editor data and descriptions.
-            if preset == .gpsOnly { return .cleaned([L("clean.note.nogps")]) }
-            let cleaned = try SVGCleaner.clean(try Data(contentsOf: file))
+            // The drawing itself has no location data, but photos placed on it may.
+            let original = try Data(contentsOf: file)
+            if preset == .gpsOnly, !metadata.fields.contains(where: FieldClassifier.isLocation) {
+                return .cleaned([Phrase("clean.note.nogps")])
+            }
+            var cleaned = preset == .gpsOnly ? original : try SVGCleaner.clean(original)
+            let pictures = DataURIImages.find(in: cleaned)
+            if !pictures.isEmpty {
+                let replacements = await cleanPictures(pictures.map { ($0.data, $0.fileExtension) }, preset: preset, work: work)
+                cleaned = DataURIImages.replace(pictures, with: replacements, in: cleaned)
+            }
             guard ContentVerifier.isWellFormedXML(cleaned) else {
-                throw CleanError(L("clean.error.verify"), details: "cleaned SVG is not well-formed XML")
+                throw CleanError(Phrase("clean.error.verify"), details: "cleaned SVG is not well-formed XML")
             }
             try cleaned.write(to: file, options: .atomic)
             return .cleaned([])
@@ -164,7 +179,14 @@ struct MediaCleaner: Sendable {
             let args = ExifToolArgs.gpsOnly(metadata: metadata)
             try await exiftool(args, file: file)
         case .boom, .keepEssentials:
-            try await exiftool(ExifToolArgs.image(preset: preset, keepOrientation: keep.orientation, keepICC: keep.icc), file: file)
+            var args = ExifToolArgs.image(preset: preset, keepOrientation: keep.orientation, keepICC: keep.icc)
+            // Android writes its own description of the gain map, which macOS does not always recognise.
+            let isHDR = GainMap.exists(file) || (format == .jpeg && metadata.fields.contains { $0.group == "XMP-hdrgm" })
+            if isHDR { args = try hdrArguments(args, format: format, metadata: metadata, work: work) }
+            try await exiftool(args, file: file)
+            if isHDR, format == .jpeg {
+                try JPEGMetadata.cleanTrailer(try Data(contentsOf: file)).write(to: file, options: .atomic)
+            }
             if format == .png {
                 try PNGChunkFilter.filterFile(file, keepICC: keep.icc, keepExifAndXMP: preset == .keepEssentials)
             }
@@ -197,7 +219,7 @@ struct MediaCleaner: Sendable {
             }
         case .gpsOnly:
             let location = metadata.fields.filter(FieldClassifier.isLocation)
-            if location.isEmpty { return .cleaned([L("clean.note.nogps")]) }
+            if location.isEmpty { return .cleaned([Phrase("clean.note.nogps")]) }
             if format.isQuickTimeFamily {
                 try await exiftool(ExifToolArgs.gpsOnly(metadata: metadata), file: result)
                 let after = try await reader.read(result)
@@ -234,44 +256,134 @@ struct MediaCleaner: Sendable {
         return .cleaned([])
     }
 
-    private func cleanDocx(_ file: URL, preset: CleanPreset, work: WorkArea) async throws -> CleanOutcome {
+    private func cleanOffice(_ file: URL, preset: CleanPreset, work: WorkArea) async throws -> CleanOutcome {
         let items: [ZipItem]
         do {
             items = try ZipPackage.read(file)
         } catch {
-            throw CleanError(L("clean.error.docx.open"), details: error.localizedDescription)
+            throw CleanError(Phrase("clean.error.docx.open"), details: error.localizedDescription)
         }
-        var output: DocxCleaner.Output
-        if preset == .gpsOnly {
-            output = DocxCleaner.Output(items: items, mediaPaths: items.filter {
-                !$0.isDirectory && $0.path.hasPrefix("word/media/")
-                    && DocxCleaner.imageExtensions.contains(($0.path as NSString).pathExtension.lowercased())
-            }.map(\.path))
-        } else {
-            output = DocxCleaner.clean(items, keepCreated: preset == .keepEssentials)
-        }
-        // Clean embedded images with exiftool (via temp files).
-        for path in output.mediaPaths {
-            guard let index = output.items.firstIndex(where: { $0.path == path }) else { continue }
-            let ext = (path as NSString).pathExtension.lowercased()
-            let temp = work.url("media-\(UUID().uuidString).\(ext)")
-            try output.items[index].data.write(to: temp)
-            let args = preset == .gpsOnly
-                ? ["-GPS:all=", "-XMP:GPS*="]
-                : ExifToolArgs.image(preset: .boom, keepOrientation: true, keepICC: true)
-            try? await exiftool(args, file: temp)
-            if ext == "png", preset != .gpsOnly { try? PNGChunkFilter.filterFile(temp, keepICC: true, keepExifAndXMP: false) }
-            if let cleaned = try? Data(contentsOf: temp), !cleaned.isEmpty, ContentVerifier.imageDecodes(temp) != nil {
-                output.items[index].data = cleaned
-            }
-            try? FileManager.default.removeItem(at: temp)
-        }
+        let cleaned = await cleanPackage(items, preset: preset, work: work, depth: 0)
         do {
-            try ZipPackage.write(output.items, to: file)
+            try ZipPackage.write(cleaned, to: file)
         } catch {
-            throw CleanError(L("clean.error.docx.write"), details: error.localizedDescription)
+            throw CleanError(Phrase("clean.error.docx.write"), details: error.localizedDescription)
         }
-        return .cleaned([])
+        let hasLinks = preset != .gpsOnly && OfficeRules.fields(items).contains { $0.name == "LinkedFiles" }
+        return .cleaned(hasLinks ? [Phrase("clean.note.links")] : [])
+    }
+
+    /// Cleans the parts of an Office package: document properties, pictures, videos and inserted Office files.
+    private func cleanPackage(_ items: [ZipItem], preset: CleanPreset, work: WorkArea, depth: Int) async -> [ZipItem] {
+        var output = preset == .gpsOnly
+            ? OfficeCleaner.Output(items: items, mediaPaths: OfficeCleaner.picturePaths(items))
+            : OfficeCleaner.clean(items, keepCreated: preset == .keepEssentials)
+        let pictures = output.mediaPaths.compactMap { path in output.items.firstIndex { $0.path == path } }
+        let replacements = await cleanPictures(pictures.map { (output.items[$0].data, (output.items[$0].path as NSString).pathExtension) },
+                                               preset: preset, work: work)
+        for (position, data) in replacements { output.items[pictures[position]].data = data }
+        for path in OfficeCleaner.recordingPaths(output.items) {
+            guard let index = output.items.firstIndex(where: { $0.path == path }),
+                  let data = try? await cleanRecording(output.items[index].data, name: (path as NSString).lastPathComponent, preset: preset, work: work) else { continue }
+            output.items[index].data = data
+        }
+        guard depth < 2 else { return output.items }
+        for path in OfficeCleaner.embeddedPackagePaths(output.items) {
+            guard let index = output.items.firstIndex(where: { $0.path == path }) else { continue }
+            let temp = work.url("package-\(UUID().uuidString).zip")
+            defer { try? FileManager.default.removeItem(at: temp) }
+            // Best effort: an object that is not a readable package stays as it is.
+            guard (try? output.items[index].data.write(to: temp)) != nil, let inner = try? ZipPackage.read(temp) else { continue }
+            let cleanedInner = await cleanPackage(inner, preset: preset, work: work, depth: depth + 1)
+            guard (try? ZipPackage.write(cleanedInner, to: temp)) != nil, let data = try? Data(contentsOf: temp), !data.isEmpty else { continue }
+            output.items[index].data = data
+        }
+        return output.items
+    }
+
+    /// A video or sound inserted into a document. nil = nothing to remove; an error means that it stays as it is.
+    private func cleanRecording(_ data: Data, name: String, preset: CleanPreset, work: WorkArea) async throws -> Data? {
+        let original = work.url("original-\(UUID().uuidString)-\(name)")
+        let copy = work.url("copy-\(UUID().uuidString)-\(name)")
+        defer { for file in [original, copy] { try? FileManager.default.removeItem(at: file) } }
+        try data.write(to: original)
+        try data.write(to: copy)
+        guard let format = MediaFormat(url: original) else { return nil }
+        let metadata = try await reader.read(original)
+        guard metadata.informativeCount > 0 else { return nil }
+        let fingerprint = try await contentFingerprint(original, format: format)
+        guard case .cleaned = try await cleanMedia(result: copy, reference: original, format: format, preset: preset,
+                                                   metadata: metadata, work: work) else { return nil }
+        try await verifySameContent(copy, format: format, fingerprint: fingerprint)
+        return try Data(contentsOf: copy)
+    }
+
+    /// Cleans pictures stored inside a document, all in one exiftool run. Returns the new data by
+    /// position; a picture that could not be cleaned without changing its pixels is left out.
+    private func cleanPictures(_ pictures: [(data: Data, ext: String)], preset: CleanPreset, work: WorkArea) async -> [Int: Data] {
+        guard !pictures.isEmpty else { return [:] }
+        var files: [(position: Int, url: URL, ext: String)] = []
+        defer { for file in files { try? FileManager.default.removeItem(at: file.url) } }
+        for (position, picture) in pictures.enumerated() {
+            let ext = picture.ext.lowercased()
+            let url = work.url("picture-\(UUID().uuidString).\(ext)")
+            if (try? picture.data.write(to: url)) != nil { files.append((position, url, ext)) }
+        }
+        let args = preset == .gpsOnly
+            ? ["-GPS:all=", "-XMP:GPS*="]
+            : ExifToolArgs.image(preset: .boom, keepOrientation: true, keepICC: true)
+        for start in stride(from: 0, to: files.count, by: 50) {
+            let batch = files[start..<min(start + 50, files.count)].map(\.url.path)
+            // One unreadable picture gives a non-zero exit code, the others are still cleaned.
+            _ = try? await tools.exiftool(["-overwrite_original", "-m"] + args + batch)
+        }
+        var out: [Int: Data] = [:]
+        for file in files {
+            if file.ext == "png", preset != .gpsOnly { try? PNGChunkFilter.filterFile(file.url, keepICC: true, keepExifAndXMP: false) }
+            if file.ext.hasPrefix("tif") { try? await sweep(file.url, preset: preset) }
+            guard let cleaned = try? Data(contentsOf: file.url), !cleaned.isEmpty, cleaned != pictures[file.position].data else { continue }
+            let reference = work.url("reference-\(UUID().uuidString).\(file.ext)")
+            defer { try? FileManager.default.removeItem(at: reference) }
+            guard (try? pictures[file.position].data.write(to: reference)) != nil,
+                  let before = ContentVerifier.imageFingerprint(reference), ContentVerifier.imageFingerprint(file.url) == before else { continue }
+            out[file.position] = cleaned
+        }
+        return out
+    }
+
+    /// For a picture that the converter has just written: macOS adds a thumbnail and a few fields of its own.
+    /// Nothing personal is among them, so a picture that cannot be cleaned without changes stays as it is.
+    func removeSystemFields(_ file: URL, format: MediaFormat, work: WorkArea) async {
+        guard let metadata = try? await reader.read(file), metadata.informativeCount > 0,
+              let before = ContentVerifier.imageFingerprint(file) else { return }
+        let trial = work.url("plain.\(file.pathExtension)")
+        do {
+            try FileManager.default.copyItem(at: file, to: trial)
+            _ = try await cleanPhoto(trial, format: format, preset: .boom, metadata: metadata, work: work)
+            guard ContentVerifier.imageFingerprint(trial) == before,
+                  abs(GainMap.headroom(trial) - GainMap.headroom(file)) <= 0.05 else { return }
+            try replace(file, with: trial)
+        } catch {}
+    }
+
+    /// exiftool arguments that also keep what links the HDR gain map to the photo.
+    private func hdrArguments(_ base: [String], format: MediaFormat, metadata: FileMetadata, work: WorkArea) throws -> [String] {
+        var args = base
+        if format == .jpeg {
+            // The gain map is a second JPEG after the photo; its own metadata is removed afterwards.
+            args.insert(contentsOf: ["--MPF:all", "--Trailer:all"], at: 1)
+            args += ["-tagsfromfile", "@", "-XMP-hdrgm:all", "-XMP-GContainer:all"]
+        }
+        func number(_ name: String) -> Double? {
+            metadata.fields.first { $0.group == "Apple" && $0.name == name }.flatMap { Double($0.value) }
+        }
+        if let headroom = number("HDRHeadroom"), let gain = number("HDRGain"),
+           let donor = GainMap.appleNoteDonor(headroom: headroom, gain: gain) {
+            let url = work.url("hdr-note.jpg")
+            try donor.write(to: url)
+            args += ["-tagsfromfile", url.path, "-MakerNotes"]
+        }
+        return args
     }
 
     // MARK: - Helpers
@@ -337,7 +449,7 @@ struct MediaCleaner: Sendable {
         let errorText = result.stderrString
         // exiftool exits 1 on real errors; "0 image files updated" with an error means nothing was written.
         if !result.succeeded || errorText.contains("Error:") {
-            throw CleanError(L("clean.error.exiftool"), details: errorText.isEmpty ? result.stdoutString : errorText)
+            throw CleanError(Phrase("clean.error.exiftool"), details: errorText.isEmpty ? result.stdoutString : errorText)
         }
     }
 
@@ -353,7 +465,7 @@ struct MediaCleaner: Sendable {
         case rendered(ContentVerifier.ImageFingerprint)
         case streams([String])
         case pdf(ContentVerifier.PDFFingerprint)
-        case docx(String)
+        case office(ContentVerifier.OfficeFingerprint)
     }
 
     private func contentFingerprint(_ url: URL, format: MediaFormat) async throws -> Fingerprint {
@@ -363,54 +475,59 @@ struct MediaCleaner: Sendable {
         switch format.kind {
         case .photo, .raw:
             guard let print = ContentVerifier.imageFingerprint(url) else {
-                throw CleanError(L("clean.error.decode.original"))
+                throw CleanError(Phrase("clean.error.decode.original"))
             }
             return .image(print)
         case .video, .audio:
             return .streams(try await FFmpegCleaner.streamHashes(url, format: format, tools: tools))
         case .document:
             if format == .pdf {
-                guard let print = ContentVerifier.pdfFingerprint(url) else { throw CleanError(L("clean.error.pdf.open")) }
+                guard let print = ContentVerifier.pdfFingerprint(url) else { throw CleanError(Phrase("clean.error.pdf.open")) }
                 return .pdf(print)
             }
-            guard let text = ContentVerifier.docxText(url) else { throw CleanError(L("clean.error.docx.open")) }
-            return .docx(text)
+            guard let print = ContentVerifier.officeFingerprint(url, format: format) else { throw CleanError(Phrase("clean.error.docx.open")) }
+            return .office(print)
         }
     }
 
     private func verifySameContent(_ url: URL, format: MediaFormat, fingerprint: Fingerprint) async throws {
-        guard SafeWriter.fileSize(url) > 0 else { throw CleanError(L("clean.error.verify"), details: "empty result") }
+        guard SafeWriter.fileSize(url) > 0 else { throw CleanError(Phrase("clean.error.verify"), details: "empty result") }
         switch fingerprint {
         case let .image(expected):
             guard let actual = ContentVerifier.imageFingerprint(url) else {
-                throw CleanError(L("clean.error.verify"), details: "result does not decode")
+                throw CleanError(Phrase("clean.error.verify"), details: "result does not decode")
             }
             guard actual == expected else {
-                throw CleanError(L("clean.error.verify"), details: "decoded pixels differ (\(expected.width)x\(expected.height) → \(actual.width)x\(actual.height))")
+                throw CleanError(Phrase("clean.error.verify"), details: "decoded pixels differ (\(expected.width)x\(expected.height) → \(actual.width)x\(actual.height))")
             }
         case let .rendered(expected):
             let actual = try await renderSVG(url, original: false)
             guard actual == expected else {
-                throw CleanError(L("clean.error.verify"), details: "rendered SVG differs")
+                throw CleanError(Phrase("clean.error.verify"), details: "rendered SVG differs")
             }
         case let .streams(expected):
             let actual = try await FFmpegCleaner.streamHashes(url, format: format, tools: tools)
             guard actual == expected else {
-                throw CleanError(L("clean.error.verify"), details: "stream packets differ:\n\(expected)\n\(actual)")
+                throw CleanError(Phrase("clean.error.verify"), details: "stream packets differ:\n\(expected)\n\(actual)")
             }
         case let .pdf(expected):
             guard let actual = ContentVerifier.pdfFingerprint(url) else {
-                throw CleanError(L("clean.error.verify"), details: "result PDF does not open")
+                throw CleanError(Phrase("clean.error.verify"), details: "result PDF does not open")
             }
             guard actual == expected else {
-                throw CleanError(L("clean.error.verify"), details: "PDF pages or text differ")
+                throw CleanError(Phrase("clean.error.verify"), details: "PDF pages or text differ")
             }
-        case let .docx(expected):
-            guard let actual = ContentVerifier.docxText(url) else {
-                throw CleanError(L("clean.error.verify"), details: "result DOCX is not well-formed")
+        case let .office(expected):
+            guard let actual = ContentVerifier.officeFingerprint(url, format: format) else {
+                throw CleanError(Phrase("clean.error.verify"), details: "result is not a well-formed document")
             }
-            guard actual == expected else {
-                throw CleanError(L("clean.error.verify"), details: "DOCX text differs")
+            guard actual.content == expected.content else {
+                let changed = zip(expected.content, actual.content).first { $0 != $1 }.map { "\($0.0.prefix(300))\n\($0.1.prefix(300))" }
+                throw CleanError(Phrase("clean.error.verify"), details: "document content differs:\n" + (changed ?? "number of parts"))
+            }
+            let broken = actual.brokenLinks.subtracting(expected.brokenLinks)
+            guard broken.isEmpty else {
+                throw CleanError(Phrase("clean.error.verify"), details: "links inside the document lead nowhere:\n" + broken.sorted().joined(separator: "\n"))
             }
         }
     }
@@ -418,18 +535,18 @@ struct MediaCleaner: Sendable {
     private func renderSVG(_ url: URL, original: Bool) async throws -> ContentVerifier.ImageFingerprint {
         let data = try Data(contentsOf: url)
         guard let print = await MainActor.run(body: { ContentVerifier.svgFingerprint(data) }) else {
-            throw original ? CleanError(L("clean.error.decode.original"))
-                : CleanError(L("clean.error.verify"), details: "result SVG does not render")
+            throw original ? CleanError(Phrase("clean.error.decode.original"))
+                : CleanError(Phrase("clean.error.verify"), details: "result SVG does not render")
         }
         return print
     }
 
     /// For intentional content changes: the file must still decode / play.
     private func verifyDecodes(_ url: URL, format: MediaFormat) throws {
-        guard SafeWriter.fileSize(url) > 0 else { throw CleanError(L("clean.error.verify"), details: "empty result") }
+        guard SafeWriter.fileSize(url) > 0 else { throw CleanError(Phrase("clean.error.verify"), details: "empty result") }
         if format.kind == .photo || format.kind == .raw {
             guard ContentVerifier.imageDecodes(url) != nil else {
-                throw CleanError(L("clean.error.verify"), details: "result does not decode")
+                throw CleanError(Phrase("clean.error.verify"), details: "result does not decode")
             }
         }
     }

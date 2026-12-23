@@ -70,6 +70,22 @@ final class EditingTests: XCTestCase {
         XCTAssertEqual(after, hashes)
     }
 
+    /// OGG and Opus keep their tags in the audio stream, not in the file.
+    func testEditOGGTitleViaFFmpeg() async throws {
+        for format in [MediaFormat.ogg, .opus] {
+            let url = dir.appendingPathComponent("song.\(format.rawValue)")
+            try await FixtureFactory.makeAudio(at: url, format: format)
+            let title = try await field(url, "Title", group: "Vorbis")
+            let edited = try await edit(url, title, .set("New title"))
+            XCTAssertEqual(edited.status, .done, edited.details ?? "")
+            XCTAssertTrue(edited.remaining?.fields.contains { $0.name == "Title" && $0.value == "New title" } ?? false)
+            let artist = try await field(url, "Artist", group: "Vorbis")
+            let deleted = try await edit(url, artist, .delete)
+            XCTAssertEqual(deleted.status, .done, deleted.details ?? "")
+            XCTAssertFalse(deleted.remaining?.fields.contains { $0.name == "Artist" } ?? true)
+        }
+    }
+
     func testEditDocxProperties() async throws {
         let url = dir.appendingPathComponent("doc.docx")
         try FixtureFactory.makeDocx(at: url)
@@ -108,11 +124,16 @@ final class EditingTests: XCTestCase {
         let url = dir.appendingPathComponent("legacy.pdf")
         try FixtureFactory.makeLegacyFontPDF(at: url)
         let before = try Data(contentsOf: url)
-        // Setting a value needs a rebuild, which would damage the text: refused, file untouched.
+        // Setting a value needs a rebuild. Where Quartz would damage the text (macOS 26) it is refused and
+        // the file stays untouched; where it does not (macOS 27) the text must be the same afterwards.
+        let text = PDFKitText.first(url)
         let title = try await field(url, "Title", group: "PDF")
         var result = try await edit(url, title, .set("Public title"))
-        XCTAssertEqual(result.status, .failed)
-        XCTAssertEqual(try Data(contentsOf: url), before)
+        if result.status == .failed {
+            XCTAssertEqual(try Data(contentsOf: url), before)
+        } else {
+            XCTAssertEqual(PDFKitText.first(url), text)
+        }
         // Deleting works in place.
         let author = try await field(url, "Author", group: "PDF")
         result = try await edit(url, author, .delete)
@@ -177,6 +198,26 @@ final class EditingTests: XCTestCase {
                                            transform: batch.transform(tools: tools), cleanMetadata: false)
         XCTAssertEqual(result.status, .done, result.details ?? "")
         XCTAssertTrue(result.remaining?.fields.contains { $0.name == "Make" && $0.value == "Canon" } ?? false)
+    }
+
+    /// With a foreign camera model macOS cannot open the RAW file any more.
+    func testBatchEditKeepsCameraOfRAW() async throws {
+        let sample = TestSupport.repoRoot.appendingPathComponent("TestFixtures/raw/Nikon D40.NEF")
+        let url = dir.appendingPathComponent("photo.nef")
+        try FileManager.default.copyItem(at: sample, to: url)
+        var batch = BatchEdit()
+        batch.make = "Canon"
+        batch.model = "EOS R5"
+        XCTAssertNil(batch.exiftoolArgs(for: .nef))
+        batch.author = "Batch Author"
+        let options = CleanOptions(preset: .boom, handling: .delete, rename: false, mask: nil)
+        let result = await cleaner.process(url: url, format: .nef, options: options, before: nil,
+                                           transform: batch.transform(tools: tools), cleanMetadata: false)
+        XCTAssertEqual(result.status, .done, result.details ?? "")
+        XCTAssertEqual(result.notes, [Phrase("batch.note.raw.camera")])
+        let fields = try XCTUnwrap(result.remaining).fields
+        XCTAssertTrue(fields.contains { $0.name == "Artist" && $0.value == "Batch Author" })
+        XCTAssertTrue(fields.contains { $0.name == "Model" && $0.value.contains("D40") })
     }
 
     func testBatchShiftHours() async throws {

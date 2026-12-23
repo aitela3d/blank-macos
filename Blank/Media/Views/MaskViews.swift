@@ -4,16 +4,14 @@ import SwiftUI
 /// Masking controls next to Boom: button, level, "including video".
 struct MaskControls: View {
     @Environment(AppModel.self) private var model
+    let mask: () -> Void
     @State private var showPreview = false
 
     var body: some View {
         @Bindable var settings = model.settings
         let media = model.media
         HStack(spacing: 8) {
-            Button {
-                guard !InputGuard.isKeyboardEvent else { return }
-                media.mask()
-            } label: {
+            Button(action: mask) {
                 Label(L("mask.button"), systemImage: "wand.and.rays")
             }
             .buttonStyle(SecondaryButtonStyle())
@@ -168,9 +166,9 @@ struct MaskPreviewSheet: View {
     }
 
     private func summary(_ p: MaskParams) -> String {
-        String(format: "crop L%.1f R%.1f T%.1f B%.1f %% · rot %+.2f° · scale %.1f %% · tone %+.1f/%+.1f/%+.1f/%+.1f %% · noise %.1f %%",
-               p.cropLeft * 100, p.cropRight * 100, p.cropTop * 100, p.cropBottom * 100, p.rotation, p.scale * 100,
-               p.brightness * 100, p.contrast * 100, p.saturation * 100, p.gamma * 100, p.noise * 100)
+        L("mask.preview.recipe",
+          p.cropLeft * 100, p.cropRight * 100, p.cropTop * 100, p.cropBottom * 100, p.rotation, p.scale * 100,
+             p.brightness * 100, p.contrast * 100, p.saturation * 100, p.gamma * 100, p.noise * 100)
     }
 
     static func imageOrientation(_ exif: Int) -> Image.Orientation {

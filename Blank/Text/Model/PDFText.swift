@@ -11,7 +11,7 @@ enum PDFText {
 
     static func load(_ url: URL) throws -> TextDocument {
         guard let document = PDFDocument(url: url) else { throw TextImportError.unreadable("PDF cannot be opened") }
-        guard !document.isLocked else { throw TextImportError.unreadable(L("text.error.pdf.locked")) }
+        guard !document.isLocked else { throw TextImportError.locked }
         var blocks: [TextBlock] = []
         for pageIndex in 0..<document.pageCount {
             guard let page = document.page(at: pageIndex) else { continue }
@@ -30,7 +30,7 @@ enum PDFText {
         }
         guard blocks.contains(where: \.rewritable) else { throw TextImportError.empty }
         return TextDocument(source: .pdf, sourceName: url.lastPathComponent, blocks: blocks,
-                            warnings: [L("text.warning.pdf.layout")])
+                            warnings: [Phrase("text.warning.pdf.layout")])
     }
 
     struct Paragraph {

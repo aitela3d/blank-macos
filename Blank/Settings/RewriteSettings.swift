@@ -12,7 +12,7 @@ struct RewriteSettings: View {
             SettingsRow(title: L("rewrite.liveliness"), hint: L("rewrite.liveliness.hint")) {
                 HStack(spacing: 8) {
                     Slider(value: $settings.temperature, in: 0.6...1.3, step: 0.05).frame(width: 160)
-                    Text(String(format: "%.2f", settings.temperature))
+                    Text(Localized.number(settings.temperature))
                         .font(.system(size: 12, design: .monospaced))
                         .frame(width: 36)
                 }

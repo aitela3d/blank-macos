@@ -21,6 +21,7 @@ final class MediaItem: Identifiable {
     enum LoadState {
         case loading
         case loaded(FileMetadata)
+        /// Technical details: the panel has its own words.
         case failed(String)
     }
 
@@ -29,9 +30,11 @@ final class MediaItem: Identifiable {
         case idle
         case queued
         case working(MediaCleaner.Stage)
-        case done(notes: [String])
-        case skipped(String)
-        case failed(message: String, details: String)
+        case done(notes: [Phrase])
+        /// A new file was saved next to the untouched original.
+        case converted(URL, notes: [Phrase])
+        case skipped(Phrase)
+        case failed(Phrase, details: String)
         case cancelled
     }
 
@@ -77,7 +80,7 @@ final class MediaViewModel {
     var selection: Set<MediaItem.ID> = []
     var isScanning = false
     /// Short informational message (skipped files, limits…).
-    var notice: String?
+    var notices: [Phrase] = []
 
     // Processing
     var isProcessing = false
@@ -85,6 +88,7 @@ final class MediaViewModel {
     var progressTotal = 0
     var summary: RunSummary?
     @ObservationIgnored private var runTask: Task<Void, Never>?
+    @ObservationIgnored private var activity: (any NSObjectProtocol)?
 
     /// Totals of the last run.
     struct RunSummary: Equatable {
@@ -92,6 +96,8 @@ final class MediaViewModel {
         var failed = 0
         var skipped = 0
         var cancelled = 0
+        /// New files made by the converter.
+        var converted: [URL] = []
     }
 
     /// Parallel files at most (keeps the Mac responsive).
@@ -129,7 +135,7 @@ final class MediaViewModel {
     func add(urls: [URL]) {
         guard !urls.isEmpty else { return }
         isScanning = true
-        notice = nil
+        notices = []
         Task {
             let result = await Task.detached(priority: .userInitiated) { FileScanner.scan(urls) }.value
             let existing = Set(items.map { $0.url.standardizedFileURL.path })
@@ -140,14 +146,21 @@ final class MediaViewModel {
             }
             items.append(contentsOf: added)
             isScanning = false
-            var messages: [String] = []
-            if result.unsupportedCount > 0 { messages.append(L("media.notice.unsupported", result.unsupportedCount)) }
-            if result.hitLimit { messages.append(L("media.notice.limit", FileScanner.maxFiles)) }
-            if result.files.isEmpty && result.unsupportedCount == 0 { messages.append(L("media.notice.nothing")) }
-            notice = messages.isEmpty ? nil : messages.joined(separator: " ")
-            if selection.isEmpty, let first = added.first { selection = [first.id] }
+            var messages: [Phrase] = []
+            if result.unsupportedCount > 0 { messages.append(Phrase("media.notice.unsupported", result.unsupportedCount)) }
+            if result.hitLimit { messages.append(Phrase("media.notice.limit", FileScanner.maxFiles)) }
+            if result.files.isEmpty && result.unsupportedCount == 0 { messages.append(Phrase("media.notice.nothing")) }
+            notices = messages
+            select(afterAdding: added)
             await loadMetadata(for: added)
         }
+    }
+
+    /// Buttons act on the selection. A single file is selected so that its metadata is shown; with
+    /// several files nothing is selected, so the buttons act on all of them.
+    private func select(afterAdding added: [MediaItem]) {
+        guard !added.isEmpty, !isProcessing else { return }
+        selection = items.count == 1 ? [added[0].id] : []
     }
 
     func chooseFiles() {
@@ -169,7 +182,7 @@ final class MediaViewModel {
         guard !targets.isEmpty else { return }
         for item in targets { item.loadState = .loading }
         guard let reader else {
-            for item in targets { item.loadState = .failed(L("tools.failed.title")) }
+            for item in targets { item.loadState = .failed("tools are not available") }
             return
         }
         let urls = targets.map(\.url)
@@ -181,7 +194,7 @@ final class MediaViewModel {
             case let .failure(error)?:
                 item.loadState = .failed(error.localizedDescription)
             case nil:
-                item.loadState = .failed(L("media.error.read"))
+                item.loadState = .failed("no answer from exiftool")
             }
             item.info = FileInfo.read(item.url)
         }
@@ -195,6 +208,7 @@ final class MediaViewModel {
 
     var canProcess: Bool {
         !isProcessing && toolsModel.tools != nil && !toolsModel.hasFailed && !targetItems.isEmpty
+            && !targetItems.contains(where: \.isLoading)
     }
 
     /// Boom and presets.
@@ -226,14 +240,16 @@ final class MediaViewModel {
         let includeVideo = settings.maskIncludeVideo
         var eligible: [MediaItem] = []
         for item in targetItems {
-            if item.format.isMaskablePhoto || (includeVideo && item.format.kind == .video) {
+            if item.format.isMaskablePhoto || (includeVideo && item.format.kind == .video && !item.format.isConvertOnly) {
                 eligible.append(item)
+            } else if item.format.isConvertOnly {
+                item.job = .skipped(Phrase("mask.skip.format"))
             } else if item.format.kind == .raw {
-                item.job = .skipped(L("mask.skip.raw"))
+                item.job = .skipped(Phrase("mask.skip.raw"))
             } else if item.format.kind == .video {
-                item.job = .skipped(L("mask.skip.video"))
+                item.job = .skipped(Phrase("mask.skip.video"))
             } else {
-                item.job = .skipped(L("mask.skip.format"))
+                item.job = .skipped(Phrase("mask.skip.format"))
             }
         }
         var paramsByID: [MediaItem.ID: MaskParams] = [:]
@@ -243,11 +259,7 @@ final class MediaViewModel {
         let model = self
         run(eligible, options: options, transformFor: { item in
             guard let params = paramsByID[item.id] else { return nil }
-            let id = item.id
-            let onProgress: @Sendable (Double) -> Void = { value in
-                Task { @MainActor in model.items.first { $0.id == id }?.progress = value }
-            }
-            return MaskTransform.make(params: params, tools: tools, onProgress: onProgress)
+            return MaskTransform.make(params: params, tools: tools, onProgress: model.progressHandler(for: item.id))
         }, cleanMetadata: true)
         for item in eligible { maskParams[item.id] = nil }
     }
@@ -265,10 +277,24 @@ final class MediaViewModel {
         let targets = targetItems
         let supported = targets.filter { edit.exiftoolArgs(for: $0.format) != nil }
         for item in targets where edit.exiftoolArgs(for: item.format) == nil {
-            item.job = .skipped(L("edit.error.format"))
+            item.job = .skipped(Phrase("edit.error.format"))
         }
         let options = CleanOptions(preset: .boom, handling: settings.originalHandling, rename: false, mask: nil)
         run(supported, options: options, transform: edit.transform(tools: tools), cleanMetadata: false)
+    }
+
+    /// Makes converted copies of the target files. The originals are never touched.
+    func convert(_ request: ConvertRequest) {
+        guard let tools = toolsModel.tools, !isProcessing else { return }
+        let converter = FileConverter(tools: tools)
+        let targets = targetItems
+        // Video keeps the whole Mac busy already: two at a time.
+        let hasVideo = targets.contains { $0.format.kind == .video }
+        start(targets, maxParallel: hasVideo ? 2 : Self.maxParallel) { item in
+            let id = item.id, url = item.url, format = item.format
+            let onStage = self.stageHandler(for: id), onProgress = self.progressHandler(for: id)
+            return { await converter.convert(url, format: format, request: request, stage: onStage, progress: onProgress) }
+        }
     }
 
     /// Runs the safe pipeline over `targets`, at most `maxParallel` at a time.
@@ -279,7 +305,25 @@ final class MediaViewModel {
     /// Same, with a transform chosen per file (masking uses each file's own parameters).
     func run(_ targets: [MediaItem], options: CleanOptions, transformFor: @escaping (MediaItem) -> MediaCleaner.Transform?,
              cleanMetadata: Bool) {
-        guard !isProcessing, let tools = toolsModel.tools else { return }
+        guard let tools = toolsModel.tools else { return }
+        let cleaner = MediaCleaner(tools: tools)
+        start(targets, maxParallel: Self.maxParallel) { item in
+            let url = item.url, format = item.format, transform = transformFor(item)
+            // The file may have been changed by another program since it was added: then read it again.
+            let before = FileInfo.read(url) == item.info ? item.metadata : nil
+            let onStage = self.stageHandler(for: item.id)
+            return {
+                await cleaner.process(url: url, format: format, options: options, before: before,
+                                      transform: transform, cleanMetadata: cleanMetadata, stage: onStage)
+            }
+        }
+    }
+
+    /// The work for one file.
+    private typealias Job = @Sendable () async -> FileJobResult
+
+    private func start(_ targets: [MediaItem], maxParallel: Int, makeJob: @escaping (MediaItem) -> Job) {
+        guard !isProcessing else { return }
         let ready = targets.filter { !$0.isLoading }
         guard !ready.isEmpty else { return }
         isProcessing = true
@@ -287,9 +331,10 @@ final class MediaViewModel {
         progressTotal = ready.count
         summary = nil
         for item in ready { item.job = .queued }
-        let cleaner = MediaCleaner(tools: tools)
+        // The Mac must not fall asleep or slow the app down in the middle of a long video.
+        activity = ProcessInfo.processInfo.beginActivity(options: .userInitiated, reason: "Processing files")
         runTask = Task { [weak self] in
-            await self?.runJobs(ready, cleaner: cleaner, options: options, transformFor: transformFor, cleanMetadata: cleanMetadata)
+            await self?.runJobs(ready, maxParallel: maxParallel, makeJob: makeJob)
         }
     }
 
@@ -297,22 +342,27 @@ final class MediaViewModel {
         runTask?.cancel()
     }
 
-    private func runJobs(_ targets: [MediaItem], cleaner: MediaCleaner, options: CleanOptions,
-                         transformFor: (MediaItem) -> MediaCleaner.Transform?, cleanMetadata: Bool) async {
+    /// Called when a run ends (the app may be waiting to quit).
+    @ObservationIgnored var onRunFinished: (() -> Void)?
+
+    /// Cancels and waits until the files in progress are left in a consistent state: every original is
+    /// either replaced completely or untouched, and no tool keeps running.
+    func stopAndWait() async {
+        runTask?.cancel()
+        await runTask?.value
+    }
+
+    private func runJobs(_ targets: [MediaItem], maxParallel: Int, makeJob: (MediaItem) -> Job) async {
         var summary = RunSummary()
         await withTaskGroup(of: (MediaItem.ID, FileJobResult).self) { group in
             var pending = targets[...]
-            var started = 0
-            while started < Self.maxParallel, let item = pending.popFirst() {
-                addJob(item, to: &group, cleaner: cleaner, options: options, transform: transformFor(item), cleanMetadata: cleanMetadata)
-                started += 1
+            for _ in 0..<maxParallel {
+                if let item = pending.popFirst() { add(item, to: &group, makeJob: makeJob) }
             }
             for await (id, result) in group {
                 apply(result, to: id, summary: &summary)
                 progressDone += 1
-                if !Task.isCancelled, let item = pending.popFirst() {
-                    addJob(item, to: &group, cleaner: cleaner, options: options, transform: transformFor(item), cleanMetadata: cleanMetadata)
-                }
+                if !Task.isCancelled, let item = pending.popFirst() { add(item, to: &group, makeJob: makeJob) }
             }
         }
         for item in targets where item.job == .queued {
@@ -322,21 +372,24 @@ final class MediaViewModel {
         self.summary = summary
         isProcessing = false
         runTask = nil
+        if let activity { ProcessInfo.processInfo.endActivity(activity) }
+        activity = nil
+        onRunFinished?()
     }
 
-    private func addJob(_ item: MediaItem, to group: inout TaskGroup<(MediaItem.ID, FileJobResult)>, cleaner: MediaCleaner,
-                        options: CleanOptions, transform: MediaCleaner.Transform?, cleanMetadata: Bool) {
-        let id = item.id, url = item.url, format = item.format, before = item.metadata
+    private func add(_ item: MediaItem, to group: inout TaskGroup<(MediaItem.ID, FileJobResult)>, makeJob: (MediaItem) -> Job) {
+        let id = item.id, job = makeJob(item)
         item.job = .working(.preparing)
         item.progress = nil
-        let onStage: @Sendable (MediaCleaner.Stage) -> Void = { stage in
-            Task { @MainActor in self.setStage(stage, for: id) }
-        }
-        group.addTask {
-            let result = await cleaner.process(url: url, format: format, options: options, before: before,
-                                               transform: transform, cleanMetadata: cleanMetadata, stage: onStage)
-            return (id, result)
-        }
+        group.addTask { (id, await job()) }
+    }
+
+    private func stageHandler(for id: MediaItem.ID) -> @Sendable (MediaCleaner.Stage) -> Void {
+        { stage in Task { @MainActor in self.setStage(stage, for: id) } }
+    }
+
+    private func progressHandler(for id: MediaItem.ID) -> @Sendable (Double) -> Void {
+        { value in Task { @MainActor in self.items.first { $0.id == id }?.progress = value } }
     }
 
     private func setStage(_ stage: MediaCleaner.Stage, for id: MediaItem.ID) {
@@ -356,15 +409,20 @@ final class MediaViewModel {
             }
             item.job = .done(notes: result.notes)
             summary.done += 1
+        case .converted:
+            guard let new = result.finalURL else { return }
+            item.job = .converted(new, notes: result.notes)
+            summary.done += 1
+            summary.converted.append(new)
         case .skipped:
-            item.job = .skipped(result.message ?? "")
+            item.job = .skipped(result.phrase ?? Phrase("clean.error.generic"))
             summary.skipped += 1
         case .failed:
-            if result.message == L("clean.error.cancelled") {
+            if result.isCancelled {
                 item.job = .cancelled
                 summary.cancelled += 1
             } else {
-                item.job = .failed(message: result.message ?? L("clean.error.generic"), details: result.details ?? "")
+                item.job = .failed(result.phrase ?? Phrase("clean.error.generic"), details: result.details ?? "")
                 summary.failed += 1
             }
         }
@@ -382,11 +440,18 @@ final class MediaViewModel {
         guard !isProcessing else { return }
         items.removeAll()
         selection.removeAll()
-        notice = nil
+        notices = []
     }
 
     func revealInFinder(_ item: MediaItem) {
         NSWorkspace.shared.activateFileViewerSelecting([item.url])
+    }
+
+    /// Selects new files in Finder (a very long list would open for minutes).
+    func revealInFinder(_ urls: [URL]) {
+        let existing = urls.filter { FileManager.default.fileExists(atPath: $0.path) }
+        guard !existing.isEmpty else { return }
+        NSWorkspace.shared.activateFileViewerSelecting(Array(existing.prefix(300)))
     }
 
     func openInMaps(_ gps: GPSCoordinate) {

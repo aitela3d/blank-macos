@@ -4,13 +4,17 @@ import Foundation
 /// One extended attribute of a file, decoded for display.
 struct XAttrEntry: Sendable, Identifiable, Hashable {
     let name: String
-    let display: String
+    /// The decoded value; nil when it is binary (only its size is shown).
+    let text: String?
+    let size: Int
     /// Attributes macOS protects and does not let apps remove (e.g. com.apple.provenance).
     let isSystemProtected: Bool
     /// Carries personal/source information (download origin, tags, comments).
     let isInformative: Bool
 
     var id: String { name }
+    var displayName: String { FieldDictionary.shared.knownName(name, language: Localizer.shared.language) ?? name }
+    var display: String { text ?? Localized.size(Int64(size)) }
 }
 
 /// Extended attributes through the Darwin API (never via /usr/bin/xattr, which is a Python script).
@@ -83,17 +87,19 @@ enum XAttr {
 
     static func entries(_ url: URL) -> [XAttrEntry] {
         names(url).sorted().map { name in
-            XAttrEntry(
+            let data = value(name, of: url) ?? Data()
+            return XAttrEntry(
                 name: name,
-                display: describe(name: name, data: value(name, of: url) ?? Data()),
+                text: describe(name: name, data: data),
+                size: data.count,
                 isSystemProtected: protectedNames.contains(name),
                 isInformative: informativeNames.contains(name) || name.hasPrefix("com.apple.metadata:kMDItem")
             )
         }
     }
 
-    /// Human-readable value: quarantine fields, binary plists (URLs, dates, tags), text, or size.
-    static func describe(name: String, data: Data) -> String {
+    /// Human-readable value: quarantine fields, binary plists (URLs, dates, tags) or text; nil for other data.
+    static func describe(name: String, data: Data) -> String? {
         if name == "com.apple.quarantine", let text = String(data: data, encoding: .utf8) {
             // flags;hex-timestamp;agent;uuid
             let parts = text.split(separator: ";", omittingEmptySubsequences: false).map(String.init)
@@ -117,7 +123,7 @@ enum XAttr {
            text.unicodeScalars.allSatisfy({ !CharacterSet.controlCharacters.contains($0) || $0 == "\n" || $0 == "\t" }) {
             return text.trimmingCharacters(in: CharacterSet(charactersIn: "\0").union(.whitespacesAndNewlines))
         }
-        return "\(data.count) B"
+        return nil
     }
 
     private static func describePlist(_ value: Any) -> String {
@@ -132,7 +138,7 @@ enum XAttr {
         case let number as NSNumber:
             return number.stringValue
         case let data as Data:
-            return "\(data.count) B"
+            return Localized.size(Int64(data.count))
         default:
             return String(describing: value)
         }

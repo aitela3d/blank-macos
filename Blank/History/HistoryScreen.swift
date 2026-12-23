@@ -23,10 +23,10 @@ struct HistoryScreen: View {
                     List(selection: $selection) {
                         ForEach(history.entries) { entry in
                             VStack(alignment: .leading, spacing: 3) {
-                                Text(entry.sourceName).font(.system(size: 13)).lineLimit(1)
-                                Text(entry.date.formatted(date: .abbreviated, time: .shortened))
+                                Text(TextDocument.displayName(entry.sourceName)).font(.system(size: 13)).lineLimit(1)
+                                Text(Localized.date(entry.date))
                                     .font(.system(size: 11)).foregroundStyle(Theme.textTertiary)
-                                Text(L("history.meta", entry.words, String(format: "%.3f", entry.cost)))
+                                Text(L("history.meta", entry.words, Localized.number(entry.cost, digits: 3)))
                                     .font(.system(size: 11)).foregroundStyle(Theme.textSecondary)
                             }
                             .padding(.vertical, 3)
@@ -64,10 +64,10 @@ private struct HistoryDetail: View {
         let text = model.history.text(of: entry)
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(entry.sourceName).font(.system(size: 15, weight: .semibold))
+                Text(TextDocument.displayName(entry.sourceName)).font(.system(size: 15, weight: .semibold))
                 Text(entry.models.joined(separator: " → "))
                     .font(.system(size: 11)).foregroundStyle(Theme.textSecondary)
-                Text(L("history.meta", entry.words, String(format: "%.3f", entry.cost)))
+                Text(L("history.meta", entry.words, Localized.number(entry.cost, digits: 3)))
                     .font(.system(size: 11)).foregroundStyle(Theme.textTertiary)
             }
             .padding(Theme.padding)

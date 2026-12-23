@@ -1,0 +1,2182 @@
+# Values of metadata fields. Three kinds of lines:
+#   word ¦ Русский             for every field marked with * in fields.txt
+#   Field: word ¦ Русский      for one field, wins over the common word
+#   /pattern/ ¦ English ¦ Русский   numbers with units, for every field but the free texts
+#   ! message ¦ English ¦ Русский   remarks of exiftool about a file (also with /pattern/)
+#   free: names                fields with texts written by people: their values are never translated
+# A value that is not here is shown as it is.
+
+free: UserData_aut UserData_des UserData_dis UserData_hst UserData_key UserData_nak UserData_wrn Title Subtitle Description ImageDescription LongDescription LocalizedDescription Synopsis Caption Caption-Abstract Comment UserComment XPComment XPTitle XPSubject XPKeywords Keywords Subject Headline SpecialInstructions Instructions Label Name ObjectName DocumentName Artist AlbumArtist Album Author Creator Credit Source City Location Sub-location State Province-State Country Lyrics Software Make Model CameraModelName Category Company Manager Genre OwnerName CameraOwnerName Copyright Rights Notes UserNotes Prompt Parameters Workflow Text Message Event Theme ProjectName
+
+/^\(Binary data (\d+) bytes, use -b option to extract\)$/ ¦ (binary data, $1 bytes) ¦ (двоичные данные, байт: $1)
+/^([-+]?[\d.]+) m Above Sea Level$/ ¦ $1 m above sea level ¦ $1 м над уровнем моря
+/^([-+]?[\d.]+) m Below Sea Level$/ ¦ $1 m below sea level ¦ $1 м ниже уровня моря
+/^([\d.:]+) s \(approx\)$/ ¦ $1 s (approx.) ¦ $1 с (примерно)
+/^([\d.:]+) \(approx\)$/ ¦ $1 (approx.) ¦ $1 (примерно)
+/^(\d+) of (\d+)$/ ¦ $1 of $2 ¦ $1 из $2
+/^(\d+) rsid$/ ¦ $1 ¦ $1
+/^([-+]?[\d.]+) mm$/ ¦ $1 mm ¦ $1 мм
+/^([-+]?[\d.]+) cm$/ ¦ $1 cm ¦ $1 см
+/^([-+]?[\d.]+) m$/ ¦ $1 m ¦ $1 м
+/^([-+]?[\d.]+) um$/ ¦ $1 µm ¦ $1 мкм
+/^([-+]?[\d.]+) s$/ ¦ $1 s ¦ $1 с
+/^([-+]?[\d.]+) ms$/ ¦ $1 ms ¦ $1 мс
+/^([-+]?[\d.]+) min$/ ¦ $1 min ¦ $1 мин
+/^([-+]?[\d.]+) minutes?$/ ¦ $1 min ¦ $1 мин
+/^([\d.]+) hours?$/ ¦ $1 h ¦ $1 ч
+/^([\d.]+) hours? ([\d.]+) minutes?$/ ¦ $1 h $2 min ¦ $1 ч $2 мин
+/^([\d.]+) days?$/ ¦ $1 d ¦ $1 дн.
+/^([\d.]+) days? ([\d:.]+)$/ ¦ $1 d $2 ¦ $1 дн. $2
+/^([-+]?[\d.]+) C$/ ¦ $1 °C ¦ $1 °C
+/^([-+]?[\d.]+) deg$/ ¦ $1° ¦ $1°
+/^([-+]?[\d.]+) K$/ ¦ $1 K ¦ $1 К
+/^([-+]?[\d.]+) dB$/ ¦ $1 dB ¦ $1 дБ
+/^([-+]?[\d.]+) EV$/ ¦ $1 EV ¦ $1 ступ.
+/^([-+]?[\d.]+) kPa$/ ¦ $1 kPa ¦ $1 кПа
+/^([\d.]+) kB\/s$/ ¦ $1 kB/s ¦ $1 КБ/с
+/^([\d.]+) kbps$/ ¦ $1 kbps ¦ $1 кбит/с
+/^([\d.]+) Mbps$/ ¦ $1 Mbps ¦ $1 Мбит/с
+/^([\d.]+) bps$/ ¦ $1 bps ¦ $1 бит/с
+/^([\d.]+) fps$/ ¦ $1 fps ¦ $1 кадр/с
+/^([\d.]+) Hz$/ ¦ $1 Hz ¦ $1 Гц
+/^([\d.]+) kHz$/ ¦ $1 kHz ¦ $1 кГц
+/^([\d.]+) bytes$/ ¦ $1 bytes ¦ $1 байт
+/^([\d.]+) kB$/ ¦ $1 KB ¦ $1 КБ
+/^([\d.]+) MB$/ ¦ $1 MB ¦ $1 МБ
+/^([\d.]+) MP$/ ¦ $1 MP ¦ $1 Мп
+/^([\d.]+) shots$/ ¦ $1 shots ¦ $1 снимков
+/^([\d.]+) points$/ ¦ $1 points ¦ $1 точек
+/^([\d.]+) - ([\d.]+) m$/ ¦ $1 – $2 m ¦ $1 – $2 м
+/^([\d.]+) - ([\d.]+) mm$/ ¦ $1 – $2 mm ¦ $1 – $2 мм
+/^(\d+) Shots$/ ¦ $1 shots ¦ Снимков: $1
+/^(\d+) Points?$/ ¦ $1 points ¦ Точек: $1
+/^51 Points \(3D-tracking\)$/ ¦ 51 points (3D tracking) ¦ Точек: 51 (3D-слежение)
+/^([\d.]+) Sec$/ ¦ $1 s ¦ $1 с
+/^([\d.]+) Min$/ ¦ $1 min ¦ $1 мин
+/^(\d+) Frames$/ ¦ $1 frames ¦ Кадров: $1
+/^(\d) Exposures$/ ¦ $1 exposures ¦ Кадров: $1
+/^(\d) ch$/ ¦ Channel $1 ¦ Канал $1
+/^(\d\/\d) EV$/ ¦ $1 EV ¦ $1 ступени
+/^(1\/\d+) s \(auto FP\)$/ ¦ $1 s (auto FP) ¦ $1 с (авто FP)
+/^Rating \(?(\d)\)?$/ ¦ Rating $1 ¦ Оценка $1
+/^Age (\d+)$/ ¦ Age $1 ¦ Возраст: $1
+/^Mode (\d)$/ ¦ Mode $1 ¦ Режим $1
+/^Custom ?(\d)$/ ¦ Custom $1 ¦ Свой $1
+/^User Defined (\d)$/ ¦ User defined $1 ¦ Свой $1
+/^(\d+) Bit$/ ¦ $1-bit ¦ $1 бит
+/^(MB-D\d+) First$/ ¦ $1 first ¦ Сначала $1
+/^(\d+)\/Active AF point$/ ¦ $1, active AF point ¦ $1, активная точка фокуса
+/^(\d+)\/Center AF point$/ ¦ $1, center AF point ¦ $1, центральная точка фокуса
+/^AF-Area Mode \(Auto Area AF\)$/ ¦ AF-area mode (auto) ¦ Область автофокуса: авто
+/^AF-Area Mode \(Dynamic Area (\d+) Points\)$/ ¦ AF-area mode (dynamic, $1 points) ¦ Область автофокуса: динамическая, точек: $1
+/^AF-Area Mode \(Group Area AF\)$/ ¦ AF-area mode (group) ¦ Область автофокуса: группа
+/^AF-Area Mode \(Single\)$/ ¦ AF-area mode (single) ¦ Область автофокуса: одна точка
+/^AF-Area Mode \+ AF-On \(Auto Area AF\)$/ ¦ AF-area mode and AF-ON (auto) ¦ Область и включение автофокуса: авто
+/^AF-Area Mode \+ AF-On \(Dynamic Area (\d+) Points\)$/ ¦ AF-area mode and AF-ON (dynamic, $1 points) ¦ Область и включение автофокуса: динамическая, точек: $1
+/^AF-Area Mode \+ AF-On \(Group Area AF\)$/ ¦ AF-area mode and AF-ON (group) ¦ Область и включение автофокуса: группа
+/^AF-Area Mode \+ AF-On \(Group Area AF - (HL|VL)\)$/ ¦ AF-area mode and AF-ON (group $1) ¦ Область и включение автофокуса: группа $1
+/^AF-Area Mode \+ AF-On \(Single\)$/ ¦ AF-area mode and AF-ON (single) ¦ Область и включение автофокуса: одна точка
+/^AF-AreaMode \+ AF-On (.+)$/ ¦ AF-area mode and AF-ON: $1 ¦ Область и включение автофокуса: $1
+/^AF-AreaMode (.+)$/ ¦ AF-area mode: $1 ¦ Область автофокуса: $1
+/^AF-Area Mode: +Single-point AF$/ ¦ AF-area mode: single point ¦ Область автофокуса: одна точка
+/^AF-Area Mode: Auto area AF$/ ¦ AF-area mode: auto ¦ Область автофокуса: авто
+/^AF-Area Mode: Dynamic-area AF \((\d+) points\)$/ ¦ AF-area mode: dynamic ($1 points) ¦ Область автофокуса: динамическая, точек: $1
+/^AF-Area Mode: Group-area AF$/ ¦ AF-area mode: group ¦ Область автофокуса: группа
+/^(\d) Components, Single Frame$/ ¦ $1 components, single frame ¦ Каналов: $1, один кадр
+/^(\d) Components, Pixel Sequential$/ ¦ $1 components, pixel by pixel ¦ Каналов: $1, по точкам
+/^(\d) Components, Line Sequential$/ ¦ $1 components, line by line ¦ Каналов: $1, по строкам
+/^(\d) Components, Frame Sequential in One Object$/ ¦ $1 components, frame by frame ¦ Каналов: $1, по кадрам
+/^(\d) Components, Frame Sequential in Multiple Objects$/ ¦ $1 components, frame by frame, several objects ¦ Каналов: $1, по кадрам в разных объектах
+/^(\d) Components, Special Interleaving$/ ¦ $1 components, special order ¦ Каналов: $1, особый порядок
+/^(?:https?:\/\/cv\.iptc\.org\/newscodes\/digitalsourcetype\/)trainedAlgorithmicMedia$/ ¦ Created by AI ¦ Создано ИИ
+/^(?:https?:\/\/cv\.iptc\.org\/newscodes\/digitalsourcetype\/)compositeWithTrainedAlgorithmicMedia$/ ¦ Edited with AI ¦ Изменено с помощью ИИ
+/^(?:https?:\/\/cv\.iptc\.org\/newscodes\/digitalsourcetype\/)compositeSynthetic$/ ¦ Partly made by a computer ¦ Частично создано компьютером
+/^(?:https?:\/\/cv\.iptc\.org\/newscodes\/digitalsourcetype\/)algorithmicMedia$/ ¦ Made by a program, no AI ¦ Создано программой без ИИ
+/^(?:https?:\/\/cv\.iptc\.org\/newscodes\/digitalsourcetype\/)algorithmicallyEnhanced$/ ¦ Enhanced by a program ¦ Улучшено программой
+/^(?:https?:\/\/cv\.iptc\.org\/newscodes\/digitalsourcetype\/)dataDrivenMedia$/ ¦ Made from data ¦ Создано из данных
+/^(?:https?:\/\/cv\.iptc\.org\/newscodes\/digitalsourcetype\/)digitalArt$/ ¦ Digital art ¦ Цифровой рисунок
+/^(?:https?:\/\/cv\.iptc\.org\/newscodes\/digitalsourcetype\/)digitalCreation$/ ¦ Digital creation ¦ Создано на компьютере
+/^(?:https?:\/\/cv\.iptc\.org\/newscodes\/digitalsourcetype\/)virtualRecording$/ ¦ Virtual recording ¦ Запись виртуальной сцены
+/^(?:https?:\/\/cv\.iptc\.org\/newscodes\/digitalsourcetype\/)screenCapture$/ ¦ Screenshot ¦ Снимок экрана
+/^(?:https?:\/\/cv\.iptc\.org\/newscodes\/digitalsourcetype\/)humanEdits$/ ¦ Edited by a person ¦ Изменено человеком
+/^(?:https?:\/\/cv\.iptc\.org\/newscodes\/digitalsourcetype\/)minorHumanEdits$/ ¦ Small edits by a person ¦ Немного изменено человеком
+/^(?:https?:\/\/cv\.iptc\.org\/newscodes\/digitalsourcetype\/)digitalCapture$/ ¦ Taken with a camera ¦ Снято камерой
+/^(?:https?:\/\/cv\.iptc\.org\/newscodes\/digitalsourcetype\/)computationalCapture$/ ¦ Taken with a camera and processed ¦ Снято камерой с обработкой
+/^(?:https?:\/\/cv\.iptc\.org\/newscodes\/digitalsourcetype\/)composite$/ ¦ Composite ¦ Составное
+/^(?:https?:\/\/cv\.iptc\.org\/newscodes\/digitalsourcetype\/)compositeCapture$/ ¦ Composite of photos ¦ Составлено из снимков
+/^(?:https?:\/\/cv\.iptc\.org\/newscodes\/digitalsourcetype\/)negativeFilm$/ ¦ Scanned negative ¦ Скан негатива
+/^(?:https?:\/\/cv\.iptc\.org\/newscodes\/digitalsourcetype\/)positiveFilm$/ ¦ Scanned slide ¦ Скан слайда
+/^(?:https?:\/\/cv\.iptc\.org\/newscodes\/digitalsourcetype\/)print$/ ¦ Scanned print ¦ Скан отпечатка
+/^(?:https?:\/\/cv\.iptc\.org\/newscodes\/digitalsourcetype\/)softwareImage$/ ¦ Made by software ¦ Создано программой
+/^c2pa\.color_adjustments$/ ¦ Colors adjusted ¦ Изменены цвета
+/^c2pa\.converted$/ ¦ Saved in another format ¦ Сохранён в другом формате
+/^c2pa\.created$/ ¦ Created ¦ Создан
+/^c2pa\.cropped$/ ¦ Cropped ¦ Обрезан
+/^c2pa\.drawing$/ ¦ Drawn on ¦ Дорисован
+/^c2pa\.dubbed$/ ¦ Dubbed ¦ Переозвучен
+/^c2pa\.edited$/ ¦ Edited ¦ Изменён
+/^c2pa\.edited\.metadata$/ ¦ Metadata edited ¦ Изменены метаданные
+/^c2pa\.filtered$/ ¦ Filter applied ¦ Применён фильтр
+/^c2pa\.opened$/ ¦ Opened ¦ Открыт
+/^c2pa\.orientation$/ ¦ Rotated ¦ Повёрнут
+/^c2pa\.placed$/ ¦ Part added ¦ Добавлена часть
+/^c2pa\.published$/ ¦ Published ¦ Опубликован
+/^c2pa\.redacted$/ ¦ Information removed ¦ Удалены сведения
+/^c2pa\.removed$/ ¦ Part removed ¦ Удалена часть
+/^c2pa\.repackaged$/ ¦ Repackaged ¦ Переупакован
+/^c2pa\.resized$/ ¦ Resized ¦ Изменён размер
+/^c2pa\.transcoded$/ ¦ Saved in another format ¦ Сохранён в другом формате
+/^c2pa\.translated$/ ¦ Translated ¦ Переведён
+/^c2pa\.trimmed$/ ¦ Trimmed ¦ Обрезан по времени
+/^c2pa\.unknown$/ ¦ Unknown ¦ Неизвестно
+/^c2pa\.watermarked$/ ¦ Watermark added ¦ Добавлен водяной знак
+/^componentOf$/ ¦ Part of this file ¦ Часть этого файла
+/^inputTo$/ ¦ Input for the AI ¦ Образец для ИИ
+/^parentOf$/ ¦ Source file ¦ Исходный файл
+
+! IPTCDigest is not current. XMP may be out of sync ¦ IPTC and XMP texts may differ: another program changed only one of them. ¦ Тексты IPTC и XMP могут отличаться: другая программа изменила только одни из них.
+! /^Install IO::Uncompress::Brotli.*$/ ¦ Some of the metadata is compressed with Brotli and cannot be shown. ¦ Часть метаданных сжата способом Brotli, показать её нельзя.
+! /^Install Compress::Zlib.*$/ ¦ Some of the metadata is compressed and cannot be shown. ¦ Часть метаданных сжата, показать её нельзя.
+! /^Install .*$/ ¦ Some of the metadata cannot be shown. ¦ Часть метаданных показать нельзя.
+! /^Error reading (\S+)( .*)?$/ ¦ Part of the file could not be read: $1. ¦ Не удалось прочитать часть файла: $1.
+! /^(Error reading|Seek error|Error seeking|File format error|JPEG format error|Truncated|Short|Corrupted|Possibly corrupt).*$/ ¦ The file may be damaged: not everything could be read. ¦ Возможно, файл повреждён: прочитать удалось не всё.
+! /^Suspicious MakerNotes offset.*$/ ¦ The camera service data was moved by another program. ¦ Служебные данные камеры сдвинуты другой программой.
+! Unrecognized MakerNotes ¦ The camera service data is in an unknown form. ¦ Служебные данные камеры записаны в неизвестном виде.
+! /^(Possibly incorrect maker notes offsets|Adjusted MakerNotes base|Fixed incorrect).*$/ ¦ The camera service data was moved by another program. ¦ Служебные данные камеры сдвинуты другой программой.
+! /^Text\/EXIF chunk\(s\) found after PNG IDAT.*$/ ¦ Metadata is stored after the picture: some programs do not see it. ¦ Метаданные записаны после картинки: некоторые программы их не видят.
+! Non-standard PNG image (Apple iPhone format) ¦ A PNG in Apple's own form for iPhone apps. ¦ PNG в особом виде Apple для программ iPhone.
+! /^Non[- ]standard .*$/ ¦ Some metadata is written not by the standard. ¦ Часть метаданных записана не по стандарту.
+! /^(Invalid|Bad|Malformed|Incorrect|Improper|Missing|Wrong|Inconsistent|Incomplete|Duplicate|Nesting too deep|Undersized|Oversized|Unknown trailer|Unknown garbage|Unrecognized|Stopped|Overlapping|XMP |IPTC |PDF header|LZW|ICC_Profile chunk).*$/ ¦ Some metadata is written with errors by another program. ¦ Часть метаданных записана другой программой с ошибками.
+! /^(The ExtractEmbedded option|Use (the )?ExtractEmbedded).*$/ ¦ The video may have more data written along with the picture. ¦ В видео могут быть ещё данные, записанные вместе с картинкой.
+! /^Processing large .*$/ ¦ A very large file: reading takes longer. ¦ Очень большой файл: чтение займёт больше времени.
+! /^Not decoding some large array.*$/ ¦ Very long service tables are not shown. ¦ Очень длинные служебные таблицы не показаны.
+! /^(Document|File) is (password protected|encrypted).*$/ ¦ The file is protected with a password. ¦ Файл защищён паролем.
+! /^.*[Ee]ncrypt.*$/ ¦ Part of the data is encrypted. ¦ Часть данных зашифрована.
+! /^Possible .*$/ ¦ Some metadata is written with errors by another program. ¦ Часть метаданных записана другой программой с ошибками.
+
+(none) ¦ Нет
++ NEF (RAW) ¦ Добавить NEF (RAW)
++NEF(RAW) ¦ Добавить NEF (RAW)
+0 (None) ¦ 0 (Не указан)
+0 (normal) ¦ 0 (обычно)
+0.01 mm ¦ 0.01 мм
+0.1 mm ¦ 0.1 мм
+1 (High) ¦ 1 (высокая)
+1 (mono) ¦ 1 (моно)
+1 (Quick) ¦ 1 (быстро)
+1 (Short) ¦ 1 (коротко)
+1 (weak) ¦ 1 (слабо)
+1 (Winner) ¦ 1 (Лучшее)
+1 EV Steps ¦ 1 ступень
+1 Short ¦ 1 (коротко)
+1 Stop ¦ 1 ступень
+1 stop ¦ 1 ступень
+1 Stop Speed/Aperture ¦ Выдержка и диафрагма с шагом 1 ступень
+1-area ¦ 1 область
+1/2 EV Steps ¦ 1/2 ступени
+1/2 EV steps ¦ 1/2 ступени
+1/2 Stop ¦ 1/2 ступени
+1/3 EV Steps ¦ 1/3 ступени
+1/3 EV steps ¦ 1/3 ступени
+1/3 Stop ¦ 1/3 ступени
+1/3 stop ¦ 1/3 ступени
+10 cm ¦ 10 см
+10 frames/s ¦ 10 кадров/с
+10 m ¦ 10 м
+100 m ¦ 100 м
+112-bit 6 Channels Alpha ¦ 112-битный, 6 каналов, альфа-канал
+112-bit 7 Channels ¦ 112-битный, 7 каналов
+128-bit 7 Channels Alpha ¦ 128-битный, 7 каналов, альфа-канал
+128-bit 8 Channels ¦ 128-битный, 8 каналов
+128-bit PRGBA Float ¦ 128-битный, PRGBA с плавающей точкой
+128-bit RGB Float ¦ 128-битный, RGB с плавающей точкой
+128-bit RGBA Fixed Point ¦ 128-битный, RGBA с фиксированной точкой
+128-bit RGBA Float ¦ 128-битный, RGBA с плавающей точкой
+144-bit 8 Channels Alpha ¦ 144-битный, 8 каналов, альфа-канал
+15 frames/s ¦ 15 кадров/с
+16-bit BGR555 ¦ 16-битный, BGR555
+16-bit BGR565 ¦ 16-битный, BGR565
+16-bit Gray ¦ 16-битный, Серый
+16-bit Gray Half ¦ 16-битный, половина серого
+16-bit, Unsigned ¦ 16 бит, без знака
+1EV Step Speed/Aperture ¦ Выдержка и диафрагма с шагом 1 ступень
+1st-curtain sync ¦ По первой шторке
+2 (medium) ¦ 2 (средне)
+2 (stereo) ¦ 2 (стерео)
+2 (Telephone) ¦ 2 (Телефон)
+2 (Winner alt) ¦ 2 (Лучшее Alt)
+2-byte short integer ¦ Целое, 2 байта
+2-D ¦ Двумерный
+2-Dimensional encoding ¦ Двумерное кодирование
+2-Dimensional Measurement ¦ Двумерный
+20 frames/s ¦ 20 кадров/с
+200 (Zone Matching High) ¦ 200 (Согласование зон. В высоком ключе)
+225-area ¦ 225 областей
+24-bit 3 Channels ¦ 24-битный, 3 канала
+24-bit BGR ¦ 24-битный, BGR
+24-bit RGB ¦ 24-битный, RGB
+2nd-curtain sync ¦ По второй шторке
+3 (Normal) ¦ 3 (обычно)
+3 (strong) ¦ 3 (сильно)
+3 (Superior) ¦ 3 (Хорошее)
+3 (Thumb) ¦ 3 (Эскиз)
+3 Normal ¦ 3 (обычно)
+3 Scans ¦ 3 прохода
+3-D ¦ Трёхмерный
+3-Dimensional Measurement ¦ Трёхмерный
+32-bit 3 Channels Alpha ¦ 32-битный, 3 канала, альфа-канал
+32-bit 4 Channels ¦ 32-битный, 4 канала
+32-bit BGR ¦ 32-битный, BGR
+32-bit BGR101010 ¦ 32-битный, BGR101010
+32-bit BGRA ¦ 32-битный, BGRA
+32-bit CMYK ¦ 32-битный, CMYK
+32-bit Gray Fixed Point ¦ 32-битный, серый с фиксированной точкой
+32-bit Gray Float ¦ 32-битный, Серый с плавающей точкой
+32-bit PBGRA ¦ 32-битный, PBGRA
+32-bit RGBE ¦ 32-битный, RGBE
+32-bit, Unsigned ¦ 32 бита, без знака
+32x32 PNG Icon ¦ 32x32 иконка PNG
+3D Rotation ¦ 3D-вращение
+4 (Normal) ¦ 4 (обычная)
+4 (Radio) ¦ 4 (Радио)
+4 (Superior alt) ¦ 4 (Хорошее Alt)
+4 Scans ¦ 4 прохода
+4-Bit RLE ¦ 4-битное RLE
+4-byte float ¦ Дробное, 4 байта
+4-byte long integer ¦ Целое, 4 байта
+40-bit 4 Channels Alpha ¦ 40-битный, 4 канала, альфа-канал
+40-bit 5 Channels ¦ 40-битный, 5 каналов
+40-bit CMYK Alpha ¦ 40-битный, CMYK, альфа-канал
+48-bit 3 Channels ¦ 48-битный, 3 канала
+48-bit 5 Channels Alpha ¦ 48-битный, 5 каналов, альфа-канал
+48-bit 6 Channels ¦ 48-битный, 6 каналов
+48-bit RGB ¦ 48-битный, RGB
+48-bit RGB Fixed Point ¦ 48-битный, RGB с фиксированной точкой
+48-bit RGB Half ¦ 48-битный, RGB Half
+4:2:0 (chroma at 0, 0.5) ¦ 4:2:0 (цветность в 0, 0.5)
+4:2:0 (chroma at 0.5, 0.5) ¦ 4:2:0 (цветность в 0.5, 0.5)
+4:2:2 (chroma at 0, 0) ¦ 4:2:2 (цветность в 0, 0)
+4:2:2 (chroma at 0.5, 0) ¦ 4:2:2 (цветность в 0.5, 0)
+5 (Delay) ¦ 5 (с задержкой)
+5 (Delayed) ¦ 5 (с задержкой)
+5 (Long) ¦ 5 (долго)
+5 (Standard) ¦ 5 (Стандартное)
+5 (Typical) ¦ 5 (Обычноеl)
+5 frames/s ¦ 5 кадров/с
+5 Long ¦ 5 (долго)
+5 Scans ¦ 5 проходов
+50Hz ¦ 50 Гц
+56-bit 6 Channels Alpha ¦ 56-битный, 6 каналов, альфа-канал
+56-bit 7 Channels ¦ 56-битный, 7 каналов
+6 (Typical alt) ¦ 6 (Обычное Alt)
+6 (Xtreme) ¦ 6 (Экстремальное)
+60Hz ¦ 60 Гц
+64-bit 3 Channels Alpha ¦ 64-битный, 3 канала, альфа-канал
+64-bit 4 Channels ¦ 64-битный, 4 канала
+64-bit 7 Channels Alpha ¦ 64-битный, 7 каналов, альфа-канал
+64-bit 8 Channels ¦ 64-битный, 8 каналов
+64-bit CMYK ¦ 64-битный, CMYK
+64-bit PRGBA ¦ 64-битный, PRGBA
+64-bit RGBA ¦ 64-битный, RGBA
+64-bit RGBA Fixed Point ¦ 64-битный, RGBA с фиксированной точкой
+64-bit RGBA Half ¦ 64-битный, RGBA Half
+7 (Extras) ¦ 7 (Экстра)
+7 (Insane) ¦ 7 (Сумасшедшее)
+7 (Low) ¦ 7 (низкая)
+72-bit 8 Channels Alpha ¦ 72-битный, 8 каналов, альфа-канал
+8 (BrainDead) ¦ 8 (Полный улёт)
+8 (Trash) ¦ 8 (Хлам)
+8-bit Gray ¦ 8-битный, Серый
+8-Bit RLE ¦ 8-битное RLE
+8-bit, Unsigned ¦ 8 бит, без знака
+8-byte double ¦ Дробное, 8 байт
+8-point Prefilter ¦ Фильтр по 8 точкам
+80 (Zone Matching Low) ¦ 80 (Согласование зон. В низком ключе)
+80-bit 4 Channels Alpha ¦ 80-битный, 4 канала, альфа-канал
+80-bit 5 Channels ¦ 80-битный, 5 каналов
+80-bit CMYK Alpha ¦ 80-битный, CMYK, альфа-канал
+9 (user-defined priority) ¦ 9 (Пользовательский приоритет)
+9-area ¦ 9 областей
+96-bit 5 Channels Alpha ¦ 96-битный, 5 каналов, альфа-канал
+96-bit 6 Channels ¦ 96-битный, 6 каналов
+96-bit RGB Fixed Point ¦ 96-битный, RGB с фиксированной точкой
+[unused] ¦ Неиспользуется
+A100 Standard ¦ Стандарт A100
+A52/AC-3 Audio ¦ Звук AC-3
+Above Scale ¦ Выше шкалы
+Above Sea Level ¦ Выше уровня моря
+absolute ¦ Абсолютная
+Absolute Colorimetric ¦ Абсолютно колориметрический
+Absolute Colorimetric (LCS_GM_ABS_COLORIMETRIC) ¦ Абсолютный колориметрический (LCS_GM_ABS_COLORIMETRIC)
+Accurate ¦ Точная
+Action (High speed) ¦ Спортивная (короткая выдержка)
+Active ¦ Включён
+Active Matrix Display ¦ ЖК-экран
+Active-D Lighting ¦ Active D-Lighting
+AD lock/Metering + AF start ¦ Фиксация экспозиции, замер и автофокус
+Adam7 Interlace ¦ Постепенная (Adam7)
+Adaptive ¦ Подбирается построчно
+Additional language ¦ Дополнительный язык
+Additive ¦ Наложение
+Adjust Exposure ¦ По сдвигу экспозиции
+ADL Bracketing ¦ Брекетинг Active D-Lighting
+Adult Content Warning Required ¦ Нужно предупреждение
+Adult Supervision Recommended ¦ Под наблюдением взрослых
+Adults Only ¦ Только для взрослых
+Advanced ¦ Расширенное
+Advanced Auto ¦ Расширенная. Автоматическая
+Advanced Lv1 ¦ Расширенная. Уровень 1
+Advanced Lv2 ¦ Расширенная. Уровень 2
+Advanced Lv3 ¦ Расширенная. Уровень 3
+Advanced Lv4 ¦ Расширенная. Уровень 4
+Advanced Lv5 ¦ Расширенная. Уровень 5
+AE ¦ Экспозиция
+AE & Flash ¦ Экспозиция и вспышка
+AE lock ¦ Фиксация экспозиции
+AE Lock (hold) ¦ Фиксация экспозиции (удержание)
+AE Lock (Hold) ¦ Фиксация экспозиции (удержание)
+AE Lock (Only) ¦ Только фиксация экспозиции
+AE Lock (reset on release) ¦ Фиксация экспозиции (до снимка)
+AE Lock (reset) ¦ Фиксация экспозиции (до снимка)
+AE Lock Only ¦ Только фиксация экспозиции
+AE lock/AF ¦ Фиксация экспозиции, автофокус
+AE Only ¦ Только экспозиция
+AE/AF Lock ¦ Фиксация экспозиции и фокуса
+AE/AF, No AE lock ¦ Экспозиция и автофокус, без фиксации
+AE/Flash ¦ Экспозиция и вспышка
+AE/WB Lock (hold) ¦ Фиксация экспозиции и баланса белого
+AF area selection button ¦ Кнопка выбора области автофокуса
+AF Lock (Only) ¦ Только фиксация фокуса
+AF Lock Only ¦ Только фиксация фокуса
+AF Mode/AF Area Mode ¦ Режим и область автофокуса
+AF Not Used ¦ Автофокус не использован
+AF On ¦ Включить автофокус
+AF point button: Activate AF Sel; Rear dial: Select AF points ¦ Кнопка включает выбор, заднее колесо выбирает точку
+AF point button: Auto selection; Rear dial: Manual selection ¦ Кнопка: автовыбор, заднее колесо: вручную
+AF point selection ¦ Выбор точки фокуса
+AF Priority ¦ Приоритет автофокуса
+AF stop ¦ Остановка автофокуса
+AF Used ¦ Автофокус сработал
+AF-area Mode ¦ Режим области автофокуса
+AF-On ¦ Включить автофокус
+AF-ON ¦ Включить автофокус
+AF-On Only ¦ Только кнопкой AF-ON
+AF-On or Subject Tracking ¦ Автофокус или слежение за объектом
+AF/AE lock ¦ Фиксация фокуса и экспозиции
+AF/AE lock stop ¦ Автофокус, фиксация экспозиции
+AF/AF lock, No AE lock ¦ Автофокус и фиксация фокуса
+Affine ¦ Аффинное преобразование
+Age 14 or Under ¦ 14 лет или меньше
+Age 25 or Over ¦ 25 лет или больше
+Age Unknown ¦ Возраст неизвестен
+AI Focus AF ¦ Умный автофокус
+AI Servo AF ¦ Следящий автофокус
+Air Temperature ¦ Температура воздуха
+Airplanes ¦ Самолёты
+Alarm ¦ Предупреждение
+Algorithmic Media ¦ Создано программой
+Alias Data ¦ Ссылка на данные
+All ¦ Все
+All Ages ¦ Для всех
+Allow changes to specified form fields ¦ Можно менять указанные поля
+Allow Copying ¦ Разрешено копирование
+Allow Download ¦ Разрешить загрузку
+Allow Recording ¦ Разрешить запись
+Allowed ¦ Разрешено
+Almost Empty ¦ Почти пусто
+Alpha (matte) ¦ Альфа-канал (маска)
+Alpha Exists (color not premultiplied) ¦ Альфа-канал присутствует (не предварительно умноженный цвет)
+Alpha Exists (color premultiplied) ¦ Альфа-канал присутствует (предварительно умноженный цвет)
+Alpha Exists (W color component) ¦ Альфа-канал присутствует (цветной компонент W)
+Alpha, B, G, R ¦ Альфа-канал, B, G, R
+Also with * etc. ¦ Также кнопкой * и другими
+Alternate ¦ Запасная
+Alternate reduced-resolution image ¦ Альтернативное изображение с пониженным разрешением
+Always ¦ Всегда
+Ambient Only ¦ Только окружающий свет
+Anaglyph ¦ Анаглиф
+Animal (cat) ¦ Животное (кошка)
+Animal (dog or bird) ¦ Животное (собака или птица)
+Animal (horse) ¦ Животное (лошадь)
+Animals ¦ Животные
+Animation ¦ Анимация
+Annotate ¦ Аннотирование
+Anti Motion Blur ¦ Устранение смазывания
+Any ICC ¦ Любой ICC
+Aperture ¦ Диафрагма
+Aperture Priority ¦ Приоритет диафрагмы
+Aperture Ring ¦ Кольцо диафрагмы
+Aperture-priority AE ¦ Приоритет диафрагмы
+Apple Computer Inc. ¦ Apple
+Apple iTunes AAC-LC (.M4A) Audio ¦ Звук M4A
+Apple iTunes Video (.M4V) Video ¦ Видео M4V
+Apple QuickTime (.MOV/QT) ¦ Видео MOV
+Architecture ¦ Архитектура
+Area ¦ Область
+Artist ¦ Исполнитель
+Artwork ¦ Обложка
+As Shot ¦ Как при съёмке
+Assemble ¦ Сборка
+Associated ¦ Связано
+Associated Alpha ¦ Прозрачность учтена в цвете
+Attached ¦ Подключено
+Audio ¦ Звук
+Audio Interchange File Format AIFF (Apple Computer Inc) ¦ Аудиофайл формата AIFF (Apple)
+Audio Spread ¦ Разнесение звука
+Audio Track ¦ Звук
+Audiobook ¦ Аудиокнига
+Auto ¦ Авто
+AUTO ¦ Авто
+Auto (Animals) ¦ Авто (животные)
+Auto (Daylight) ¦ Авто (дневной свет)
+Auto (People) ¦ Авто (люди)
+Auto AF point selection ¦ Точка выбрана автоматически
+Auto Aperture ¦ Автодиафрагма
+Auto bracket ¦ Автобрекетинг
+Auto Bracketing ¦ Автобрекетинг
+Auto bracketing ¦ Автобрекетинг
+Auto exposure ¦ Авто
+Auto Exposure ¦ Авто
+Auto fixed by lens ¦ Автоматическая по объективу
+Auto or Manual ¦ Авто или вручную
+Auto Rotate ¦ С автоповоротом
+Auto, Did not fire ¦ Авто, не сработала
+Auto, Did not fire, Red-eye reduction ¦ Авто, не сработала, защита от красных глаз
+Auto, Fired ¦ Авто, сработала
+Auto, Fired, Red-eye reduction ¦ Авто, сработала, защита от красных глаз
+Auto, Fired, Red-eye reduction, Return detected ¦ Авто, сработала, защита от красных глаз, есть отражение
+Auto, Fired, Red-eye reduction, Return not detected ¦ Авто, сработала, защита от красных глаз, отражения нет
+Auto, Fired, Return detected ¦ Авто, сработала, есть отражение
+Auto, Fired, Return not detected ¦ Авто, сработала, отражения нет
+Autofocus Off, Exposure Off ¦ Автофокус выключен, экспозиция выключена
+Autofocus Off, Exposure On ¦ Автофокус выключен, экспозиция включена
+Autofocus Off, Exposure On (Mode A) ¦ Автофокус выключен, экспозиция включена (режим A)
+Autofocus On, Exposure Off ¦ Автофокус включён, экспозиция выключена
+Autofocus On, Exposure On ¦ Автофокус включён, экспозиция включена
+Autofocus On, Exposure On (Mode A) ¦ Автофокус включён, экспозиция включена (режим A)
+Automatic ¦ Авто
+Automatic AF point selection ¦ Точка выбрана автоматически
+Automatic expanded (max. 13) ¦ Автоматически шире (до 13)
+Autumn Leaves ¦ Осенние листья
+Av+/- (AF point by QCD) ¦ Av+/− (точка фокуса колесом)
+AV1 Image File Format (.AVIF) ¦ Снимок AVIF
+Average ¦ Средний по кадру
+AVI BMP structure? ¦ Структура AVI BMP?
+B&W Document ¦ Чёрно-белый документ
+B&W Print ¦ Чёрно-белый отпечаток
+Back Camera ¦ Задняя камера
+Back Cover ¦ Задняя обложка
+Back Focus ¦ Дальше цели
+Back Light ¦ Контровой свет
+Background Only ¦ Только фон
+Background only ¦ Только фон
+Band ¦ Группа
+Band Logo ¦ Логотип группы/исполнителя
+Bands 12-31 ¦ Полосы 12-32
+Bands 16-31 ¦ Полосы 16-31
+Bands 4-31 ¦ Полосы 4-31
+Bands 8-31 ¦ Полосы 8-31
+BarCode ¦ Штрихкод
+Baseline ¦ Базовое последовательное
+Baseline DCT, Huffman coding ¦ Обычный JPEG
+Baseline JPEG ¦ Базовое JPEG
+Baseline MP Primary Image ¦ Основное изображение
+Beach ¦ Пляж
+Below Sea Level ¦ Ниже уровня моря
+Best ¦ Лучшее
+Best Quality ¦ Лучшее качество
+Better ¦ Отличное
+Big-endian ¦ От старшего
+Big-endian (Motorola, MM) ¦ От старшего (Motorola)
+Birds ¦ Птицы
+Bit Mapped Graphics File [.BMP] (Microsoft) ¦ Битовый графический файл [.BMP] (Microsoft)
+Bitfields ¦ По битам
+Bitmap ¦ Монохромная
+Black & White ¦ Чёрно-белое
+BlackIsZero ¦ Оттенки серого
+Bleach Bypass ¦ Удержание серебра
+Blue ¦ Синий
+Blue (B) ¦ Синий (B)
+Blur Warning ¦ Возможен смаз
+Body ¦ Тело
+Body Battery ¦ Батарея камеры
+Booklet ¦ Буклет
+Boomerang ¦ Бумеранг
+Both Eyes ¦ Оба глаза
+Both Morning and Evening ¦ Утро и вечер
+Bottom ¦ Снизу
+Bottom to top ¦ Снизу вверх
+Bottom-Top, L-R ¦ Снизу вверх, слева направо
+Bottom-Top, R-L ¦ Снизу вверх, справа налево
+Bounce or Off ¦ Поднята или выключена
+Bracketing Burst ¦ Брекетинг серией
+Bracketing: Aperture ¦ Брекетинг диафрагмы
+Bracketing: ISO ¦ Брекетинг ISO
+Bracketing: Shutter Speed ¦ Брекетинг выдержки
+Bright ¦ Ярко
+Bright (comparative) ¦ Светлое
+Bright(ly) Colored Fish ¦ Ярко окрашенная рыба
+Brighter ¦ Ярче
+BT 2020 Constant Luminance ¦ Постоянная яркость BT 2020
+Built-in ¦ Встроенная
+Built-In Flash ¦ Встроенная
+Built-in,TTL ¦ Встроенная, TTL
+Bulb ¦ Выдержка от руки
+Bulb Mode ¦ От руки
+Burst ¦ Серия
+Byte ¦ Байт
+Calibrated RGB ¦ Калиброванный RGB
+Calm ¦ Спокойный
+Camera Battery First ¦ Сначала батарея камеры
+Camera Local Control ¦ Камера
+Camera Setting ¦ Настройка камеры
+Cancel selected ¦ Выбрана отмена
+Candidate For Deletion ¦ Отметить для удаления
+Candidate for Deletion ¦ Отметить для удаления
+Candle ¦ Свеча
+Candlelight ¦ Свет свечи
+Canon Raw (.CRX) ¦ RAW Canon (CR3)
+Capture from Movie or Video ¦ Захват из фильма или видео
+Cathode Ray Tube Display ¦ Экран с лучевой трубкой
+CCD Shift ¦ Оптический стабилизатор
+Cell ¦ Мобильный
+Center ¦ По центру
+Center (horizontal) ¦ Центр (по горизонтали)
+Center AF Area ¦ Центральная область автофокуса
+Center Focus Point ¦ Центральная точка фокуса
+Center-weighted ¦ Центральный
+Center-weighted average ¦ Центровзвешенный
+Center-weighted Metering ¦ Центральный замер
+Centered ¦ По центру
+Centimeter Scale ¦ Шкала в сантиметрах
+CFexpress/XQD Card ¦ Карта CFexpress или XQD
+Change Parameters ¦ Сменить параметры
+Change Picture Style ¦ Сменить стиль изображения
+Change quality ¦ Сменить качество
+Children ¦ Дети
+Choose Folder ¦ Выбор папки
+Choose Image Area ¦ Выбор области кадра
+Choose Image Area (DX/1.3x) ¦ Выбор области кадра (DX/1.3x)
+Choose Image Area (FX/DX) ¦ Выбор области кадра (FX/DX)
+Choose Image Area (FX/DX/5:4) ¦ Выбор области кадра (FX/DX/5:4)
+Choose Non-CPU Lens ¦ Выбор объектива без процессора
+Choose Non-CPU Lens Number ¦ Выбор объектива без процессора
+Chrominance (Cb, Cr, subsampled by two) ¦ Цветность (Cb, Cr, субдискретизация на два)
+Chunky ¦ Каналы вместе
+Cinema ¦ Кино
+Classic ¦ Классический
+Classic Chrome ¦ Classic Chrome
+Clean ¦ Без грубостей
+Clear ¦ Чётко
+Clockwise ¦ По часовой стрелке
+Close ¦ Близко
+Close to Empty ¦ Почти пусто
+Cloudy ¦ Облачно
+cm ¦ Сантиметры
+CMY (K) Device Dependent ¦ CMY (K), зависит от устройства
+Co-sited ¦ Совмещено
+CodeLoc Not Entered ¦ Код блокировки не задан
+Color ¦ Цветное
+Color Burn ¦ Затемнение основы
+Color Chart ¦ Цветовая шкала
+Color Document ¦ Цветной документ
+Color Dodge ¦ Осветление основы
+Color Filter Array ¦ Пиксели матрицы (CFA)
+Color IW44 ¦ Цветной IW44
+Color Palette ¦ Палитра
+Color Print ¦ Цветной отпечаток
+Color Select ¦ Выбранный цвет
+Color sequential area ¦ Последовательная цветная матрица
+Color sequential linear ¦ Цветной последовательный линейный сенсор
+Color Space Specific ¦ Зависит от цветового пространства
+Color Temperature ¦ По цветовой температуре
+Color Temperature/Color Filter ¦ Цветовая температура/Цветовой фильтр
+Colored ¦ Цветной
+ColorSpace Conversion Profile ¦ Профиль перевода цвета
+Commander Mode ¦ Ведущая вспышка
+Comment ¦ Комментарий
+Complex float ¦ Комплексные данные с плавающей точкой IEEE
+Complex int ¦ Комплексные целые данные
+Composer ¦ Композитор
+Composite Image Captured While Shooting ¦ Составной, собран при съёмке
+Composite video ¦ Композитное видео
+Composite With Trained Algorithmic Media ¦ Снимок с правками нейросети
+Compressed Binary File [.ZIP] (PKWare Inc) ¦ Сжатый двоичный файл [.ZIP] (Компания PKWare)
+Compression Method Specific ¦ Зависит от способа сжатия
+Computer Remote Control ¦ Компьютер
+Conductor ¦ Дирижер
+Confidential ¦ Личное
+Conforming ¦ По стандарту
+Connect To Network ¦ Подключиться к сети
+Cont. Priority AE ¦ Автоэкспозиция с приоритетом серийной съёмки
+Continuous ¦ Непрерывно
+Continuous (High) ¦ Серия, быстро
+Continuous (Low) ¦ Серия, медленно
+Continuous AF ¦ Следящий автофокус
+Continuous High ¦ Серия, быстро
+Continuous Low ¦ Серия, медленно
+Continuous Shooting ¦ Серия
+Continuous Tone Image ¦ Полутоновое изображение
+Continuous, High ¦ Серия, быстро
+Continuous, Low ¦ Серия, медленно
+Continuous-tone Base ¦ Основной
+Contrast ¦ Контраст
+Contrast AF ¦ Контрастный автофокус
+Cool ¦ Холодный
+Cool White Fluorescent ¦ Холодная люминесцентная лампа
+Copy ¦ Копирование
+Copyrighted ¦ Защищено
+Copyrighted Work ¦ Защищено авторским правом
+Counter clockwise ¦ Против часовой стрелки
+Creative (Slow speed) ¦ Творческая (малая глубина резкости)
+Creative Macro ¦ Творческий макро
+Creative Night Scenery ¦ Творческий ночной пейзаж
+Creative Portrait ¦ Творческий портрет
+Creative Scenery ¦ Творческий пейзаж
+Creative Sports ¦ Творческий спорт
+Credit Adjacent To Image ¦ Имя автора рядом со снимком
+Credit in Credits Area ¦ Имя автора в списке авторов
+Credit on Image ¦ Имя автора на снимке
+Cross Process ¦ Кросспроцесс
+Cube ¦ Куб
+Current Size ¦ Как есть
+Curve ¦ Кривая
+Custom ¦ Своё
+Custom 1 ¦ ПЕРСОНАЛЬНЫЙ 1
+Custom 2 ¦ ПЕРСОНАЛЬНЫЙ 2
+Custom 3 ¦ ПЕРСОНАЛЬНЫЙ 3
+Custom 4 ¦ ПЕРСОНАЛЬНЫЙ 4
+Cyan ¦ Голубой
+D50 ¦ D50 (5000 К)
+D55 ¦ D55 (5500 К)
+D65 ¦ D65 (6500 К)
+D75 ¦ D75 (7500 К)
+Dark (comparative) ¦ Тёмное
+Darken ¦ Затемнение
+Darker Color ¦ Темнее
+Data Handler ¦ Данные
+Day Light Fluorescent ¦ Дневной свет (флуоресцентная лампа)
+Day White Fluorescent ¦ Дневная белая люминесцентная лампа
+Daylight ¦ Дневной свет
+Daylight Fluorescent ¦ Дневная люминесцентная лампа
+Decorative ¦ Декоративный
+Decreasing Y ¦ Снизу вверх
+Deep ¦ Глубокий
+Default ¦ По умолчанию
+Default (from LV) ¦ По умолчанию (с экрана)
+Default (no function) ¦ По умолчанию (нет действия)
+Deflate/Inflate ¦ ZIP (без потерь)
+Delay ¦ С задержкой
+Dependent child image ¦ Зависимое изображение
+Dependent parent image ¦ Главное для зависимых
+Depth (Z) ¦ Глубина (Z)
+Depth-of-field preview ¦ Просмотр глубины резкости
+Description ¦ Описание
+Destination ¦ Поездка
+Device CMYK ¦ Устройство CMYK
+Device RGB ¦ Устройство RGB
+Device-specific sound ¦ Зависящий от устройства звук
+Dew Point ¦ Точка росы
+Did Not Fire ¦ Не сработала
+Did not fire ¦ Не сработала
+Difference ¦ Разница
+Difference Temperature ¦ Разница температур
+Differential Corrected ¦ С поправкой
+Diffusion ¦ Смягчающий
+Digital Audio File [.WAV] (Microsoft & Creative Labs) ¦ Аудиофайл формата [.WAV] (Microsoft и Creative Labs)
+Digital Camera ¦ Цифровая камера
+Digital Camera Back ¦ Цифровой задник
+Digital Capture ¦ Снято камерой
+Directly photographed ¦ Снято камерой
+Disable ¦ Выключено
+Disable Synchronized Release ¦ Без одновременного спуска
+Disabled ¦ Выключено
+Disabled and Not Required ¦ Выключена и не нужна
+Disabled but Required ¦ Выключена, хотя нужна
+Disallow changes to all form fields ¦ Нельзя менять поля
+Disallow changes to specified form fields ¦ Нельзя менять указанные поля
+Display ¦ Показать
+Display Device Profile ¦ Профиль экрана
+Displays camera settings ¦ Показывает настройки камеры
+Dissolve ¦ Затухание
+Distant ¦ Далеко
+ditherCopy ¦ С подмешиванием
+Divide ¦ Разделить
+Do not restrict applications to reader permissions ¦ Не ограничивать программы
+Do Nothing ¦ Ничего не делать
+Does not emit ¦ Не светит
+DOF Preview ¦ Просмотр глубины резкости
+Dolly Slide ¦ Проезд
+Dolly Zoom ¦ Проезд с зумом
+Don't Care ¦ Без разницы
+Dots ¦ Точки
+Double Size ¦ Вдвое больше
+Down ¦ Вниз
+Dual Channel ¦ Два канала
+Dual Channels ¦ Два канала
+Duotone ¦ Двуцветная
+Duplication Only as Necessary Under License ¦ Копии только по лицензии
+DVD Menu ¦ Меню DVD
+Dynamic ¦ Динамическая
+Dynamic AF Area ¦ Динамическая область автофокуса
+Dynamic Area ¦ Динамическая область
+Dynamic Art ¦ Динамика
+Dynamic Monochrome ¦ Динамичное монохромное
+East ¦ Восточная
+Economy ¦ Экономное
+Edited (Landscape) ¦ Правлено (пейзаж)
+Edited (Portrait) ¦ Правлено (портрет)
+Editing (ALL-I) ¦ Для монтажа (ALL-I)
+Electronic ¦ Электронный
+Electronic First Curtain ¦ Электронная первая шторка
+Electronic Front Curtain ¦ Электронная первая шторка
+Electronic shutter ¦ Электронный затвор
+Elegant ¦ Элегантный
+Ellipse ¦ Овал
+Embed Adobe RGB ¦ Встроенный Adobe RGB
+Embed if Used ¦ Внедрить если используется
+Embedded Color Profile ¦ Встроенный цветовой профиль
+Embedded, Independent ¦ Встроенный, независимый
+Embedded, Not Independent ¦ Встроенный, зависимый
+Emergency ¦ Авария
+Emergency Landing ¦ Аварийная посадка
+Emits ¦ Светит
+Emphasize Center ¦ Важнее центр
+Emphasize Distance ¦ Важнее расстояние
+Emphasize Linearity ¦ Важнее прямые линии
+Emphasize Periphery ¦ Важнее края
+Empty or Missing ¦ Пусто или нет
+Enable ¦ Включено
+Enable (standby time active) ¦ Включено (до ожидания)
+Enable (Standby Timer Active) ¦ Включено (до ожидания)
+Enable Release ¦ Спуск разрешён
+Enabled ¦ Включено
+Enabled but Not Used ¦ Включена, но не понадобилась
+Endpoint ¦ Конечная точка
+English ¦ Английский
+Enhanced ¦ Усиленная
+Enhanced Deflate using Deflate64(tm) ¦ Улучшенный Deflate с использованием Deflate64(tm)
+Entire Frame ¦ Весь кадр
+Entire frame ¦ Весь кадр
+Enumerated ¦ Перечислимый
+Equal priority ¦ Поровну
+Equirectangular ¦ Равнопромежуточная
+Erase non-RAW selected ¦ Выбрано удаление остальных
+Erase RAW selected ¦ Выбрано удаление RAW
+Erase selected ¦ Выбрано удаление
+Erratic ¦ Резкое
+Error ¦ Ошибка
+Evaluated, Not Used ¦ Проверена, не использована
+Evaluated, Used ¦ Проверена, использована
+Evaluative ¦ Оценочный
+Even columns offset down 1/2 row ¦ Чётные столбцы смещены вниз на 1/2 строки
+Even columns offset up 1/2 row ¦ Чётные столбцы смещены вверх 1/2 строки
+Even rows offset down by 1/2 row, even columns offset left by 1/2 column ¦ Чётные строки смещены вниз на 1/2 строки, чётные столбцы смещены влево на 1/2 столбца
+Even rows offset down by 1/2 row, even columns offset right by 1/2 column ¦ Чётные строки смещены вниз на 1/2 строки, чётные столбцы смещены вправо на 1/2 столбца
+Even rows offset left 1/2 column ¦ Чётные строки смещены влево на 1/2 столбца
+Even rows offset right 1/2 column ¦ Чётные строки смещены вправо на 1/2 столбца
+Even rows offset up by 1/2 row, even columns offset left by 1/2 column ¦ Чётные строки смещены вверх на 1/2 строки, чётные столбцы смещены влево на 1/2 столбца
+Even rows offset up by 1/2 row, even columns offset right by 1/2 column ¦ Чётные строки смещены вверх на 1/2 строки, чётные столбцы смещены вправо на 1/2 столбца
+Evening ¦ Вечер
+Everyone ¦ Для всех
+Exceptional Quality ¦ Лучшее качество
+Exclusion ¦ Исключение
+Expanded ¦ Шире
+Expanded (TTL. of 7 AF points) ¦ Шире (7 точек)
+Explicit ¦ Для взрослых
+Exposure ¦ Экспозиция
+Exposure Comp ¦ Поправка экспозиции
+Exposure comp./AEB setting ¦ Поправка экспозиции и брекетинг
+Exposure Compensation ¦ Поправка экспозиции
+Exposure Compensation + ¦ Поправка экспозиции +
+Exposure Compensation - ¦ Поправка экспозиции −
+Exposure Compensation, Shutter Speed & Aperture ¦ Поправка экспозиции, выдержка и диафрагма
+Exposure Delay Mode ¦ Задержка спуска
+Exposure Mode ¦ Режим экспозиции
+Exposures Remaining ¦ Осталось снимков
+Expressive ¦ Выразительный
+Extended B&W lossless, F ¦ Расширенный чёрно-белый без потерь, профиль F
+Extended sequential DCT, arithmetic coding ¦ Расширенное последовательное DCT, арифметическое кодирование
+Extended sequential DCT, Huffman coding ¦ Расширенный JPEG
+Extension Present ¦ Настоящее время
+External ¦ Внешняя
+External Auto ¦ Внешняя, авто
+External flash ¦ Внешняя вспышка
+External Manual ¦ Внешняя, вручную
+External Sensor ¦ Внешний датчик
+Extra Fine ¦ Наивысшее
+Extra High ¦ Очень высокая
+Extra High 1 ¦ Очень высокая 1
+Extra High 2 ¦ Очень высокая 2
+Extract ¦ Извлечение
+ExtraFields ¦ Дополнительное поле
+Extreme Left ¦ Крайняя слева
+Extreme Right ¦ Крайняя справа
+Eye ¦ Глаз
+Face ¦ Лицо
+Face + Tracking ¦ Лицо и слежение
+Face and Eye Detected ¦ Найдены лицо и глаз
+Face Detected ¦ Найдено лицо
+Face Detection Off ¦ Распознавание лиц выключено
+Face Detection On ¦ Распознавание лиц включено
+Face Priority ¦ Приоритет лица
+Face-Priority ¦ Сначала лица
+Faces ¦ Лица
+Faithful ¦ Точный
+False ¦ Нет
+false ¦ Нет
+Fantasy ¦ Фэнтези
+Faster ¦ Быстрее
+FAX ¦ Факс
+FE lock ¦ Фиксация экспозиции вспышки
+FileName ¦ Название файлов
+Fill bits added ¦ Добавление заполняющих битов
+Fill Flash ¦ Заполняющая вспышка
+Fill flash ¦ Заполняющая вспышка
+Fill forms ¦ Заполнение форм
+Fill forms, Create page templates, Sign ¦ Заполнять формы, создавать страницы, подписывать
+Fill forms, Create page templates, Sign, Create/Delete/Edit annotations ¦ Заполнять формы, создавать страницы, подписывать, делать пометки
+Fill-in ¦ Заполняющая вспышка
+Film Scanner ¦ Сканер плёнки
+Filter ¦ Фильтр
+Filtered Playback ¦ Просмотр по отбору
+Final Image ¦ Готовый снимок
+Fine ¦ Высокое
+Fine Weather ¦ Ясная погода
+Fine/High ¦ Хорошее/Высокое
+Fine/Low ¦ Хорошее/Низкое
+Fine/Medium ¦ Хорошее/Среднее
+Fine/Medium High ¦ Хорошее/Выше среднего
+Fine/Medium Low ¦ Хорошее/Ниже среднего
+Fine/Super High ¦ Хорошее/Лучшее
+Fine/Very High ¦ Хорошее/Очень высокое
+Fine/Very Low ¦ Хорошее/Очень низкое
+Fired ¦ Сработала
+Fired, HSS ¦ Сработала, быстрая синхронизация
+Fired, Red-eye reduction ¦ Сработала, защита от красных глаз
+Fired, Red-eye reduction, Return detected ¦ Вспышка сработала. Включён режим уменьшения эффекта «красных глаз». Отражённый свет обнаружен
+Fired, Red-eye reduction, Return not detected ¦ Вспышка сработала. Включён режим уменьшения эффекта «красных глаз». Отражённый свет не обнаружен
+Fired, Return detected ¦ Сработала, есть отражение
+Fired, Return not detected ¦ Сработала, отражения нет
+Fired, TTL Mode ¦ Сработала, режим TTL
+Fires ¦ Срабатывает
+Fireworks ¦ Салют
+First Quarter ¦ Первая четверть
+Fisheye Lens ¦ «Рыбий глаз»
+Fixed ¦ Постоянное
+Fixed Center ¦ Только центр
+Flash ¦ Вспышка
+Flash Disable/Enable ¦ Отключить вспышку
+Flash Mode ¦ Режим вспышки
+Flash Off ¦ Вспышка выключена
+Flash Only ¦ Только вспышка
+Flash/Aperture ¦ Вспышка и диафрагма
+Flash/ISO ¦ Вспышка и ISO
+Flash/Speed ¦ Вспышка и выдержка
+Flash/Speed/Aperture ¦ Вспышка, выдержка и диафрагма
+FLAT ¦ Плоский
+Flexbits Discarded ¦ Гибкие биты отброшены
+Flight Plan ¦ План полёта
+Flip Back ¦ Сальто назад
+Flip Front ¦ Сальто вперёд
+Flip Left ¦ Переворот влево
+Flip Right ¦ Переворот вправо
+Float ¦ Дробные числа
+Floating Point ¦ Дробные числа
+Flower ¦ Цветок
+Fluorescent ¦ Люминесцентная лампа
+Flying ¦ В полёте
+Focus ¦ Фокус
+Focus (M/A) ¦ Фокус (M/A)
+Focus + Release ¦ Фокус и спуск
+Focus Mode ¦ Режим фокусировки
+Focus Peaking ¦ Подсветка фокуса
+Focus Point ¦ Точка фокуса
+Focus Point and AF-area Mode ¦ Точка фокуса и область автофокуса
+Focus Point and AF-area mode ¦ Точка фокуса и область автофокуса
+Focus Point Selection ¦ Выбор точки фокуса
+Focus priority ¦ Важнее фокус
+Focus search off ¦ Поиск фокуса выключен
+Focus search on ¦ Поиск фокуса включён
+Focus Stacking ¦ Склейка по фокусу
+Folder ¦ Папка
+Follow Me ¦ Следование
+Follow Me / Tracking ¦ Следование или слежение
+Force ¦ Принудительный
+Forced Joint Stereo ¦ Совмещённое стерео (всегда)
+Forest ¦ Лес
+FR6 (AA lithium) ¦ FR6 (AA, литиевые)
+FR6 (AA Lithium) ¦ FR6 (AA, литиевые)
+Fractal ¦ Фрактальное
+Frame Count ¦ Число кадров
+Frame Rate ¦ Частота кадров
+Framing Grid ¦ Показ сетки
+Framing Grid Display ¦ Показ сетки
+Friday ¦ Пятница
+Front Camera ¦ Передняя камера
+Front Cover ¦ Передняя обложка
+Front Focus ¦ Ближе цели
+Full ¦ Полный
+Full Resolution ¦ Полное разрешение
+Full Screen ¦ Во весь экран
+Full-resolution image ¦ Полный размер
+FV Lock ¦ Фиксация мощности вспышки
+G.711 A-law logarithmic PCM ¦ G.711 A-law логарифмический PCM
+G.711 mu-law logarithmic PCM ¦ G.711 mu-law логарифмический PCM
+g/kg ¦ г/кг
+Gain Map Image ¦ Карта яркости HDR
+Gamma Compensated ¦ С поправкой гаммы
+General Composite Image ¦ Составной
+General Purpose ¦ Общее назначение
+Good ¦ Хорошее
+Gradient ¦ Градиент
+Graphic (LCS_GM_BUSINESS) ¦ По насыщенности (LCS_GM_BUSINESS)
+Gray Card ¦ Серая карта
+Grayscale ¦ Оттенки серого
+Grayscale (interlaced) ¦ Градация серого (чересстрочная)
+Grayscale (non-interlaced) ¦ Градация серого (без чередования)
+Grayscale Animation (interlaced) ¦ Анимация в градациях серого (чересстрочная)
+Grayscale Animation (non-interlaced) ¦ Анимация в градациях серого (без чередования)
+Grayscale IW44 ¦ Градация серого IW44
+Grayscale with Alpha ¦ Оттенки серого с прозрачностью
+Greater than 50 MB ¦ Больше 50 МБ
+Green ¦ Зелёный
+Green (G) ¦ Зелёный (G)
+Grid Display ¦ Показ сетки
+Grip Battery ¦ Батарея в ручке
+H.264 (AVC) Video ¦ Видео H.264
+Half Equirectangular ¦ Половина равнопромежуточной
+Half Full ¦ Половина
+Half Size ¦ Вдвое меньше
+Halftone Image ¦ Растровое изображение
+Hard ¦ Жёстко
+Hard Light ¦ Жёсткий свет
+Hard Mix ¦ Жёсткое смешение
+Has been rounded ¦ Округленное время
+HDR (high dynamic range) ¦ HDR (широкий диапазон)
+HDR B&W ¦ Чёрно-Белый HDR
+HDR Image ¦ Снимок HDR
+Head ¦ Голова
+Hi-Res Zoom ¦ Зум высокого разрешения
+High ¦ Высокое
+HIGH ¦ Высокое
+High (48 kHz) ¦ Высокое (48 кГц)
+High Dynamic ¦ Высокая динамика
+High Efficiency Image Format HEVC still image (.HEIC) ¦ Снимок HEIC
+High Efficiency Image Format still image (.HEIF) ¦ Снимок HEIF
+High gain down ¦ Сильное ослабление
+High gain up ¦ Сильное усиление
+High ISO ¦ Высокое ISO
+High Key ¦ В высоком ключе
+High key ¦ Светлый тон
+High Magnification ¦ Сильное увеличение
+High Sensitivity ¦ Движение объекта съёмки
+High Speed ¦ Высокая скорость
+High Tier ¦ Высокий
+Higher resolution image does not exist ¦ Изображение большего разрешения отсутствует
+Higher resolution image exists ¦ Присутствует изображение с большим разрешением
+Highlight ¦ Подсветить
+Highlight Active Focus Point ¦ Подсветить активную точку фокуса
+Highlight-weighted Metering ¦ Замер по светам
+Highlights ¦ Света
+Highpass and LowPass Frequency Data Discarded ¦ Данные высоких и низких частот отброшены
+HighPass Frequency Data Discarded ¦ Данные высоких частот отброшены
+Hint Track ¦ Подсказки
+Home ¦ Дом
+Hometown ¦ Дом
+Homography ¦ Гомография
+Horizon Balancing ¦ Выравнивание горизонта
+Horizon Steady ¦ Постоянный горизонт
+Horizontal ¦ По горизонтали
+Horizontal (normal) ¦ Без поворота
+Horizontal Cylindrical ¦ Горизонтальная цилиндрическая
+Horizontal differencing ¦ Горизонтальное дифференцирование
+Horizontal Spherical ¦ Горизонтальная сферическая
+Hovering ¦ Висит на месте
+HR6 (AA Ni-MH) ¦ HR6 (AA, Ni-MH)
+Hue ¦ Цветовой тон
+Humidity ¦ Влажность
+Hyperfocal ¦ Гиперфокальное
+Hypertext Markup Language [.HTML] (The Internet Society) ¦ Язык гипертекстовой разметки [.HTML] (The Internet Society)
+IBM TERSE (new) ¦ IBM TERSE (новый)
+ICC Profile ¦ ICC-профиль
+ICC-Absolute Colorimetric ¦ Точная по цвету
+IconFile ¦ Иконка файла
+IDList ¦ Список ID
+Illuminations ¦ Свеча
+Illustrated Image ¦ Графическое изображение
+Illustration ¦ Иллюстрация
+Illustrator (Adobe Graphics data) ¦ Illustrator (Графические данные Adobe)
+Image and Histogram ¦ Снимок и гистограмма
+Image Area ¦ Область кадра
+Image jump with main dial ¦ Переход по снимкам главным колесом
+Image playback only ¦ Только при просмотре
+Image quality ¦ Качество снимка
+Image Quality ¦ Качество снимка
+Image replay ¦ Просмотр снимка
+Image review and playback ¦ При показе снимка и просмотре
+Imploded (old IBM TERSE) ¦ Imploded (старый IBM TERSE)
+Impressive Art ¦ Впечатляющий
+In Focus ¦ В фокусе
+Incandescent ¦ Лампа накаливания
+Inch Scale ¦ Шкала в дюймах
+Inches ¦ Дюймы
+inches ¦ Дюймы
+Increasing Y ¦ Сверху вниз
+Indefinite ¦ Неопределённое время
+Index ¦ Указатель
+Index Marking ¦ Отметка кадра
+Indexed Color ¦ Индексированный цвет
+Indoor Portrait ¦ Внутренний портрет
+Indoor Sports ¦ Спорт в помещении
+Info Left-right, Playback Up-down ¦ Сведения влево-вправо, снимки вверх-вниз
+Info Up-down, Playback Left-right ¦ Сведения вверх-вниз, снимки влево-вправо
+Information ¦ Сведения
+Initial AF point selected ¦ Выбранная начальная точка
+Input Device Profile ¦ Профиль камеры или сканера
+Insert Gap ¦ С паузой
+Integer ¦ Целые числа
+Intensity Stereo ¦ Стерео по интенсивности
+Interlaced ¦ Чересстрочная
+Interleaved ¦ Через строку
+Internal ¦ Встроенная
+Internal, TTL ¦ Встроенная, TTL
+invalid ¦ Некорректный
+Invalid ¦ Недействительны
+IPTC Unstructured Character Oriented File Format (UCOFF) ¦ Неструктурированный символьно-ориентированный формат файла IPTC (UCOFF)
+IPTC7901 Recommended Message Format ¦ IPTC7901 Рекомендуемый формат сообщения
+IR Temperature ¦ Инфракрасная температура
+ISO Display ¦ Показ ISO
+ISO Sensitivity ¦ Чувствительность ISO
+ISO Setting Used ¦ Используются параметры ISO
+ISO Speed ¦ Чувствительность ISO
+ISO speed ¦ Чувствительность ISO
+ISO Speed/Shutter Speed ¦ ISO и выдержка
+ISO Studio Tungsten ¦ Студийная лампа накаливания
+ISO/File no. ¦ ISO и номер файла
+ISO/Remain. shots ¦ ISO и остаток снимков
+JBIG color ¦ Цветное JBIG
+JBIG2 Profile M ¦ JBIG2 профиль M
+Joint Stereo ¦ Объединённое стерео
+JPEG ¦ JPEG сжатие
+JPEG (lossy) ¦ JPEG (с потерями)
+JPEG (old-style) ¦ JPEG (старый вид)
+JPEG 2000 Compound Image (.JPM) ¦ Составное изображение JPEG 2000 (.JPM)
+JPEG 2000 Image (.JP2) ¦ Изображение JPEG 2000 (.JP2)
+JPEG 2000 with extensions (.JPX) ¦ Улучшенный JPEG 2000 (.JPX)
+JPEG File Interchange (JFIF) ¦ Формат обмена файлами стандарта JPEG (JFIF)
+JPEG XL Image (.JXL) ¦ Снимок JPEG XL
+Kelvin ¦ По цветовой температуре
+Kilometers ¦ Километры
+km ¦ км
+km/h ¦ км/ч
+knots ¦ узлы
+L-R, Bottom-Top ¦ Слева направо, снизу вверх
+L-R, Top-Bottom ¦ Слева направо, сверху вниз
+Lamp ¦ Лампа
+Landed ¦ На земле
+Landing ¦ Посадка
+Landscape ¦ Пейзаж
+Large ¦ Большой
+Large Thumbnail (full HD equivalent) ¦ Большая миниатюра (Full HD)
+Large Thumbnail (VGA equivalent) ¦ Большая миниатюра (VGA)
+Last Quarter ¦ Последняя четверть
+Latitude/Longitude ¦ Широта/Долгота
+Layer ¦ Слой
+LCD Backlight ¦ Подсветка дисплея
+LCD Backlight and Shooting Information ¦ Подсветка дисплея и сведения о съёмке
+LCD brightness ¦ Яркость экрана
+Lead Artist ¦ Ведущий Артист/Исполнитель/Солист
+Leaflet ¦ Листовка
+Left ¦ Слева
+Left (or n/a) ¦ Слева (или нет данных)
+Left Eye ¦ Левый глаз
+Left to right ¦ Слева направо
+Left to Right ¦ Слева направо
+Level Reduction ¦ Меньше уровней
+Light (IPB) ¦ Лёгкое (IPB)
+Light (RAW) ¦ Лёгкий RAW
+Lighten ¦ Замена светлым
+Lighter Color ¦ Светлее
+Limit ¦ Ограниченный
+Limited or Incomplete Model Releases ¦ Есть не все согласия моделей
+Limited or Incomplete Property Releases ¦ Есть не все согласия владельцев
+Limited Range ¦ Ограниченный диапазон
+Line ¦ Линия
+Line Art ¦ Штриховой рисунок
+Linear ¦ Линейная
+Linear Burn ¦ Линейный затемнитель
+Linear Density ¦ Линейная плотность
+Linear Dodge ¦ Линейный осветлитель
+Linear Dot Percent ¦ Линейный процент точки
+Linear Light ¦ Линейный свет
+Linear Reflectance/Transmittance ¦ Линейное отражение или пропускание
+Linked Color Profile ¦ Связанный цветовой профиль
+Linked To Rotation Angle ¦ По углу поворота
+LinkInfo ¦ Информация о ссылке
+LinkToLink ¦ Ссылка на ссылку
+Little-endian ¦ От младшего
+Little-endian (Intel, II) ¦ От младшего (Intel)
+Live ¦ В прямом эфире
+Live Frame Grab ¦ Снимок из видео
+Live mode ¦ Режим Live
+Live View ¦ Съёмка по экрану
+Live view function settings ¦ Настройки съёмки по экрану
+LiveView Info Display On/Off ¦ Показ сведений на экране
+Logo ¦ Логотип
+Long ¦ Долго
+Long Sector ¦ Длинный сектор
+Long Word ¦ Длинное слово
+Lossless ¦ Без потерь
+Lossless color and grayscale, L ¦ Цветной и с оттенками серого без потерь, профиль L
+Lossless JBIG B&W, J ¦ JBIG чёрно-белый без потерь, профиль J
+Lossless, arithmetic coding ¦ Без потерь, арифметическое кодирование
+Lossless, differential arithmetic coding ¦ Без потерь, дифференциальное арифметическое кодирование
+Lossless, Differential Huffman coding ¦ Без потерь, дифференциальное кодирование Хаффмана
+Lossless, Huffman coding ¦ Без потерь, кодирование Хаффмана
+Lossy ¦ С потерями
+Lossy (type 1) ¦ С потерями (тип 1)
+Lossy (type 2) ¦ С потерями (тип 2)
+Lossy color and grayscale, C ¦ Цветной и с оттенками серого с потерями, профиль C
+Low ¦ Низкое
+Low (8 kHz) ¦ Низкое (8 кГц)
+Low Complexity ¦ Обычный AAC (LC)
+Low gain down ¦ Небольшое ослабление
+Low gain up ¦ Небольшое усиление
+Low Key ¦ В низком ключе
+Low key ¦ Тёмный тон
+Low Light ¦ Мало света
+Low Magnification ¦ Слабое увеличение
+Low Sensitivity ¦ Низкая чувствительность
+LR6 (AA alkaline) ¦ LR6 (AA, щелочные)
+LR6 (AA Alkaline) ¦ LR6 (AA, щелочные)
+Luminance ¦ Яркость
+Luminance (Y) ¦ Яркость (Y)
+Luminosity ¦ Яркость
+Lyricist ¦ Автор текста
+m ¦ м
+Macro ¦ Макро
+Magenta ¦ Пурпурный
+Magic Carpet ¦ Ковёр-самолёт
+Magnetic North ¦ От магнитного севера
+Main ¦ Основной
+Main 10 ¦ Основной, 10 бит
+Main dial ¦ Главное колесо
+Main focus point priority ¦ Приоритет главной точки
+Main Image ¦ Основное изображение
+Main Still Picture ¦ Для снимков
+Main Tier ¦ Основной
+Maintain File Name ¦ Сохранять имя файла
+Maintain File Type ¦ Сохранять тип файла
+Maintain ID in File Name ¦ Сохранять номер в имени файла
+Maintain Metadata ¦ Сохранять метаданные
+Manual ¦ Вручную
+Manual (dark on light) ¦ Вручную (тёмное на светлом)
+Manual (light on dark) ¦ Вручную (светлое на тёмном)
+Manual AF point ¦ Выбранная вручную точка
+Manual AF point selection ¦ Точка выбрана вручную
+Manual exposure ¦ Вручную
+Manual Focus ¦ Ручная фокусировка
+Manual Focus (3) ¦ Ручная фокусировка (3)
+Masked ¦ Затемнение
+Masked Areas ¦ Закрытые области
+Matrix ¦ Матричный
+Matrix Metering ¦ Матричный замер
+Matroska Script ¦ Сценарий Matroska
+Max ¦ Наибольшее
+Measurement Active ¦ Идёт измерение
+Measurement Void ¦ Нет измерения
+Mechanical ¦ Механический
+Mechanical shutter ¦ Механический затвор
+Med ¦ Средний
+Media ¦ Носитель
+Media Handler ¦ Запись
+Media-Relative Colorimetric ¦ По белой точке носителя
+Medium ¦ Среднее
+Medium Magnification ¦ Среднее увеличение
+Menu display ¦ Показать меню
+Metadata ¦ Метаданные
+Metadata Tags ¦ Поля метаданных
+Metering ¦ Замер
+Metering + AF start ¦ Замер и автофокус
+Metering + AF start/AF stop ¦ Замер и автофокус, остановка автофокуса
+Metering + AF start/disable ¦ Замер и автофокус, отключение
+Metering Mode ¦ Режим замера
+Metering start ¦ Начать замер
+Metering start/Meter + AF start ¦ Замер, замер и автофокус
+meters ¦ Метры
+MF ¦ Ручная фокусировка
+Micrometer Scale ¦ Шкала в микрометрах
+Microphone Sensitivity ¦ Чувствительность микрофона
+Microsoft Corporation ¦ Microsoft
+Mid ¦ Среднее
+Middle ¦ Средний
+Midtones ¦ Средние тона
+Miles ¦ Мили
+Millimeter Scale ¦ Шкала в миллиметрах
+Min ¦ Наименьшее
+Miniature ¦ Миниатюра
+Minimal B&W lossless, S ¦ Минимальный чёрно-белый без потерь, профиль S
+Mirror horizontal ¦ Отражено по горизонтали
+Mirror horizontal and rotate 270 CW ¦ Отражено и повёрнуто на 90° против часовой стрелки
+Mirror horizontal and rotate 90 CW ¦ Отражено и повёрнуто на 90° по часовой стрелке
+Mirror vertical ¦ Отражено по вертикали
+Mixed raster content, M ¦ Смешанное содержимое растра, профиль M
+mm ¦ Миллиметры
+Modern ¦ Модерн
+Modified MR ¦ Двумерное – Modified Modified READ
+Modified Read ¦ Двумерное – Modified READ
+Modify ¦ Редактирование
+Moisture ¦ Содержание влаги
+Monday ¦ Понедельник
+Mono ¦ Моно
+Mono Actuality ¦ Событие – Моно
+Mono Music ¦ Музыка – Моно
+Mono Question and Answer Session ¦ Вопросы и ответы – Моно
+Mono Raw Sound ¦ Необработанная запись – Моно
+Mono Response to a Question ¦ Ответ на вопрос – Моно
+Mono Scener ¦ Обстоятельства события – Моно
+Mono Voicer ¦ Голосовая запись – Моно
+Mono Wrap ¦ Итог события – Моно
+Monochrome ¦ Чёрно-белое
+Monochrome (uncalibrated) ¦ Чёрно-белое (без калибровки)
+Monochrome area ¦ Монохромный сенсор
+Monochrome linear ¦ Монохромный линейный сенсор
+Monochrome, Single Frame ¦ Чёрно-белое, один кадр
+Morning ¦ Утро
+Motion ¦ Движение
+Motion Detection ¦ Обнаружение движения
+Motor Ramping ¦ Раскрутка моторов
+Move To ¦ Полёт к точке
+Movie ¦ Видео
+Movie (old) ¦ Фильм (старое)
+Movies Only ¦ Только видео
+MP4 Base Media v1 [IS0 14496-12:2003] ¦ Видео MP4
+MPEG 2 Audio Layer 2 (Musicom), ISO/IEC ¦ Аудио второго уровня MPEG 2 (Musicom), ISO/IEC
+MPEG 2 Audio Layer 3, ISO/IEC ¦ Аудио третьего уровня MPEG 2 , ISO/IEC
+mph ¦ миль/ч
+Multi Profiles ¦ Несколько профилей
+Multi-angle ¦ Многоракурсное
+Multi-controller Direct ¦ Джойстиком сразу
+Multi-controller direct ¦ Джойстиком сразу
+Multi-frame Disparity ¦ Многокадровое смещённое (Disparity)
+Multi-frame Panorama ¦ Многокадровая панорама
+Multi-image ¦ Мультиплицирующий
+Multi-page document ¦ Многостраничный документ
+Multi-segment ¦ По всему кадру
+Multi-spot ¦ Многоточечный
+Multichannel ¦ Многоканальная
+Multimedia or Composited Image ¦ Мультимедийное или композитное изображение
+Multiple Exposure ¦ Мультиэкспозиция
+Multiply ¦ Умножение
+Museum ¦ Музей
+Music Video ¦ Клип
+My Menu ¦ Моё меню
+My Menu Top ¦ Первый пункт моего меню
+My Menu Top Item ¦ Первый пункт моего меню
+N Layer Profile M ¦ N слой Профиль M
+n/a ¦ Нет данных
+N/A ¦ Нет данных
+Natural ¦ Естественный
+Natural color ¦ Натуральный цвет
+Natural sRGB ¦ Натуральный sRGB
+Natural+ sRGB ¦ Натуральный+ sRGB
+Nature ¦ Природа
+Nautical Miles ¦ Морские мили
+Negative Film ¦ Скан негатива
+Negative infinity ¦ Минус бесконечность
+Negative Sea Level (sea-level ref) ¦ Ниже уровня моря
+Nellymoser 16kHz Mono ¦ Nellymoser 16 кГц, моно
+Nellymoser 8kHz Mono ¦ Nellymoser 8kHz, моно
+Neutral ¦ Нейтральный
+Never Embed ¦ Никогда не внедрять
+New ¦ Новый
+New Crescent ¦ Молодая луна
+News Industry Text Format (NITF) ¦ Текстовый формат новостной индустрии (NITF)
+Ni-MH (AA Ni-MH) ¦ AA, Ni-MH
+Night ¦ Ночь
+Night Landscape ¦ Ночной пейзаж
+Night Mode ¦ Ночной режим
+Night Portrait ¦ Ночной портрет
+Night Scene ¦ Ночная съёмка
+Night View ¦ Ночной вид
+Night View/Portrait ¦ Ночной вид/портрет
+Nikon NEF Compressed ¦ NEF со сжатием
+No ¦ Нет
+No Alpha Plane ¦ Альфа-канал отсутствует
+No Bracket ¦ Без брекетинга
+No changes permitted ¦ Менять нельзя
+No Color Filter ¦ Без цветного фильтра
+No Colorization ¦ Нельзя раскрашивать
+No Correction ¦ Без поправки
+No Cropping ¦ Нельзя обрезать
+No Data ¦ Нет данных
+No De-Colorization ¦ Нельзя делать чёрно-белым
+No dithering or halftoning ¦ Дизеринг или полутонирование не применялось
+No Duplication ¦ Копировать нельзя
+No Duplication Constraints ¦ Копировать можно
+No Effect ¦ Без эффекта
+No Error Correction ¦ Нет
+No Extended Bracket ¦ Без расширенного брекетинга
+No Eye-AF ¦ Без фокуса по глазам
+No Face Detection ¦ Без поиска лиц
+No Filter ¦ Без фильтра
+No Flash ¦ Без вспышки
+No flash ¦ Без вспышки
+No flash function ¦ Вспышки нет
+No Flipping ¦ Нельзя отражать
+No function ¦ Нет действия
+No Gap ¦ Без паузы
+No Image, Single Frame ¦ Нет изображения, один кадр
+No Limit ¦ Без ограничения
+No Merging ¦ Нельзя соединять с другими
+No MF ¦ Без ручной фокусировки
+No Object found ¦ Объект не найден
+No ObjectData ¦ Данные объекта отсутствуют
+No Rating ¦ Возрастная группа не указана
+No Restrictions ¦ Без ограничений
+No Retouching ¦ Нельзя ретушировать
+No return detection ¦ Отражение не измеряется
+No Subject Detection ¦ Без поиска объекта
+No Subject or Face Detected ¦ Объект и лицо не найдены
+No Sync ¦ Без синхронизации
+No Timer ¦ Без таймера
+No Wait ¦ Без ожидания
+No Wrap ¦ Не по кругу
+NoLinkInfo ¦ Информация о ссылке отсутствует
+NoLinkPathTracking ¦ Отслеживание пути без ссылки
+NoLinkTrack ¦ Без ссылки на трек
+Non-CPU Lens ¦ Объектив без процессора
+None ¦ Нет
+None (Disabled) ¦ Нет
+None (Full-sized Image) ¦ Нет (полный размер)
+Noninterlaced ¦ Нет
+Normal ¦ Обычное
+NORMAL ¦ Обычное
+Normal (disabled) ¦ Обычно (выключено)
+Normal (enable) ¦ Обычно (включено)
+Normal (Music) ¦ Музыка
+Normal (set center AF point) ¦ Обычно (центральная точка)
+Normal AF ¦ Обычный автофокус
+Normal Area ¦ Обычная область
+Normal Zone ¦ Обычная зона
+Normal/High ¦ Нормальное/Высокое
+Normal/Low ¦ Нормальное/Низкое
+Normal/Medium ¦ Нормальное/Среднее
+Normal/Medium High ¦ Нормальное/Выше среднего
+Normal/Medium Low ¦ Нормальное/Ниже среднего
+Normal/Super High ¦ Нормальное/Лучшее
+Normal/Very High ¦ Нормальное/Очень высокое
+Normal/Very Low ¦ Нормальное/Очень низкое
+NormalArea ¦ Обычная область
+normalized ¦ В долях снимка
+North ¦ Северная
+Not a Composite Image ¦ Не составной
+Not Allowed ¦ Не разрешено
+Not Applicable ¦ Не применимо
+Not Attached ¦ Не подключено
+Not attached ¦ Не подключён
+Not CMYK ¦ Не CMYK
+Not defined ¦ Не определён
+Not Defined ¦ Не задано
+Not Embedded, Independent ¦ Отдельный, независимый
+Not Embedded, Not Independent ¦ Отдельный, зависимый
+Not Evaluated, Not Used ¦ Не проверена, не использована
+Not indexed ¦ Нет
+Not Indicated ¦ Не указано
+Not indicated ¦ Не указано
+Not Interleaved ¦ Не чередуется
+Not Known ¦ Неизвестно
+Not Ready ¦ Не готов
+Not Required ¦ Не нужно
+Not Reversed ¦ Не обращено
+Not Set ¦ Не задано
+Not Signed ¦ Без подписи
+Not Specified ¦ Не указано
+Not stabilized ¦ Не стабилизировано
+Not Used ¦ Не используется
+Not Used (None) ¦ Не используется
+NRT Metadata ¦ Метаданные по времени
+Object Append ¦ Добавить объект
+Object Kill ¦ Уничтожить объект
+Object Reference ¦ Сделать ссылку на объект
+Object Replace ¦ Заменить объект
+Objects ¦ Объекты
+Off ¦ Выключено
+OFF ¦ Выключено
+Off (1) ¦ Выкл (1)
+Off or 4K ¦ Выключено или 4K
+Off, Auto ¦ Выключено, авто
+Off, Did not fire ¦ Выключена, не сработала
+Off, Did not fire, Return not detected ¦ Выключена, не сработала, отражения нет
+Off, Extra High ¦ Выключено, очень высокая
+Off, High ¦ Выключено, высокая
+Off, Low ¦ Выключено, низкая
+Off, Low, Normal ¦ Выключено, низкая, обычная
+Off, Low, Normal, High ¦ Выключено, низкая, обычная, высокая
+Off, Low, Normal, High, Extra High ¦ Выключено, низкая, обычная, высокая, очень высокая
+Off, No flash function ¦ Выключена, вспышки нет
+Off, Normal ¦ Выключено, обычная
+Off, Red-eye reduction ¦ Выключена, защита от красных глаз
+OK ¦ Хорошо
+Old Crescent ¦ Старая луна
+Old Days ¦ Старые времена
+Old Mobipocket ¦ Старый Mobipocket
+Older Children ¦ Старшим детям
+Older Teens ¦ Старшим подросткам
+On ¦ Включено
+On (A mode only) ¦ Включено (только режим A)
+On (Auto Reset) ¦ Включено (со сбросом)
+On (auto reset) ¦ Включено (со сбросом)
+On (Burst Mode) ¦ Включено (серия)
+On (Half Press) ¦ Включено (полунажатие)
+On (Image Review Exclude) ¦ Включено (кроме показа снимка)
+On (Image Review Excluded) ¦ Включено (кроме показа снимка)
+On (Series) ¦ Включено (серия)
+On Auto Reset ¦ Включено (со сбросом)
+On During Focus Point Selection Only ¦ Только при выборе точки фокуса
+On During Manual Focusing ¦ При ручной фокусировке
+On in Continuous Shooting and Manual Focusing ¦ При серийной съёмке и ручной фокусировке
+On in Continuous Shooting Modes ¦ При серийной съёмке
+On without dimming ¦ Без затемнения
+On, Body-only ¦ Включено, только камера
+On, Did not fire ¦ Включена, не сработала
+On, Fired ¦ Включена, сработала
+On, Mode 1 ¦ Включено, режим 1
+On, Mode 2 ¦ Включено, режим 2
+On, Mode 3 ¦ Включено, режим 3
+On, Red-eye reduction ¦ Включена, защита от красных глаз
+On, Red-eye reduction, Return detected ¦ Включена, защита от красных глаз, есть отражение
+On, Red-eye reduction, Return not detected ¦ Включена, защита от красных глаз, отражения нет
+On, Return detected ¦ Включена, есть отражение
+On, Return not detected ¦ Включена, отражения нет
+On, S-IS Auto ¦ Включено, авто
+On-Shot AF only ¦ Только для разовой фокусировки
+One Step Speed / Aperture ¦ Выдержка и диафрагма с шагом 1 ступень
+One Step Speed/Aperture ¦ Выдержка и диафрагма с шагом 1 ступень
+One-chip color area ¦ Однокристальная цветная матрица
+One-shot AF ¦ Покадровый автофокус
+One-shot AF (Live View) ¦ Покадровый автофокус (по экрану)
+Only During Recording ¦ Только при записи
+Opacity Only ¦ Только непрозрачность
+Opacity Only (uncalibrated) ¦ Только непрозрачность (без калибровки)
+OpticalAxis ¦ Оптическая ось
+OpticalRay ¦ Оптический луч
+Optimized ¦ Оптимизированный
+Orange ¦ Оранжевый
+Orbit ¦ Облёт
+Ordered dither or halftone ¦ Заказной дизеринг или полутонирование
+Original ¦ Исходный
+Original Image ¦ Исходный снимок
+Other ¦ Другое
+Other Icon ¦ Другая иконка
+Out of Focus ¦ Не в фокусе
+Out of focus ¦ Не в фокусе
+Out of Range ¦ Вне диапазона
+Outdoor Portrait ¦ Наружный портрет
+Outdoor Sports ¦ Спорт на открытом воздухе
+Outlined ¦ Рамка
+Output Device Profile ¦ Профиль принтера
+Over ¦ Поверх
+Over Under ¦ Один над другим
+Overlay ¦ Перекрытие
+Page ¦ Страница
+Pager ¦ Пейджер
+Palette ¦ Палитра
+Panning ¦ С проводкой
+Panorama ¦ Панорама
+Parabola ¦ Парабола
+Parametric Immersive ¦ Параметрическая
+Partial ¦ Частичный
+Pass Through ¦ Пропустить
+Pattern 1 ¦ Узор 1
+Pattern 2 ¦ Узор 2
+PC DOS/Windows Executable Files [.COM][.EXE] ¦ Исполняемый файл PC DOS/Windows [.COM][.EXE]
+PCM-BE (uncompressed) ¦ PCM-BE (без сжатия)
+PCM-LE (uncompressed) ¦ PCM-LE (без сжатия)
+People ¦ Люди
+Perceptual ¦ По восприятию
+Perceptual Reference Medium Gamut ¦ Охват эталонного носителя
+Perfect Play ¦ Воспроизводить после загрузки
+Performance ¦ Представление
+Periphonic ¦ Во все стороны
+Permitted ¦ Разрешено
+Person ¦ Человек
+Person/Face ¦ Человек или лицо
+Perspective ¦ Перспектива
+Pet ¦ Питомец
+Phase-detect AF ¦ Фазовый автофокус
+Photo ¦ Фото
+Photo Shooting Bank ¦ Набор меню съёмки
+Photo Shooting Menu Bank ¦ Набор меню съёмки
+Photographic Image ¦ Фотография
+Picas ¦ Пики
+Picture ¦ Картинка
+Picture (LCS_GM_IMAGES) ¦ Перцепционный (LCS_GM_IMAGES)
+Pin Light ¦ Точечный свет
+Pinpoint ¦ Точка
+pixel ¦ Пиксели
+Pixel Shift ¦ Сдвиг пикселей
+Plain ¦ Обычное
+Planar ¦ Каналы отдельно
+Playback ¦ Просмотр
+Podcast ¦ Подкаст
+Point and Shoot ¦ Наведи и снимай
+Points ¦ Точки
+Polarizing ¦ Поляризационный
+Poor Quality ¦ Низкое качество
+Portrait ¦ Портрет
+Portrait HDR ¦ Портрет HDR
+Portrait Mode ¦ Портретный режим
+Position Twist Up ¦ Подъём с поворотом на месте
+Positive Film ¦ Скан слайда
+Positive infinity ¦ Плюс бесконечность
+Positive Sea Level (sea-level ref) ¦ Выше уровня моря
+Post Focus Auto Merging or None ¦ Автосовмещение фокуса или нет
+Power Aperture ¦ Плавная диафрагма
+Power Aperture (Close) ¦ Плавная диафрагма (закрыть)
+Power Aperture (close) ¦ Плавная диафрагма (закрыть)
+Power Aperture (Open) ¦ Плавная диафрагма (открыть)
+Power Aperture (open) ¦ Плавная диафрагма (открыть)
+PPMd version I, Rev 1 ¦ PPMd версия I, Ревизия 1
+Preferred ¦ Предпочтительная
+Preset Focus Point ¦ Запомненная точка фокуса
+Preset focus Point ¦ Запомненная точка фокуса
+Preset Focus Point (Pre) ¦ Запомненная точка фокуса
+Preset Focus Point - Hold To Recall ¦ Запомненная точка фокуса: удерживать
+Preset Focus Point - Press To Recall ¦ Запомненная точка фокуса: нажать
+Preset0 ¦ Набор 0
+Press start, press stop ¦ Нажать «Старт», нажать «Стоп»
+Preview ¦ Предпросмотр
+Previous ¦ Предыдущее
+Previous (top if power off) ¦ Предыдущее (после выключения первое)
+Previous (volatile) ¦ Предыдущее (до выключения)
+Print ¦ Скан отпечатка
+Print high-res ¦ Печать в высоком разрешении
+Priority on focus ¦ Приоритет фокуса
+Priority on shutter ¦ Приоритет спуска
+Profile C ¦ Профиль C
+Profile F ¦ Профиль F
+Profile J ¦ Профиль J
+Profile L ¦ Профиль L
+Profile M ¦ Профиль M
+Profile S ¦ Профиль S
+Profile T ¦ Профиль T
+Program ¦ Программа
+Program AE ¦ Программа
+Program Auto ¦ Программа
+Progressive ¦ Построчная
+Progressive DCT, arithmetic coding ¦ Прогрессивное DCT, арифметическое кодирование
+Progressive DCT, differential arithmetic coding ¦ Прогрессивное DCT, дифференциальное арифметическое кодирование
+Progressive DCT, differential Huffman coding ¦ Прогрессивное DCT, дифференциальное кодирование Хаффмана
+Progressive DCT, Huffman coding ¦ Постепенный JPEG
+Prohibited ¦ Запрещено
+Prohibited except for search engine indexing ¦ Запрещено, кроме поисковиков
+Prohibited for AI/ML training ¦ Запрещено для обучения ИИ
+Prohibited for Generative AI/ML training ¦ Запрещено для обучения генеративного ИИ
+Prohibited, see iptcExt:EmbdEncRightsExpr ¦ Запрещено, условия в файле
+Prohibited, see iptcExt:LinkedEncRightsExpr ¦ Запрещено, условия по ссылке
+Prohibited, see plus:OtherConstraints ¦ Запрещено, смотри другие ограничения
+Proof (LCS_GM_GRAPHICS) ¦ Относительный колориметрический (LCS_GM_GRAPHICS)
+Proprietary RAW Image Format ¦ RAW производителя
+ProRAW ¦ ProRAW
+Protect ¦ Защита
+Protected ¦ Защищено
+Public Domain ¦ Общественное достояние
+Publisher Logo ¦ Логотип издателя/студии
+Pure ¦ Чистый
+Purple ¦ Фиолетовый
+Quick Control Dial Direct ¦ Задним колесом сразу
+Quick Control Dial direct ¦ Задним колесом сразу
+Quick mode ¦ Быстрый режим
+Quick start (FEL button) ¦ Быстрый пуск (кнопка FEL)
+R, G, B, Alpha ¦ R, G, B, Альфа-канал
+R-L, Bottom-Top ¦ Справа налево, снизу вверх
+R-L, Top-Bottom ¦ Справа налево, сверху вниз
+R03 - DCF option file (Adobe RGB) ¦ R03 – Дополнительный файл DCF (Adobe RGB)
+R98 - DCF basic file (sRGB) ¦ R98 – Основной файл DCF (sRGB)
+radians ¦ Радианы
+Raise built-in flash ¦ Поднять встроенную вспышку
+Random Y ¦ В любом порядке
+Randomized dither ¦ Случайный дизеринг
+Rasterized Caption ¦ Подпись картинкой
+Rating ¦ Оценка
+Rating (None) ¦ Без оценки
+Ready ¦ Готов
+Real ¦ Реальный
+Real-world Subject ¦ Снято с натуры
+Rear Sync ¦ По второй шторке
+Reasonable Quality ¦ Приемлемое качество
+Recall Shooting Functions ¦ Вызов настроек съёмки
+Recommended Exposure Index ¦ Рекомендуемый индекс экспозиции
+Recommended Exposure Index and ISO Speed ¦ Рекомендуемый индекс экспозиции и ISO
+Record Movie ¦ Запись видео
+Record Movies ¦ Запись видео
+Record while down ¦ Запись пока нажата кнопка
+Recording Session ¦ Запись сессии
+Recording Studio or Location ¦ Студия звукозаписи или местоположение
+Rectangular ¦ Прямоугольное
+Rectilinear ¦ Прямолинейная
+Red ¦ Красный
+Red (R) ¦ Красный (R)
+Red eye ¦ Защита от красных глаз
+Red-eye Reduction ¦ Защита от красных глаз
+Red-eye reduction ¦ Защита от красных глаз
+Reduced Resolution Image ¦ Уменьшенное изображение
+Reduced with compression factor 1 ¦ Сжатый с коэффициентом сжатия 1
+Reduced with compression factor 2 ¦ Сжатый с коэффициентом сжатия 2
+Reduced with compression factor 3 ¦ Сжатый с коэффициентом сжатия 3
+Reduced with compression factor 4 ¦ Сжатый с коэффициентом сжатия 4
+Reduced-resolution image ¦ Уменьшенная копия
+Reflection Print Scanner ¦ Сканер отпечатков
+Reflective, Glossy, Positive, Color ¦ Отражающий, глянцевый, позитив, цветной
+Regenerated ¦ Битые строки восстановлены
+rel ¦ отн.
+Relative ¦ Относительное
+relative ¦ Относительная
+Relative Colorimetric ¦ Относительная
+RelativePath ¦ Относительный путь
+Release ¦ Спуск
+Release + Focus ¦ Спуск и фокус
+Release Locked ¦ Спуск запрещён
+Release locked ¦ Спуск запрещён
+Release Mode ¦ Режим съёмки
+Release priority ¦ Важнее спуск
+Remain. shots/File no. ¦ Остаток снимков и номер файла
+Remote ¦ С пульта
+Remote Release Only ¦ Только дистанционный спуск
+Removed ¦ Удалён
+Repeat Use ¦ Повторное
+Repeating Flash ¦ Стробоскоп
+Replace ¦ Замена
+Representative image ¦ Главное изображение
+Reset ¦ Сброс
+Reset Focus Point ¦ Сбросить точку фокуса
+Reset Meter-off Delay ¦ Продлить работу замера
+Resolution Chart ¦ Мира разрешения
+Resolution/Image Width ¦ Разрешение/Ширина изображения
+Restart Standby Timer ¦ Продлить работу камеры
+Restrict all applications to reader permissions ¦ Ограничить все программы
+Restricted ¦ Для узкого круга
+Restricted ICC ¦ Ограниченный ICC
+Retain power off status ¦ Как при выключении
+Retro ¦ Ретро
+Return detected ¦ Есть отражение
+Return Home ¦ Возврат домой
+Return not detected ¦ Отражения нет
+Reveal Horizontal ¦ Открытие вида по горизонтали
+Reveal Vertical ¦ Открытие вида по вертикали
+Reversed ¦ Обратный
+Reversed (Main Aperture, Sub Shutter) ¦ Обратно (главное: диафрагма, второе: выдержка)
+RGB (interlaced) ¦ RGB (чересстрочная)
+RGB (non-interlaced) ¦ RGB (без чередования)
+RGB (uncalibrated) ¦ RGB (без калибровки)
+RGB Animation (interlaced) ¦ Анимация RGB (чересстрочная)
+RGB Animation (non-interlaced) ¦ Анимация RGB (без чередования)
+RGB Color ¦ Цвет RGB
+RGB Device Dependent ¦ RGB, зависит от устройства
+RGB Palette ¦ RGB с палитрой
+RGB with Alpha ¦ RGB с прозрачностью
+RGB with Opacity ¦ RGB с непрозрачностью
+RGB with Opacity (uncalibrated) ¦ RGB с непрозрачностью (без калибровки)
+RGBA (interlaced) ¦ RGBA (чересстрочная)
+RGBA (non-interlaced) ¦ RGBA (без чередования)
+RGBA Animation (interlaced) ¦ Анимация RGBA (чересстрочная)
+RGBA Animation (non-interlaced) ¦ Анимация RGBA (без чередования)
+Right ¦ Справа
+Right Eye ¦ Правый глаз
+Right to left ¦ Справа налево
+Right to Left ¦ Справа налево
+Rigid Scale ¦ Жёсткая шкала
+Ringtone ¦ Рингтон
+Ritzaus Bureau NITF version (RBNITF DTD) ¦ Ritzaus Bureau вариант NITF (RBNITF DTD)
+RLE Encoding ¦ Кодирование RLE
+Rock Steady Plus ¦ Rock Steady Plus
+Rotate 180 ¦ Повёрнуто на 180°
+Rotate 270 CW ¦ Повёрнуто на 90° против часовой стрелки
+Rotate 90 CW ¦ Повёрнуто на 90° по часовой стрелке
+Rough Monochrome ¦ Грубый монохромный
+RunAsUser ¦ Запуск от имени пользователя
+Russian ¦ Русский
+Safe ¦ Безопасно
+Same ¦ Так же
+Same as AF On ¦ Как кнопка AF-ON
+Same as AF-On ¦ Как кнопка AF-ON
+Same as AF-On Button ¦ Как кнопка AF-ON
+Same as Camera AF-On Button ¦ Как кнопка AF-ON камеры
+Same As Fn Button ¦ Как кнопка Fn
+Same as FUNC Button ¦ Как кнопка Fn
+Same As Multi-selector ¦ Как джойстик
+Same as Multi-Selector with Info(R/L) & Playback(U/D) ¦ Как джойстик: сведения влево-вправо, снимки вверх-вниз
+Same as Multi-Selector with Info(U/D) & Playback(R/L) ¦ Как джойстик: сведения вверх-вниз, снимки влево-вправо
+Same as MultiSelector ¦ Как джойстик
+Same As Without Flash ¦ Как без вспышки
+Same for vertical and horizontal ¦ Одинаково при любом повороте
+Saturated Color ¦ Насыщенные цвета
+Saturation ¦ Насыщенность
+Saturday ¦ Суббота
+Scene ¦ Сцена
+Scene Mode ¦ Сюжетный режим
+Screen ¦ Экран
+Script ¦ Скрипт
+SD Card ¦ Карта SD
+SDR Image ¦ Снимок SDR
+Secret ¦ Секретно
+Sector ¦ Сектор
+Select ¦ Выбор
+Select Center Focus Point ¦ Выбрать центральную точку
+Select Center Focus Point (Reset) ¦ Выбрать центральную точку (сброс)
+Select different AF points ¦ Разные точки фокуса
+Select Home Position ¦ Исходная точка
+Select HP (while pressing) ¦ Исходная точка (пока нажата)
+Select To Send ¦ Выбрать для отправки
+Selected Areas ¦ Выбранные области
+Self-timer ¦ Автоспуск
+Self-timer 10 sec ¦ Автоспуск, 10 с
+Self-timer 2 sec ¦ Автоспуск, 2 с
+Self-timer Operation ¦ Съёмка с автоспуском
+Selfie ¦ Селфи
+Sepia ¦ Сепия
+Sequential DCT, differential arithmetic coding ¦ Последовательное DCT, дифференциальное арифметическое кодирование
+Sequential DCT, differential Huffman coding ¦ Последовательное DCT, Дифференциальное кодирование Хаффмана
+Session ¦ Сеанс
+Set / Package ¦ Набор
+Setup ¦ Настройка
+Shade ¦ Тень
+Shadows ¦ Тени
+Shared component ¦ Общий компонент
+Shared Data ¦ Общие данные
+Sharp ¦ Резко
+Shoot Only ¦ Только при съёмке
+Shooting Bank Menu ¦ Набор меню съёмки
+Shooting not possible without focus ¦ Без фокуса снимать нельзя
+Shooting possible without focus ¦ Без фокуса снимать можно
+Shooting speed priority ¦ Важнее скорость съёмки
+Short ¦ Коротко
+Shot Settings ¦ Как при съёмке
+Shots in folder/Remain. shots ¦ Снимков в папке и остаток
+Show Frame Count ¦ Показывать число кадров
+Show ISO Sensitivity ¦ Показывать ISO
+Show ISO/Easy ISO ¦ Показывать ISO, быстрое ISO
+Shutter Button ¦ Кнопка спуска
+Shutter Priority ¦ Приоритет выдержки
+Shutter Speed ¦ Выдержка
+Shutter Speed & Aperture ¦ Выдержка и диафрагма
+Shutter Speed & Aperture Lock ¦ Фиксация выдержки и диафрагмы
+Shutter speed & Aperture lock ¦ Фиксация выдержки и диафрагмы
+Shutter speed priority AE ¦ Приоритет выдержки
+Shutter/AF-On ¦ Спуском и кнопкой AF-ON
+Shutter/Aperture Lock ¦ Фиксация выдержки и диафрагмы
+Side ¦ Сторона
+Side By Side ¦ Рядом
+Sigma Digital Camera ¦ Цифровая фотокамера Sigma
+Signed ¦ Целые со знаком
+Silent Photography ¦ Бесшумная съёмка
+Silhouette ¦ Силуэт
+Silky Monochrome ¦ Шелковистый монохромный
+Single ¦ Одиночный
+SINGLE ¦ Одиночный
+Single AF ¦ Покадровый автофокус
+Single AF point ¦ Одна точка фокуса
+Single Area ¦ Одна область
+Single Channel ¦ Моно
+Single Exposure ¦ Одна экспозиция
+Single Frame ¦ Одиночный снимок
+Single page of multi-page image ¦ Страница многостраничного файла
+Single page of multi-page reduced-resolution image ¦ Одна страница из многостраничного изображения с пониженным разрешением
+Single Point ¦ Одна точка
+Single Shot ¦ Одиночный снимок
+Single Shutter ¦ Одиночный снимок
+Single-Area Auto Focus ¦ Одна область
+Single-Frame ¦ Одиночный снимок
+Single-frame ¦ Одиночный снимок
+Single-frame Shooting ¦ Покадровая съёмка
+Single-page image ¦ Одностраничное изображение
+Single-point ¦ Одна точка
+Single-point AF ¦ Одна точка
+Size Known ¦ Размер известен
+Size Not Known ¦ Размер неизвестен
+Size to Fit ¦ Подогнать под формат листа
+Slow Sync ¦ Медленная синхронизация
+Small ¦ Маленький
+Smiling Face ¦ Улыбка
+Snow ¦ Снег
+Soft ¦ Мягко
+Soft Light ¦ Мягкий свет
+Solarization ¦ Соляризация
+Sony Compressed RAW ¦ Sony – сжатый RAW
+Sony Lossless Compressed RAW ¦ Sony – сжатый без потерь RAW
+Sony Uncompressed 12-bit RAW ¦ Sony – 12-битный несжатый RAW
+Sony Uncompressed 14-bit RAW ¦ Sony – 14-битный несжатый RAW
+South ¦ Южная
+Specified Background Color ¦ Указан
+Specified Image Color ¦ Указан
+Specified metering mode ¦ Выбранный режим замера
+Specify Gray Point ¦ Указанная точка серого
+Speedlight ¦ Вспышка
+Split-field ¦ С разделённым полем
+Sport ¦ Спорт
+Sports ¦ Спорт
+Spot ¦ Точечный
+Spot Color ¦ Плашечный цвет
+Spot Focus ¦ Точечная
+Spot Metering ¦ Точечный замер
+Square ¦ Квадратная
+Squares ¦ Квадраты
+srcCopy ¦ Обычное
+sRGB ¦ sRGB
+Stabilized ¦ Стабилизировано
+Standard ¦ Стандартное
+Standard (color) ¦ Стандартный (цветной)
+Standard (IPB) ¦ Обычное (IPB)
+Standard (Main Shutter, Sub Aperture) ¦ Обычно (главное: выдержка, второе: диафрагма)
+Standard (RAW) ¦ Обычный RAW
+Standard Light A ¦ Эталонная лампа A
+Standard Light B ¦ Эталонный свет B
+Standard Light C ¦ Эталонный свет C
+Standard or Custom ¦ Стандартный или свой
+Standard Output Sensitivity ¦ Стандартная чувствительность
+Standard Output Sensitivity and ISO Speed ¦ Стандартная выходная чувствительность и ISO
+Standard Output Sensitivity and Recommended Exposure Index ¦ Стандартная чувствительность и рекомендуемый индекс
+Standard Output Sensitivity, Recommended Exposure Index and ISO Speed ¦ Стандартная выходная чувствительность и рекомендуемый индекс экспозиции и ISO
+Standard Sensitivity ¦ Обычная чувствительность
+Star ¦ Звёзды
+Start at bottom left ¦ Начало внизу слева
+Start at bottom right ¦ Начало внизу справа
+Start at top left ¦ Начало сверху слева
+Start at top right ¦ Начало сверху справа
+Start Movie Recording ¦ Начать запись видео
+Steady ¦ Ровное
+Stereo ¦ Стерео
+Stereo Actuality ¦ Событие – Стерео
+Stereo Music ¦ Музыка – Стерео
+Stereo Question and Answer Session ¦ Вопросы и ответы – Стерео
+Stereo Raw Sound ¦ Необработанная запись – Стерео
+Stereo Response to a Question ¦ Ответ на вопрос – Стерео
+Stereo Scener ¦ Обстоятельства события – Стерео
+Stereo Voicer ¦ Голосовая запись – Стерео
+Stereo Wrap ¦ Итог события – Стерео
+Still Image ¦ Снимок
+Stills Only ¦ Только фото
+Stops at AF area edges ¦ Останавливается у края области
+Straight ¦ Прямая
+Strong ¦ Сильное
+Strong Correction ¦ Сильное исправление
+Sub-command Dial ¦ Второе колесо
+Subject and Background ¦ Объект и фон
+Subject and L1 Detail Detected ¦ Найдены объект и часть (1)
+Subject and L2 Detail Detected ¦ Найдены объект и часть (2)
+Subject Detail or Eye Detected ¦ Найдена часть объекта или глаз
+Subject Detected, No Details ¦ Найден объект, без частей
+Subject Only ¦ Только объект
+Subject Tracking ¦ Слежение за объектом
+SubjectTracking ¦ Слежение за объектом
+Subtitle ¦ Субтитры
+Subtle Correction ¦ Слабое исправление
+Subtract ¦ Вычитание
+Sufficient Power Remaining ¦ Заряда достаточно
+Sunday ¦ Воскресенье
+Sunlight ¦ Солнечный свет
+Sunset ¦ Закат
+Sunshine ¦ Солнечный свет
+Super Fine ¦ Наивысшее
+Super Fine/High ¦ Лучшее/Высокое
+Super Fine/Low ¦ Лучшее/Низкое
+Super Fine/Medium ¦ Лучшее/Среднее
+Super Fine/Medium High ¦ Лучшее/Выше среднего
+Super Fine/Medium Low ¦ Лучшее/Ниже среднего
+Super Fine/Super High ¦ Лучшее/Лучшее
+Super Fine/Very High ¦ Лучшее/Очень высокое
+Super Fine/Very Low ¦ Лучшее/Очень низкое
+Superfine ¦ Наивысшее
+Sweep Panorama ¦ Панорамный обзор
+Swim Fins ¦ Ласты
+Swim Kickboard ¦ Доска для плавания
+Swim Paddles ¦ Лопатки для плавания
+Swim Pull Buoy ¦ Калабашка
+Swim Snorkel ¦ Трубка для плавания
+Sync ¦ С синхронизацией
+Sync Release (Master Only) ¦ Одновременный спуск (только ведущая)
+Sync Release (Remote Only) ¦ Одновременный спуск (только ведомые)
+Synchronized Release (Master) ¦ Одновременный спуск (ведущая)
+Synchronized Release (Remote) ¦ Одновременный спуск (ведомые)
+System ¦ Системное
+Tagged Image File Format (Adobe/Aldus Image data) ¦ Формат файла изображения с тегами (Adobe/Aldus данные изображения)
+Take Photo ¦ Сделать снимок
+Taking Off ¦ Взлёт
+Tape Archive [.TAR] ¦ Формат файла архива [.TAR]
+TargetMetadata ¦ Целевые метаданные
+Temperature ¦ Температура
+Text ¦ Текст
+Text Only ¦ Только текст
+Text or Drawing ¦ Текст или рисунок
+Text Track ¦ Текст
+THM - DCF thumbnail file ¦ THM – Файл с миниатюрами DCF
+Three-chip color area ¦ Трёхкристальная цветная матрица
+Thumbnail image ¦ Миниатюра
+Thumbnail On/Off ¦ Миниатюры
+Thursday ¦ Четверг
+Tidningarnas Telegrambyra NITF version (TTNITF DTD) ¦ Tidningarnas Telegrambyra вариант NITF (TTNITF DTD)
+TIFF-FX mixed raster content ¦ Смешанное растровое содержимое TIFF-FX
+TIFF/IT final page ¦ Последняя страница TIFF/IT
+Time Code ¦ Таймкод
+Time Lapse ¦ Таймлапс
+Timed Metadata ¦ Метаданные по времени
+Top ¦ Сверху
+Top Secret ¦ Совершенно секретно
+Top to bottom ¦ Сверху вниз
+Top-Bottom, L-R ¦ Сверху вниз, слева направо
+Top-Bottom, R-L ¦ Сверху вниз, справа налево
+Toy Effect ¦ Эффект ломографии
+Toy Pop ¦ Ломография с выделением цвета
+Track ¦ Дорожка
+Trained Algorithmic Media ¦ Создано нейросетью
+Transparency Mask ¦ Маска прозрачности
+Transparency mask ¦ Маска прозрачности изображения
+Transparency mask of multi-page image ¦ Маска прозрачности многостраничного изображения
+Transparency mask of reduced-resolution image ¦ Маска прозрачности изображения с пониженным разрешением
+Transparency mask of reduced-resolution multi-page image ¦ Маска прозрачности многостраничного изображения с пониженным разрешением
+Trilinear ¦ Трёхлинейный датчик
+True ¦ Да
+true ¦ Да
+True North ¦ От истинного севера
+Tuesday ¦ Вторник
+Tungsten ¦ Лампа накаливания
+Tungsten (Incandescent) ¦ Лампа накаливания
+Tv or Av ¦ Выдержка или диафрагма
+TV Show ¦ Сериал
+Twist Up ¦ Подъём с поворотом
+Two-chip color area ¦ Двухкристальная цветная матрица
+um ¦ мкм
+Unassociated Alpha ¦ Прозрачность отдельно
+Uncalibrated ¦ Не определено (не sRGB)
+Unchanged ¦ Без изменений
+Unclassified ¦ Без классификации
+Unclean ¦ Битые строки не восстановлены
+Uncompressed ¦ Без сжатия
+und ¦ Не указан
+Und ¦ Не указан
+Undefined ¦ Не задано
+Under ¦ Под
+Under Scale ¦ Ниже шкалы
+Underwater ¦ Под водой
+Undetermined ¦ Не определено
+Unicode ¦ Юникод
+United Press International ANPA 1312 variant ¦ United Press International – Вариант ANPA 1312
+Unknown ¦ Неизвестно
+Unlimited Model Releases ¦ Все согласия моделей есть
+Unlimited Property Releases ¦ Все согласия владельцев есть
+Unresolved ¦ Не определено
+Unsafe ¦ Небезопасно
+Unsigned ¦ Целые числа
+Unspecified ¦ Не указано
+Unspecified - no prohibition defined ¦ Не указано, запрета нет
+Unspecified Background Color ¦ Не указан
+Unspecified compression ¦ Неизвестное сжатие
+Unspecified Image Color ¦ Не указан
+Unstable/Experimental ¦ Нестабильное/Экспериментальное
+Unused ¦ Не используется
+Up ¦ Вверх
+Up to 1 MB ¦ До 1 МБ
+Up to 10 MB ¦ До 10 МБ
+Up to 30 MB ¦ До 30 МБ
+Up to 50 MB ¦ До 50 МБ
+Updated ¦ Обновлён
+Use All ¦ Все
+Use Either Zoom Button with Command Dial ¦ Любая кнопка увеличения с колесом
+Use Half ¦ Половина
+Use Separate Zoom Buttons ¦ Отдельные кнопки увеличения
+Use Temperature ¦ По цветовой температуре
+UseNetwork ¦ Использовать сеть
+User 1 ¦ Пользовательская 1
+User 2 ¦ Пользовательская 2
+User Defined ¦ Определённый пользователем
+User Takeoff ¦ Взлёт с руки
+User-defined 2 component element ¦ 2-компонентный элемент определяемый пользователем
+User-defined 3 component element ¦ 3-компонентный элемент определяемый пользователем
+User-defined 4 component element ¦ 4-компонентный элемент определяемый пользователем
+User-defined 5 component element ¦ 5-компонентный элемент определяемый пользователем
+User-defined 6 component element ¦ 6-компонентный элемент определяемый пользователем
+User-defined 7 component element ¦ 7-компонентный элемент определяемый пользователем
+User-defined 8 component element ¦ 8-компонентный элемент определяемый пользователем
+User-defined single component ¦ Один компонент определяемый пользователем
+User-Selected ¦ Выбрано вручную
+Valid ¦ Действительны
+Varies With Rotation Speed ¦ По скорости поворота
+Vehicle ¦ Транспорт
+Vehicles ¦ Транспорт
+Vendor Color ¦ Цвет поставщика
+Vertical ¦ По вертикали
+Vertical Cylindrical ¦ Вертикальная цилиндрическая
+Vertical Spherical ¦ Вертикальная сферическая
+Very High ¦ Очень высокая
+Video ¦ Видео
+Video Monitor ¦ Видеомонитор
+Video Track ¦ Видео
+View Histograms ¦ Гистограммы
+View Photo Shooting Info ¦ Сведения о съёмке
+Virtual Horizon ¦ Виртуальный горизонт
+Vivid ¦ Насыщенный
+Vivid color ¦ Яркий цвет
+Vivid Light ¦ Яркий свет
+Voice Memo ¦ Голосовая заметка
+Waning Gibbous ¦ Убывающая луна
+Warm White Fluorescent ¦ Тёплая люминесцентная лампа
+Waxing Gibbous ¦ Растущая луна
+WB Bracketing ¦ Брекетинг баланса белого
+Weak ¦ Слабое
+Wednesday ¦ Среда
+West ¦ Западная
+White ¦ Белый
+White Balance ¦ Баланс белого
+White Fluorescent ¦ Белая люминесцентная лампа
+WhiteIsZero ¦ Оттенки серого (белый — ноль)
+Wide ¦ Широкая область
+Wide (C1) ¦ Широкая (C1)
+Wide (C2) ¦ Широкая (C2)
+Wide (L) ¦ Широкая (большая)
+Wide (L-animals) ¦ Широкая (большая, животные)
+Wide (L-people) ¦ Широкая (большая, люди)
+Wide (S) ¦ Широкая (маленькая)
+Wide Area ¦ Широкая область
+Wide Focus (normal) ¦ Широкая (обычная)
+Wide Zone ¦ Широкая зона
+WideArea ¦ Широкая область
+Windows Color Space ¦ Цветовое пространство Windows
+Windows Latin 1 (Western European) ¦ Windows Latin 1 (Западноевропейская)
+Wired LAN ¦ Проводная сеть
+Wireless (Master) ¦ Беспроводная (ведущая)
+With Shutter Button only ¦ Только кнопкой спуска
+Within Range ¦ В диапазоне
+Word ¦ Слово
+Work ¦ Рабочий
+WorkingDir ¦ Рабочая папка
+Wrap ¦ По кругу
+Written Document ¦ Документ
+XQD Card ¦ Карта XQD
+YCbCr (uncalibrated) ¦ YCbCr (без калибровки)
+YCbCr with Opacity ¦ YCbCr с непрозрачностью
+YCbCr with Opacity (uncalibrated) ¦ YCbCr с непрозрачностью (без калибровки)
+Yellow ¦ Жёлтый
+Yes ¦ Да
+Yes (Primary) ¦ Да (основной)
+Younger Teens ¦ Младшим подросткам
+Zenith ¦ Зенит
+Zigzag (column start) ¦ Зигзаг (начало колонки)
+Zigzag (row start) ¦ Зигзаг (начало строки)
+ZIP with prediction ¦ ZIP с предсказанием
+ZIP without prediction ¦ ZIP без предсказания
+Zone ¦ Зона
+Zoom ¦ Зум
+Zoom (1:1) ¦ Увеличение (1:1)
+Zoom (High) ¦ Увеличение (сильное)
+Zoom (Low) ¦ Увеличение (слабое)
+Zoom On/Off ¦ Увеличение
+ZR6 (AA Ni-Mg) ¦ ZR6 (AA, Ni-Mn)
+ZR6 (AA Ni-Mn) ¦ ZR6 (AA, Ni-Mn)
+
+GPSLatitudeRef: North ¦ Северная широта
+GPSLatitudeRef: South ¦ Южная широта
+GPSLongitudeRef: East ¦ Восточная долгота
+GPSLongitudeRef: West ¦ Западная долгота
+GPSDestLatitudeRef: North ¦ Северная широта
+GPSDestLatitudeRef: South ¦ Южная широта
+GPSDestLongitudeRef: East ¦ Восточная долгота
+GPSDestLongitudeRef: West ¦ Западная долгота
+ExposureProgram: Portrait ¦ Портрет
+ExposureProgram: Manual ¦ Ручной режим
+ExposureProgram: Program AE ¦ Программный режим
+MeteringMode: Average ¦ Средний по кадру
+WhiteBalance: Auto ¦ Авто
+WhiteBalance: Manual ¦ Вручную
+SceneCaptureType: Standard ¦ Обычная
+SceneCaptureType: Night ¦ Ночная съёмка
+SceneCaptureType: Other ¦ Другая
+Contrast: Normal ¦ Обычный
+Contrast: Low ¦ Низкий
+Contrast: High ¦ Высокий
+Contrast: Soft ¦ Мягкий
+Contrast: Hard ¦ Жёсткий
+Saturation: Normal ¦ Обычная
+Saturation: Low ¦ Низкая
+Saturation: High ¦ Высокая
+Saturation: None (B&W) ¦ Нет (чёрно-белое)
+Sharpness: Normal ¦ Обычная
+Sharpness: Soft ¦ Мягкая
+Sharpness: Hard ¦ Высокая
+Sharpness: Low ¦ Низкая
+Sharpness: High ¦ Высокая
+SubjectDistanceRange: Macro ¦ Макро
+SubjectDistanceRange: Close ¦ Близко
+SubjectDistanceRange: Distant ¦ Далеко
+GainControl: None ¦ Без усиления
+CustomRendered: Normal ¦ Обычная
+CustomRendered: Custom ¦ Особая
+CustomRendered: HDR ¦ HDR
+CustomRendered: HDR (no original saved) ¦ HDR (исходник не сохранён)
+CustomRendered: HDR (original saved) ¦ HDR (исходник сохранён)
+CustomRendered: Original (for HDR) ¦ Исходник для HDR
+CustomRendered: Panorama ¦ Панорама
+CustomRendered: Portrait HDR ¦ Портрет HDR
+CustomRendered: Portrait ¦ Портрет
+ResolutionUnit: None ¦ Не указана
+FocalPlaneResolutionUnit: None ¦ Не указана
+JFIFResolutionUnit: None ¦ Не указана
+LightSource: Unknown ¦ Неизвестен
+LightSource: Other ¦ Другой
+ColorSpace: Uncalibrated ¦ Другое (не sRGB)
+Compression: None ¦ Без сжатия
+Interlace: Noninterlaced ¦ Нет
+Trapped: Unknown ¦ Неизвестно
+FlashMode: Off ¦ Выключена
+FlashMode: On ¦ Включена
+FlashMode: Unknown ¦ Неизвестно
+FlashFired: True ¦ Да
+FlashFired: False ¦ Нет
+ShutterCurtainHack: 1st-curtain sync ¦ По первой шторке
+Emphasis: None ¦ Нет
+MPImageFlags: Representative image ¦ Главное изображение
+MPImageFlags: (none) ¦ Нет
+AuxiliaryImageType: disparity ¦ Карта глубины
+AuxiliaryImageType: depth ¦ Карта глубины
+Quality: Standard ¦ Стандартное
+Quality: high ¦ Высокое
+Quality: low ¦ Низкое
+Quality: Normal ¦ Обычное
+DocSecurity: None ¦ Нет
+DocSecurity: Password protected ¦ Защищён паролем
+DocSecurity: Read-only recommended ¦ Советуют открывать только для чтения
+DocSecurity: Read-only enforced ¦ Только для чтения
+DocSecurity: Locked for annotations ¦ Закрыт для правок
+FocusRange: Auto ¦ Авто
+FocusRange: Macro ¦ Макро
+LensMountType: Unknown ¦ Неизвестно
+AdvancedSceneMode: Handheld Night Shot ¦ Ночная съёмка с руки
+CFAPattern: [Blue,Green][Green,Red] ¦ [Синий, Зелёный][Зелёный, Красный]
+CFAPattern: [Green,Blue][Red,Green] ¦ [Зелёный, Синий][Красный, Зелёный]
+CFAPattern: [Green,Red][Blue,Green] ¦ [Зелёный, Красный][Синий, Зелёный]
+CFAPattern: [Red,Green][Green,Blue] ¦ [Красный, Зелёный][Зелёный, Синий]
+CR2CFAPattern: [Blue,Green][Green,Red] ¦ [Синий, Зеленый][Зеленый, Красный]
+CR2CFAPattern: [Green,Blue][Red,Green] ¦ [Зеленый, Синий][Красный, Зеленый]
+CR2CFAPattern: [Green,Red][Blue,Green] ¦ [Зеленый, Красный][Синий, Зеленый]
+CR2CFAPattern: [Red,Green][Green,Blue] ¦ [Красный, Зеленый][Зеленый, Синий]
+ChromaticAberrationCorrection: No correction params available ¦ Недоступна
+CodingMethods: Modified Huffman ¦ Одномерное – Модификация Хаффмана
+ColorMode: B&W ¦ Чёрно-белое
+ColorMode: Indexed ¦ Индексированные цвета
+ColorMode: Light ¦ Бледный
+Compression: Modified Huffman ¦ Модифицированное кодирование Хаффмана
+DistortionCorrection: No correction params available ¦ Не доступна
+EnvelopePriority: 0 (reserved) ¦ 0 (В резерве)
+EnvelopePriority: 1 (most urgent) ¦ 1 (Неотложное)
+EnvelopePriority: 5 (normal urgency) ¦ 5 (Обычное)
+EnvelopePriority: 8 (least urgent) ¦ 8 (Не срочное)
+IDCCreativeStyle: B&W ¦ Чёрно-Белое
+IDCCreativeStyle: Light ¦ Светлый
+Indexed: Indexed ¦ Да
+SceneMode: Handheld Night Shot ¦ Ночная съёмка с рук
+Urgency: 0 (reserved) ¦ 0 (Зарезервировано)
+Urgency: 1 (most urgent) ¦ 1 (Срочно)
+Urgency: 5 (normal urgency) ¦ 5 (Обычный)
+Urgency: 8 (least urgent) ¦ 8 (Не срочно)
+VignettingCorrection: No correction params available ¦ Недоступна

@@ -50,7 +50,7 @@ struct OpenRouterSettings: View {
                     .buttonStyle(SecondaryButtonStyle(compact: true))
             }
             ThemeDivider()
-            SettingsRow(title: L("settings.limit"), hint: L("settings.limit.hint", String(format: "%.2f", openRouter.spend.thisMonth))) {
+            SettingsRow(title: L("settings.limit"), hint: L("settings.limit.hint", Localized.number(openRouter.spend.thisMonth))) {
                 TextField("", value: $settings.monthlyLimit, format: .number.precision(.fractionLength(2)))
                     .textFieldStyle(.roundedBorder)
                     .frame(width: 80)
@@ -82,8 +82,8 @@ struct OpenRouterSettings: View {
             Label(L("settings.key.valid"), systemImage: "checkmark.circle.fill").font(.system(size: 11)).foregroundStyle(Theme.success)
         case .invalid:
             Label(L("settings.key.invalid"), systemImage: "xmark.octagon.fill").font(.system(size: 11)).foregroundStyle(Theme.danger)
-        case let .error(message):
-            Label(message, systemImage: "exclamationmark.triangle.fill").font(.system(size: 11)).foregroundStyle(Theme.warning)
+        case let .error(phrase):
+            Label(phrase.text, systemImage: "exclamationmark.triangle.fill").font(.system(size: 11)).foregroundStyle(Theme.warning)
                 .lineLimit(2)
         }
     }
@@ -119,7 +119,7 @@ struct ModelsBrowser: View {
                     .fixedSize()
             }
             if let error = openRouter.modelsError {
-                ErrorBox(title: L("settings.models.error"), message: error, details: nil)
+                ErrorBox(title: L("settings.models.error"), message: error.text, details: nil)
             }
             HStack {
                 Text(L("settings.models.name")).frame(maxWidth: .infinity, alignment: .leading)
@@ -142,7 +142,7 @@ struct ModelsBrowser: View {
                         Text(item.id).font(.system(size: 10)).foregroundStyle(Theme.textTertiary)
                     }
                     Spacer()
-                    Text(String(format: "$%.2f / $%.2f", item.promptPerMillion, item.completionPerMillion))
+                    Text("$\(Localized.number(item.promptPerMillion)) / $\(Localized.number(item.completionPerMillion))")
                         .font(.system(size: 11, design: .monospaced))
                         .foregroundStyle(Theme.textSecondary)
                         .frame(width: 190, alignment: .trailing)

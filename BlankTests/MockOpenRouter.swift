@@ -16,6 +16,10 @@ final class MockOpenRouter: URLProtocol, @unchecked Sendable {
         case offline
         /// Returns the text with this suffix added to the end.
         case append(String)
+        /// The model stopped at its length limit.
+        case truncated
+        /// HTTP 200 with an error of the provider inside, as OpenRouter does.
+        case errorInBody(Int)
     }
 
     struct Call: Sendable {
@@ -95,6 +99,8 @@ final class MockOpenRouter: URLProtocol, @unchecked Sendable {
                     self.client?.urlProtocol(self, didFailWithError: URLError(.notConnectedToInternet))
                 case let .http(code):
                     self.send(code, #"{"error":{"message":"mock error","code":\#(code)}}"#)
+                case let .errorInBody(code):
+                    self.send(200, #"{"error":{"message":"mock error","code":\#(code)}}"#)
                 default:
                     let text = Self.textToRewrite(user ?? "")
                     var answer: String
@@ -105,8 +111,10 @@ final class MockOpenRouter: URLProtocol, @unchecked Sendable {
                     default: answer = text
                     }
                     answer = answer.replacingOccurrences(of: "⟦П", with: "⟦P") // uppercase of Latin P stays P
+                    var finish = "stop"
+                    if case .truncated = behavior { finish = "length" }
                     let content = (try? JSONSerialization.data(withJSONObject: [
-                        "choices": [["message": ["role": "assistant", "content": answer], "finish_reason": "stop"]],
+                        "choices": [["message": ["role": "assistant", "content": answer], "finish_reason": finish]],
                         "usage": ["prompt_tokens": 100, "completion_tokens": 100, "cost": cost],
                     ])) ?? Data()
                     self.send(200, String(decoding: content, as: UTF8.self))

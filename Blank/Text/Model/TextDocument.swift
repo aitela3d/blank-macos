@@ -65,6 +65,8 @@ struct TextBlock: Codable, Sendable, Identifiable, Equatable {
     var rewritable: Bool
     /// Markdown prefix kept outside the rewritten text ("## ", "- ", "1. ").
     var prefix: String = ""
+    /// What the structure tokens look like in plain text: link text, tabs, line breaks (nil = nothing).
+    var shown: [Int: String]?
     /// Rewritten text (same token convention); nil until rewritten.
     var rewritten: String?
     /// Status after a rewrite attempt.
@@ -75,10 +77,10 @@ struct TextBlock: Codable, Sendable, Identifiable, Equatable {
     var part: String?
     var ordinal: Int?
 
-    /// Text with structure tokens removed (for display, counting and analysis).
-    var plainText: String { StructureToken.strip(text) }
-    var plainRewritten: String? { rewritten.map(StructureToken.strip) }
-    var finalText: String { rewritten ?? text }
+    /// Readable text: structure tokens replaced by their own text or removed.
+    var plainText: String { StructureToken.reveal(text, shown) }
+    var plainRewritten: String? { rewritten.map { StructureToken.reveal($0, shown) } }
+    var plainFinal: String { plainRewritten ?? plainText }
 }
 
 /// Private-use characters that stand for inline structure inside block text.
@@ -104,6 +106,19 @@ enum StructureToken {
         String(s.filter { !isToken($0) })
     }
 
+    static func reveal(_ s: String, _ shown: [Int: String]?) -> String {
+        guard let shown, !shown.isEmpty else { return strip(s) }
+        var out = ""
+        for character in s {
+            if isToken(character) {
+                if let index = character.unicodeScalars.first.flatMap(index(of:)), let text = shown[index] { out += text }
+            } else {
+                out.append(character)
+            }
+        }
+        return out
+    }
+
     /// Token indices in order of appearance.
     static func sequence(_ s: String) -> [Int] {
         s.unicodeScalars.compactMap(index(of:))
@@ -113,9 +128,18 @@ enum StructureToken {
 /// A loaded document ready for rewriting and export.
 struct TextDocument: Codable, Sendable, Equatable {
     var source: TextSourceFormat
+    /// File name; empty for a pasted text.
     var sourceName: String
     var blocks: [TextBlock]
-    var warnings: [String] = []
+    var warnings: [Phrase] = []
+
+    var displayName: String { Self.displayName(sourceName) }
+
+    /// Earlier versions saved the words "Pasted text" in the language of that moment.
+    static func displayName(_ sourceName: String) -> String {
+        let isPasted = sourceName.isEmpty || Localizer.shared.translations(of: "text.pasted.name").contains(sourceName)
+        return isPasted ? L("text.pasted.name") : sourceName
+    }
 
     var rewritableBlocks: [TextBlock] { blocks.filter(\.rewritable) }
 
@@ -128,13 +152,13 @@ struct TextDocument: Codable, Sendable, Equatable {
     }
 
     var resultText: String {
-        blocks.map { $0.prefix + StructureToken.strip($0.finalText) }.joined(separator: "\n\n")
+        blocks.map { $0.prefix + $0.plainFinal }.joined(separator: "\n\n")
     }
 
     /// Text for "Copy": every text block (images skipped), paragraphs separated by a blank line.
     func copyText(rewritten: Bool) -> String {
         blocks.filter { $0.role != .image }
-            .map { $0.prefix + StructureToken.strip(rewritten ? $0.finalText : $0.text) }
+            .map { $0.prefix + (rewritten ? $0.plainFinal : $0.plainText) }
             .filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
             .joined(separator: "\n\n")
     }
@@ -150,16 +174,27 @@ enum TextStats {
     }
 }
 
-enum TextImportError: Error, LocalizedError {
+enum TextImportError: Error, LocalizedError, PhrasedError {
     case unreadable(String)
     case empty
     case unsupported
+    case locked
+
+    var phrase: Phrase {
+        switch self {
+        case .unreadable: Phrase("text.error.import")
+        case .empty: Phrase("text.error.empty")
+        case .unsupported: Phrase("text.error.format")
+        case .locked: Phrase("text.error.pdf.locked")
+        }
+    }
 
     var errorDescription: String? {
         switch self {
         case let .unreadable(details): details
         case .empty: "No text found"
         case .unsupported: "Unsupported format"
+        case .locked: "The PDF is protected with a password"
         }
     }
 }

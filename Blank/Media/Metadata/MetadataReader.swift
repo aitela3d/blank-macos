@@ -70,12 +70,15 @@ struct MetadataReader: Sendable {
         do {
             result = try await tools.exiftool(args, timeout: 600)
         } catch {
+            // One bad file must not take the whole batch down with it.
+            if urls.count > 1, !Task.isCancelled { return await readOneByOne(urls) }
             return Dictionary(uniqueKeysWithValues: urls.map { ($0, .failure(MetadataReadError.failed(error.localizedDescription))) })
         }
         let parsed = Self.parseExiftoolJSON(result.stdout)
+        if parsed.isEmpty, urls.count > 1, !Task.isCancelled { return await readOneByOne(urls) }
         var out: [URL: Result<FileMetadata, MetadataReadError>] = [:]
         for url in urls {
-            guard let raw = parsed[url.path] else {
+            guard let raw = parsed[url.path] ?? unreadable(url) else {
                 let details = result.stderrString.isEmpty ? "exiftool returned no data" : result.stderrString
                 out[url] = .failure(.failed(details))
                 continue
@@ -88,13 +91,64 @@ struct MetadataReader: Sendable {
                     rawFields += probe.fields
                     warnings += probe.warnings
                 }
-                if format == .docx {
-                    rawFields += DocxInspector.fields(url).map { RawField(source: .docx, group: $0.group, name: $0.name, value: $0.value) }
+                if format.isOffice, let items = try? ZipPackage.read(url) {
+                    let own = OfficeInspector.fields(items, format: format.label)
+                        .map { RawField(source: .office, group: $0.group, name: $0.name, value: $0.value) }
+                    // Properties that both know are shown once: the own reading keeps the exact names, needed to edit them.
+                    let known = Set(own.filter { $0.group.hasSuffix("-Core") || $0.group.hasSuffix("-App") }.map { $0.name.lowercased() })
+                    func key(_ field: RawField) -> String { field.name.lowercased().filter { $0.isLetter || $0.isNumber } + "=" + field.value }
+                    let custom = Set(own.filter { $0.group.hasSuffix("-Custom") }.map(key))
+                    rawFields.removeAll { ($0.group == "XML" || $0.group.hasPrefix("XMP")) && (known.contains($0.name.lowercased()) || custom.contains(key($0))) }
+                    rawFields += own
+                    rawFields += await recordingFields(items, group: format.label + "-Media")
+                }
+                if format == .pdf {
+                    rawFields += PDFInspector.fields(url).map { RawField(source: .embedded, group: $0.group, name: $0.name, value: $0.value) }
+                }
+                if format == .svg, let data = try? Data(contentsOf: url) {
+                    rawFields += JPEGMetadata.summary(DataURIImages.find(in: data).map(\.data), group: "SVG-Images")
+                        .map { RawField(source: .embedded, group: $0.group, name: $0.name, value: $0.value) }
                 }
             }
             let isRaw = MediaFormat(url: url)?.kind == .raw
             out[url] = .success(Self.assemble(rawFields: rawFields, xattrs: XAttr.entries(url), warnings: warnings, isRaw: isRaw))
         }
+        return out
+    }
+
+    /// Place, date, camera and author of videos and sounds inserted into a document.
+    private func recordingFields(_ items: [ZipItem], group: String) async -> [RawField] {
+        let paths = Set(OfficeCleaner.recordingPaths(items).prefix(20))
+        guard !paths.isEmpty, let work = try? WorkArea(savingIn: FileManager.default.temporaryDirectory) else { return [] }
+        defer { work.cleanup() }
+        var files: [String] = []
+        for (index, item) in items.filter({ paths.contains($0.path) }).enumerated() {
+            let file = work.url("media-\(index).\((item.path as NSString).pathExtension)")
+            if (try? item.data.write(to: file)) != nil { files.append(file.path) }
+        }
+        let tags = ["GPSPosition", "CreationDate", "DateTimeOriginal", "Make", "Model", "Artist", "Author", "Title", "Comment"]
+        guard let result = try? await tools.exiftool(["-j", "-G1", "-s", "-c", "%+.6f"] + tags.map { "-\($0)" } + files, timeout: 600) else { return [] }
+        var values: [String: [String]] = [:]
+        for file in Self.parseExiftoolJSON(result.stdout).values {
+            for field in file.fields where !(values[field.name] ?? []).contains(field.value) { values[field.name, default: []].append(field.value) }
+        }
+        return tags.flatMap { name -> [RawField] in
+            let list = values[name] ?? []
+            // Every place on its own line, so that the map link works.
+            let lines = name == "GPSPosition" ? Array(list) : list.isEmpty ? [] : [list.joined(separator: "; ")]
+            return lines.map { RawField(source: .embedded, group: group, name: name, value: $0) }
+        }
+    }
+
+    /// exiftool does not know every format that can be converted: that is not an error.
+    private func unreadable(_ url: URL) -> ParsedFile? {
+        guard MediaFormat(url: url)?.isConvertOnly == true, FileManager.default.isReadableFile(atPath: url.path) else { return nil }
+        return ParsedFile(fields: [], warnings: [])
+    }
+
+    private func readOneByOne(_ urls: [URL]) async -> [URL: Result<FileMetadata, MetadataReadError>] {
+        var out: [URL: Result<FileMetadata, MetadataReadError>] = [:]
+        for url in urls { out.merge(await readBatch([url])) { $1 } }
         return out
     }
 
@@ -152,7 +206,9 @@ struct MetadataReader: Sendable {
 
     /// Parses `exiftool -j -G1` output into ordered fields per SourceFile.
     static func parseExiftoolJSON(_ data: Data) -> [String: ParsedFile] {
-        guard !data.isEmpty, let array = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { return [:] }
+        guard !data.isEmpty else { return [:] }
+        guard let array = (try? JSONSerialization.jsonObject(with: data)) as? [[String: Any]]
+            ?? (try? JSONSerialization.jsonObject(with: quotingNumbers(data))) as? [[String: Any]] else { return [:] }
         // JSONSerialization loses key order; recover it with one linear pass over the text
         // (exiftool prints one "key": value per line, objects in the same order as the array).
         let orders = keyOrders(String(decoding: data, as: UTF8.self))
@@ -180,6 +236,15 @@ struct MetadataReader: Sendable {
         return out
     }
 
+    /// exiftool prints any number-like text without quotes, so a comment "1e999" becomes a number that
+    /// JSON parsers refuse. Turns bare exponent numbers into strings.
+    static func quotingNumbers(_ data: Data) -> Data {
+        let text = String(decoding: data, as: UTF8.self)
+        guard let regex = try? NSRegularExpression(pattern: #"(?m)^(\s*"[^"\n]*": )(-?\d[\d.]*[eE][-+]?\d+)(,?)$"#) else { return data }
+        let quoted = regex.stringByReplacingMatches(in: text, range: NSRange(text.startIndex..., in: text), withTemplate: #"$1"$2"$3"#)
+        return Data(quoted.utf8)
+    }
+
     /// Key order of each top-level object, from lines like `  "Group:Tag": value,`.
     static func keyOrders(_ text: String) -> [[String]] {
         var orders: [[String]] = []
@@ -201,6 +266,8 @@ struct MetadataReader: Sendable {
     static func stringify(_ value: Any) -> String {
         switch value {
         case let string as String: return string
+        // exiftool writes yes and no as JSON true and false; as a number they would read "1" and "0".
+        case let number as NSNumber where CFGetTypeID(number) == CFBooleanGetTypeID(): return number.boolValue ? "True" : "False"
         case let number as NSNumber: return number.stringValue
         case let array as [Any]: return array.map(stringify).joined(separator: ", ")
         case let dict as [String: Any]:

@@ -81,9 +81,24 @@ final class FormatMatrixTests: XCTestCase {
             try await FixtureFactory.makePDF(at: url)
         case .docx:
             try FixtureFactory.makeDocx(at: url)
+        case .xlsx, .pptx:
+            try await makeOfficeFile(format, at: url)
+        case .otherPhoto, .otherRaw, .otherVideo, .otherAudio:
+            throw XCTSkip("not cleaned, see ConvertTests")
         }
         try FixtureFactory.addDownloadXattrs(to: url)
         return url
+    }
+
+    private func makeOfficeFile(_ format: MediaFormat, at url: URL) async throws {
+        let photo = dir.appendingPathComponent("photo-\(UUID().uuidString).jpg")
+        try FixtureFactory.makeJPEG(at: photo, width: 300, height: 200)
+        let workbook = format == .xlsx ? url : dir.appendingPathComponent("book-\(UUID().uuidString).xlsx")
+        try FixtureFactory.makeXlsx(at: workbook, photo: Data(contentsOf: photo))
+        guard format == .pptx else { return }
+        let video = dir.appendingPathComponent("clip-\(UUID().uuidString).mp4")
+        try await FixtureFactory.makeVideo(at: video, format: .mp4)
+        try FixtureFactory.makePptx(at: url, photo: Data(contentsOf: photo), video: Data(contentsOf: video), workbook: Data(contentsOf: workbook))
     }
 
     // MARK: - Content checks
@@ -92,7 +107,7 @@ final class FormatMatrixTests: XCTestCase {
         case image(ContentVerifier.ImageFingerprint)
         case streams([String])
         case pdf(ContentVerifier.PDFFingerprint)
-        case docx(String)
+        case office(ContentVerifier.OfficeFingerprint)
     }
 
     private func content(_ url: URL, _ format: MediaFormat) async throws -> Content {
@@ -106,7 +121,7 @@ final class FormatMatrixTests: XCTestCase {
         case .video, .audio: return .streams(try await FFmpegCleaner.streamHashes(url, format: format, tools: tools))
         case .document:
             if format == .pdf { return .pdf(try XCTUnwrap(ContentVerifier.pdfFingerprint(url))) }
-            return .docx(try XCTUnwrap(ContentVerifier.docxText(url)))
+            return .office(try XCTUnwrap(ContentVerifier.officeFingerprint(url, format: format)))
         }
     }
 
@@ -117,6 +132,7 @@ final class FormatMatrixTests: XCTestCase {
         if format != .mpeg {
             XCTAssertGreaterThan(before.informativeCount, 0, "\(format): fixture has no metadata")
         }
+        assertTranslated(before, format)
         let contentBefore = try await content(url, format)
 
         let options = CleanOptions(preset: .boom, handling: .delete, rename: true, mask: nil)
@@ -127,6 +143,7 @@ final class FormatMatrixTests: XCTestCase {
         XCTAssertEqual(final.pathExtension, format == .jpeg ? "jpeg" : format.rawValue)
 
         let remaining = try XCTUnwrap(result.remaining)
+        assertTranslated(remaining, format)
         let left = remaining.informativeFields.map { "\($0.tagKey)=\($0.value.prefix(50))" }
         XCTAssertTrue(left.isEmpty, "\(format): informative fields left: \(left)")
         XCTAssertTrue(remaining.removableXattrs.isEmpty, "\(format): xattrs left: \(remaining.removableXattrs.map(\.name))")
@@ -138,6 +155,53 @@ final class FormatMatrixTests: XCTestCase {
         let values = try final.resourceValues(forKeys: [.creationDateKey, .contentModificationDateKey])
         XCTAssertLessThan(abs(values.contentModificationDate?.timeIntervalSinceNow ?? 999), 120, "\(format) modification date")
         XCTAssertLessThan(abs(values.creationDate?.timeIntervalSinceNow ?? 999), 120, "\(format) creation date")
+    }
+
+    /// Every field and remark that the panel shows has words in both languages (names invented by the user stay).
+    private func assertTranslated(_ metadata: FileMetadata, _ format: MediaFormat) {
+        let dictionary = FieldDictionary.shared
+        let own = metadata.fields.filter { !$0.group.hasSuffix("-Custom") }
+        for language in AppLanguage.allCases {
+            let missing = Set(own.filter { dictionary.knownName($0.name, group: $0.group, language: language) == nil }.map(\.tagKey))
+            XCTAssertTrue(missing.isEmpty, "\(format): no \(language) name: \(missing.sorted())")
+        }
+        let raw = metadata.warnings.filter { dictionary.remark($0, language: .ru) == L("media.tool.remark", $0) }
+        XCTAssertTrue(raw.isEmpty, "\(format): remarks without a translation: \(raw)")
+        let russian = own.filter { dictionary.value($0.value, name: $0.name, group: $0.group, source: $0.source, language: .en)
+            .range(of: "[А-Яа-я]", options: .regularExpression) != nil && $0.value.range(of: "[А-Яа-я]", options: .regularExpression) == nil }
+        XCTAssertTrue(russian.isEmpty, "\(format): Russian words in English: \(russian.map(\.tagKey))")
+    }
+
+    /// QuickTime repeats the frame size for pixels that are not square: that is geometry, not information left in the file.
+    func testFrameGeometryOfAVideoIsNotInformation() async throws {
+        let url = dir.appendingPathComponent("wide.mov")
+        try await FixtureFactory.ffmpeg(["-f", "lavfi", "-i", "testsrc2=duration=1:size=320x240:rate=25", "-vf", "setsar=16/11", "-c:v", "libx264",
+                                         "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-metadata", "title=Secret", url.path])
+        let before = try await MetadataReader(tools: tools).read(url)
+        XCTAssertNotNil(before.fields.first { $0.name == "CleanApertureDimensions" })
+        let options = CleanOptions(preset: .boom, handling: .delete, rename: true, mask: nil)
+        let result = await cleaner.process(url: url, format: .mov, options: options, before: before)
+        XCTAssertEqual(result.status, .done, result.details ?? "")
+        XCTAssertEqual(try XCTUnwrap(result.remaining).informativeFields.map(\.tagKey), [])
+    }
+
+    /// A picture from an AI generator: its C2PA signature is shown in words, marked as AI and removed.
+    func testSignatureOfAnAIGeneratorIsNamedAndRemoved() async throws {
+        let url = dir.appendingPathComponent("ai.jpg")
+        try FileManager.default.copyItem(at: TestSupport.repoRoot.appendingPathComponent("TestFixtures/ai/c2pa.jpg"), to: url)
+        let before = try await MetadataReader(tools: tools).read(url)
+        assertTranslated(before, .jpeg)
+        XCTAssertTrue(before.hasAITraces)
+        let made = try XCTUnwrap(before.fields.first { $0.name == "ActionsDigitalSourceType" })
+        let dictionary = FieldDictionary.shared
+        XCTAssertEqual(dictionary.value(made.value, name: made.name, group: made.group, source: made.source, language: .ru), "Создано ИИ")
+        XCTAssertEqual(dictionary.value(made.value, name: made.name, group: made.group, source: made.source, language: .en), "Created by AI")
+        XCTAssertEqual(before.fields.first { $0.name == "AllActionsIncluded" }?.value, "True")
+        let options = CleanOptions(preset: .boom, handling: .delete, rename: true, mask: nil)
+        let result = await cleaner.process(url: url, format: .jpeg, options: options, before: before)
+        XCTAssertEqual(result.status, .done, result.details ?? "")
+        let left = try XCTUnwrap(result.remaining).fields.filter { ["JUMBF", "CBOR"].contains($0.group) }.map(\.tagKey)
+        XCTAssertTrue(left.isEmpty, "\(left)")
     }
 
     // One test per format so failures point at the format.
@@ -175,6 +239,8 @@ final class FormatMatrixTests: XCTestCase {
     func testBoomAIFF() async throws { try await boom(.aiff) }
     func testBoomPDF() async throws { try await boom(.pdf) }
     func testBoomDOCX() async throws { try await boom(.docx) }
+    func testBoomXLSX() async throws { try await boom(.xlsx) }
+    func testBoomPPTX() async throws { try await boom(.pptx) }
 
     // MARK: - Presets on more formats
 
@@ -193,6 +259,9 @@ final class FormatMatrixTests: XCTestCase {
 
     func testGPSOnlyMOV() async throws { try await gpsOnly(.mov) }
     func testGPSOnlyMKV() async throws { try await gpsOnly(.mkv) }
+    func testGPSOnlyOGG() async throws { try await gpsOnly(.ogg) }
+    func testGPSOnlyOpus() async throws { try await gpsOnly(.opus) }
+    func testGPSOnlyFLAC() async throws { try await gpsOnly(.flac) }
     func testGPSOnlyNEF() async throws { try await gpsOnly(.nef) }
     func testGPSOnlyRAF() async throws { try await gpsOnly(.raf) }
     func testGPSOnlyHEIC() async throws { try await gpsOnly(.heic) }

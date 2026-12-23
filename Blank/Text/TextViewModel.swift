@@ -14,7 +14,7 @@ final class TextViewModel {
     var isLoading = false
     var error: CleanError?
     var exportFormat: TextExportFormat = .txt
-    var exportMessage: String?
+    var exportMessage: Phrase?
 
     enum ViewMode: String, CaseIterable, Identifiable {
         case original, result, compare
@@ -24,8 +24,8 @@ final class TextViewModel {
     // Rewrite state
     var job: RewriteJob?
     var isRunning = false
-    var rewriteError: String?
-    var rewriteNotice: String?
+    var rewriteError: Phrase?
+    var rewriteNotice: [Phrase]?
     var estimate: RewriteEstimate?
     /// Set when the monthly limit would be exceeded; the UI asks for confirmation.
     var pendingConfirmation: RewriteEstimate?
@@ -49,8 +49,12 @@ final class TextViewModel {
     // MARK: - Input
 
     func load(url: URL) {
+        guard !isRunning else {
+            error = CleanError(Phrase("text.error.running"))
+            return
+        }
         guard TextSourceFormat(url: url) != nil else {
-            error = CleanError(L("text.error.format"))
+            error = CleanError(Phrase("text.error.format"))
             return
         }
         isLoading = true
@@ -76,14 +80,14 @@ final class TextViewModel {
             case let .success((document, copy)):
                 setDocument(document, original: copy)
             case let .failure(failure):
-                error = CleanError(L("text.error.import"), details: failure.localizedDescription)
+                error = CleanError((failure as? TextImportError)?.phrase ?? Phrase("text.error.import"), details: failure.localizedDescription)
             }
         }
     }
 
     func usePastedText() {
         guard let document = PlainTextFormat.pasted(pasteText) else {
-            error = CleanError(L("text.error.empty"))
+            error = CleanError(Phrase("text.error.empty"))
             return
         }
         setDocument(document, original: nil)
@@ -183,7 +187,7 @@ final class TextViewModel {
         refreshSigns()
         exportFormat = TextExportFormat.defaultFor(saved.document.source)
         viewMode = .result
-        rewriteNotice = L("rewrite.restored", saved.doneParts, saved.parts.count)
+        rewriteNotice = [Phrase("rewrite.restored", saved.doneParts, saved.parts.count)]
         try? JobStore.save(saved)
     }
 
@@ -191,11 +195,11 @@ final class TextViewModel {
     func requestRewrite() {
         guard let document, !isRunning else { return }
         guard openRouter.hasKey else {
-            rewriteError = L("or.error.nokey")
+            rewriteError = Phrase("or.error.nokey")
             return
         }
         guard let options = openRouter.options() else {
-            rewriteError = L("rewrite.error.nomodel")
+            rewriteError = Phrase("rewrite.error.nomodel")
             return
         }
         let estimate = CostEstimator.estimate(document, options: options)
@@ -249,7 +253,7 @@ final class TextViewModel {
     func resume() {
         guard var job, !isRunning, !job.isFinished else { return }
         if !openRouter.hasKey {
-            rewriteError = L("or.error.nokey")
+            rewriteError = Phrase("or.error.nokey")
             return
         }
         job.status = .running
@@ -294,6 +298,7 @@ final class TextViewModel {
                 job.parts[index].cost += outcome.cost
                 job.spent += outcome.cost
                 openRouter.spend.add(outcome.cost)
+                guard self.job?.id == job.id else { return }
                 if let texts = outcome.texts {
                     for blockIndex in job.document.blocks.indices {
                         if let text = texts[job.document.blocks[blockIndex].id] {
@@ -302,7 +307,7 @@ final class TextViewModel {
                         }
                     }
                     job.parts[index].status = .done
-                    if !outcome.notes.isEmpty { rewriteNotice = outcome.notes.joined(separator: " ") }
+                    if !outcome.notes.isEmpty { rewriteNotice = outcome.notes }
                 } else {
                     for blockIndex in job.document.blocks.indices where part.blockIDs.contains(job.document.blocks[blockIndex].id) {
                         job.document.blocks[blockIndex].failed = true
@@ -314,23 +319,27 @@ final class TextViewModel {
                 self.job = job
                 document = job.document
                 refreshSigns()
-            } catch is CancellationError {
-                break
-            } catch let error as OpenRouterError {
-                rewriteError = error.localizedDescription
-                break
             } catch {
-                if Task.isCancelled { break }
-                rewriteError = error.localizedDescription
+                var reason = error
+                if let interrupted = error as? PartInterrupted {
+                    // Paid requests count even when the part will be done again.
+                    job.parts[index].cost += interrupted.cost
+                    job.spent += interrupted.cost
+                    openRouter.spend.add(interrupted.cost)
+                    reason = interrupted.underlying
+                }
+                if !(reason is CancellationError), !Task.isCancelled { rewriteError = Phrase(reason) }
                 break
             }
         }
+        // Discarded or replaced while the last request was running: nothing to keep.
+        guard self.job?.id == job.id else { return }
         job.status = job.isFinished ? .completed : .paused
         try? JobStore.save(job)
         self.job = job
         document = job.document
         if job.status == .completed {
-            if job.failedParts > 0 { rewriteNotice = L("rewrite.done.partial", job.failedParts) }
+            if job.failedParts > 0 { rewriteNotice = [Phrase("rewrite.done.partial", job.failedParts)] }
             onCompleted?(job)
         }
     }
@@ -345,7 +354,7 @@ final class TextViewModel {
         guard let document else { return }
         let format = exportFormat
         let panel = NSSavePanel()
-        let base = (document.sourceName as NSString).deletingPathExtension
+        let base = (document.displayName as NSString).deletingPathExtension
         panel.nameFieldStringValue = "\(base.isEmpty ? "text" : base).\(format.fileExtension)"
         if let type = UTType(filenameExtension: format.fileExtension) { panel.allowedContentTypes = [type] }
         panel.canCreateDirectories = true
@@ -357,9 +366,9 @@ final class TextViewModel {
                     try await Task.detached(priority: .userInitiated) {
                         try TextExporter.export(document, as: format, original: original, to: url)
                     }.value
-                    self?.exportMessage = L("text.export.done", url.lastPathComponent)
+                    self?.exportMessage = Phrase("text.export.done", url.lastPathComponent)
                 } catch {
-                    self?.error = CleanError(L("text.error.export"), details: error.localizedDescription)
+                    self?.error = CleanError(Phrase("text.error.export"), details: error.localizedDescription)
                 }
             }
         }

@@ -17,6 +17,9 @@ Vendor/.work/
 *.profraw
 
 
+# Personal promo drafts (never published)
+promo/
+
 # Built or downloaded by scripts/build_vendor.sh and scripts/fetch_raw_fixtures.sh
 Vendor/Tools/
 TestFixtures/raw/*

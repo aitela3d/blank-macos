@@ -16,7 +16,7 @@ enum VideoMasker {
         guard result.succeeded,
               let root = try? JSONSerialization.jsonObject(with: result.stdout) as? [String: Any],
               let stream = (root["streams"] as? [[String: Any]])?.first else {
-            throw CleanError(L("mask.error.video.probe"), details: result.stderrString)
+            throw CleanError(Phrase("mask.error.video.probe"), details: result.stderrString)
         }
         let format = root["format"] as? [String: Any]
         let streamRate = Int(stream["bit_rate"] as? String ?? "") ?? 0
@@ -73,8 +73,9 @@ enum VideoMasker {
             return ["-c:v", "h264_videotoolbox"] + rate
         }
         if format == .webm {
+            // The bundled VP9 encoder makes 8-bit video only.
+            if tenBit { return ["-c:v", "libsvtav1", "-preset", "8", "-crf", "20"] }
             return ["-c:v", "libvpx-vp9", "-crf", "18", "-b:v", "0", "-row-mt", "1", "-deadline", "good", "-cpu-used", "4"]
-                + (tenBit ? ["-profile:v", "2"] : [])
         }
         if probe.codec == "h264" && !tenBit {
             return ["-c:v", "h264_videotoolbox"] + rate
@@ -87,7 +88,7 @@ enum VideoMasker {
     /// Masks the video at `file` in place (work copy). `progress` gets 0…1.
     static func apply(_ params: MaskParams, file: URL, format: MediaFormat, tools: Tools, work: WorkArea,
                       progress: @escaping @Sendable (Double) -> Void) async throws {
-        guard let muxer = FFmpegCleaner.muxer(for: format), format.kind == .video else { throw CleanError(L("mask.skip.format")) }
+        guard let muxer = FFmpegCleaner.muxer(for: format), format.kind == .video else { throw CleanError(Phrase("mask.skip.format")) }
         let info = try await probe(file, tools: tools)
         let tenBit = info.pixelFormat.contains("10")
         let output = work.url("masked.\(file.pathExtension)")
@@ -104,7 +105,7 @@ enum VideoMasker {
             }
         }
         guard result.succeeded, SafeWriter.fileSize(output) > 0 else {
-            throw CleanError(L("mask.error.video.encode"), details: result.stderrString)
+            throw CleanError(Phrase("mask.error.video.encode"), details: result.stderrString)
         }
         _ = try FileManager.default.replaceItemAt(file, withItemAt: output, backupItemName: nil, options: [.usingNewMetadataOnly])
     }
@@ -114,7 +115,7 @@ enum VideoMasker {
         let result = try await tools.ffmpeg(["-v", "error", "-i", url.path, "-map", "0:V:0?", "-map", "0:a:0?",
                                              "-t", "2", "-f", "null", "-"])
         guard result.succeeded, result.stderrString.isEmpty else {
-            throw CleanError(L("clean.error.verify"), details: result.stderrString)
+            throw CleanError(Phrase("clean.error.verify"), details: result.stderrString)
         }
     }
 }

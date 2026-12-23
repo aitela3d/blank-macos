@@ -13,11 +13,11 @@ enum MaskTransform {
             if format.kind == .video {
                 try await VideoMasker.apply(params, file: file, format: format, tools: tools, work: work, progress: onProgress)
                 try await VideoMasker.verifyDecodes(file, tools: tools)
-                return MediaCleaner.TransformResult(contentChanged: true, notes: [L("mask.note.video")])
+                return MediaCleaner.TransformResult(contentChanged: true, notes: [Phrase("mask.note.video")])
             }
             _ = try await ImageMasker.apply(params, file: file, format: format, tools: tools, work: work)
-            var notes = [L("mask.note.done", L(params.level.titleKey))]
-            if format == .webp { notes.append(L("mask.note.webp")) }
+            var notes = [Phrase("mask.note.done", Phrase(params.level.titleKey))]
+            if format == .webp { notes.append(Phrase("mask.note.webp")) }
             return MediaCleaner.TransformResult(contentChanged: true, notes: notes)
         }
     }

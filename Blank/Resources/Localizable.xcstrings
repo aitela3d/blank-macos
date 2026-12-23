@@ -426,6 +426,23 @@
         }
       }
     },
+    "batch.note.raw.camera" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RAW: the camera maker and model stay as they are, without them the photo may not open."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RAW: производитель и модель камеры оставлены как есть, без них снимок может не открыться."
+          }
+        }
+      }
+    },
     "batch.placeholder.author" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -653,13 +670,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The DOCX could not be opened."
+            "value" : "The document could not be opened: it is damaged or protected with a password."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не удалось открыть DOCX."
+            "value" : "Не удалось открыть документ: он повреждён или защищён паролем."
           }
         }
       }
@@ -670,13 +687,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The DOCX could not be saved. The original was not changed."
+            "value" : "The document could not be saved. The original was not changed."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не удалось сохранить DOCX. Оригинал не изменён."
+            "value" : "Не удалось сохранить документ. Оригинал не изменён."
           }
         }
       }
@@ -817,6 +834,23 @@
         }
       }
     },
+    "clean.error.putback" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The result could not be saved, and the original could not be moved back. It is safe in the Trash: “%@”. Move it out by hand."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить результат и вернуть оригинал на место. Он цел и лежит в Корзине: «%@». Верните его вручную."
+          }
+        }
+      }
+    },
     "clean.error.svg.read" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -902,6 +936,40 @@
         }
       }
     },
+    "clean.note.hdr.lost" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The photo is intact, but on an HDR screen its highlights may look less bright."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фото цело, но на HDR-экране яркие места могут выглядеть скромнее."
+          }
+        }
+      }
+    },
+    "clean.note.links" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Links to other files now hold only the file name. They work when those files lie next to the document."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В ссылках на другие файлы осталось только имя файла. Они работают, если эти файлы лежат рядом с документом."
+          }
+        }
+      }
+    },
     "clean.note.mpeg" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -936,6 +1004,23 @@
         }
       }
     },
+    "clean.note.original.stays" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The new file is ready, but the original “%@” could not be deleted: delete it yourself"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новый файл готов, но исходный «%@» удалить не удалось: удалите его сами"
+          }
+        }
+      }
+    },
     "clean.note.pdf.inplace" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -949,6 +1034,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "PDF очищен без пересборки: пересборка исказила бы текст (шрифты)."
+          }
+        }
+      }
+    },
+    "clean.note.pdf.photos" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coordinates were removed from the photos inside the PDF, together with their other shooting data."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Из фото внутри PDF удалены координаты вместе с остальными данными съёмки."
           }
         }
       }
@@ -1191,6 +1293,1026 @@
         }
       }
     },
+    "convert.audio" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audio: %ld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Аудио: %ld"
+          }
+        }
+      }
+    },
+    "convert.button" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Convert…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Конвертировать…"
+          }
+        }
+      }
+    },
+    "convert.button.help" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save copies in another format. The originals stay where they are."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранить копии в другом формате. Оригиналы останутся на месте."
+          }
+        }
+      }
+    },
+    "convert.codec" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codec"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кодек"
+          }
+        }
+      }
+    },
+    "convert.codec.auto" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Автоматически"
+          }
+        }
+      }
+    },
+    "convert.codec.auto.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video is copied without recompression whenever the format allows it: fast and without any loss."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если формат позволяет, видео переносится без пережатия: быстро и без потерь."
+          }
+        }
+      }
+    },
+    "convert.codec.av1.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The smallest file, but slow to make and not every device plays it."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Самый маленький файл, но конвертируется долго и открывается не везде."
+          }
+        }
+      }
+    },
+    "convert.codec.h264.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens everywhere, even on old devices."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открывается везде, даже на старых устройствах."
+          }
+        }
+      }
+    },
+    "convert.codec.hevc.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smaller file, for devices made after about 2017."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл меньше, для устройств примерно с 2017 года."
+          }
+        }
+      }
+    },
+    "convert.codec.prores.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For editing in Final Cut or Premiere. Very large files."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для монтажа в Final Cut или Premiere. Файлы очень большие."
+          }
+        }
+      }
+    },
+    "convert.codec.vp9.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For websites. Slow to make."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для сайтов. Конвертируется долго."
+          }
+        }
+      }
+    },
+    "convert.documents" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Documents are not converted and will be skipped: %ld."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Документы не конвертируются и будут пропущены: %ld."
+          }
+        }
+      }
+    },
+    "convert.done" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved: %@, %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранено: %@, %@"
+          }
+        }
+      }
+    },
+    "convert.error.folder" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New files cannot be saved in this folder. Choose another one in the “Convert” window."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В эту папку нельзя сохранить новый файл. Выберите другую в окне «Конвертировать»."
+          }
+        }
+      }
+    },
+    "convert.error.frames" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The animation is too long: more than %ld frames."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Анимация слишком длинная: больше %ld кадров."
+          }
+        }
+      }
+    },
+    "convert.error.gif.long" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Animations are made from videos up to 5 minutes long: a longer one would take gigabytes."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Анимация делается из видео до 5 минут: более длинная заняла бы гигабайты."
+          }
+        }
+      }
+    },
+    "convert.error.memory" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The picture is too large to convert."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изображение слишком большое для конвертации."
+          }
+        }
+      }
+    },
+    "convert.error.noaudio" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is no sound in this file."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этом файле нет звука."
+          }
+        }
+      }
+    },
+    "convert.error.novideo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is no picture in this file, only sound."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этом файле нет изображения, только звук."
+          }
+        }
+      }
+    },
+    "convert.error.raw" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS cannot develop RAW files of this camera."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS не умеет открывать RAW этой камеры."
+          }
+        }
+      }
+    },
+    "convert.error.space" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is not enough free disk space. The original was not changed."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не хватает места на диске. Оригинал не изменён."
+          }
+        }
+      }
+    },
+    "convert.error.still" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This picture is not animated, so there is nothing to make a video from."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это не анимация, видео сделать не из чего."
+          }
+        }
+      }
+    },
+    "convert.error.webp.size" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WebP holds at most 16,383 pixels on a side. Choose another format."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WebP вмещает не больше 16 383 пикселей по стороне. Выберите другой формат."
+          }
+        }
+      }
+    },
+    "convert.error.write" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file could not be converted to this format. The original was not changed."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось конвертировать в этот формат. Оригинал не изменён."
+          }
+        }
+      }
+    },
+    "convert.folder" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранить"
+          }
+        }
+      }
+    },
+    "convert.folder.beside" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next to the original"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рядом с оригиналом"
+          }
+        }
+      }
+    },
+    "convert.folder.choose" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a folder…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрать папку…"
+          }
+        }
+      }
+    },
+    "convert.folder.prompt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save here"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранять сюда"
+          }
+        }
+      }
+    },
+    "convert.group.animation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Animation without sound"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Анимация без звука"
+          }
+        }
+      }
+    },
+    "convert.group.more" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More formats"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Другие форматы"
+          }
+        }
+      }
+    },
+    "convert.group.sound" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sound only"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только звук"
+          }
+        }
+      }
+    },
+    "convert.group.video" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video (from animated pictures)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Видео (из анимаций)"
+          }
+        }
+      }
+    },
+    "convert.metadata" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove metadata (location, date, camera) from the new files"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Убрать из новых файлов метаданные (место, дату, камеру)"
+          }
+        }
+      }
+    },
+    "convert.note.copied" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copied without recompression, no quality was lost."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перенесено без пережатия, качество не изменилось."
+          }
+        }
+      }
+    },
+    "convert.note.first.frame" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Animation of %ld frames: the first one was used."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Анимация из %ld кадров: взят первый."
+          }
+        }
+      }
+    },
+    "convert.note.first.page" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file has %ld pages: the first one was used. To keep all of them, choose PDF or TIFF."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В файле страниц: %ld, взята первая. Чтобы сохранить все, выберите PDF или TIFF."
+          }
+        }
+      }
+    },
+    "convert.note.first.track" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file has %ld sound tracks: the first one was used."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В файле звуковых дорожек: %ld, взята первая."
+          }
+        }
+      }
+    },
+    "convert.note.metadata" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The metadata could not be carried over to this format."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перенести метаданные в этот формат не удалось."
+          }
+        }
+      }
+    },
+    "convert.note.nosound" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Animations have no sound."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В анимации нет звука."
+          }
+        }
+      }
+    },
+    "convert.note.raw.preview" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS does not know this camera yet, so the picture made by the camera itself was used."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS пока не знает эту камеру, поэтому взят снимок, сделанный самой камерой."
+          }
+        }
+      }
+    },
+    "convert.note.subtitles" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some subtitles do not fit this format and were left out. MKV keeps them all."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Часть субтитров не поместилась в этот формат. MKV сохраняет все."
+          }
+        }
+      }
+    },
+    "convert.only" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This format can only be viewed and converted. To clean the file, convert it first, for example to JPEG or MP4."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот формат можно только посмотреть и конвертировать. Чтобы очистить файл, сначала конвертируйте его, например в JPEG или MP4."
+          }
+        }
+      }
+    },
+    "convert.only.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This format can be converted. Cleaning is not available for it."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот формат можно конвертировать. Очистка для него недоступна."
+          }
+        }
+      }
+    },
+    "convert.photo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photos: %ld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фото: %ld"
+          }
+        }
+      }
+    },
+    "convert.quality" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quality"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Качество"
+          }
+        }
+      }
+    },
+    "convert.quality.compact" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compact"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Компактное"
+          }
+        }
+      }
+    },
+    "convert.quality.compact.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A small file for sending. Video is reduced to 1080p."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Маленький файл для отправки. Видео уменьшается до 1080p."
+          }
+        }
+      }
+    },
+    "convert.quality.high" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "High"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Высокое"
+          }
+        }
+      }
+    },
+    "convert.quality.high.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No visible difference from the original."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На глаз не отличается от оригинала."
+          }
+        }
+      }
+    },
+    "convert.quality.lossless" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The chosen formats keep everything without loss, quality does not matter for them."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбранные форматы сохраняют всё без потерь, качество для них не важно."
+          }
+        }
+      }
+    },
+    "convert.quality.medium" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medium"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Среднее"
+          }
+        }
+      }
+    },
+    "convert.quality.medium.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A smaller file, the difference is hard to see."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл меньше, разницу трудно заметить."
+          }
+        }
+      }
+    },
+    "convert.same" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Already in this format and will be skipped: %ld."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уже в этом формате и будут пропущены: %ld."
+          }
+        }
+      }
+    },
+    "convert.skip.document" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Documents are not converted."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Документы не конвертируются."
+          }
+        }
+      }
+    },
+    "convert.skip.same" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file already is in this format. To make it smaller, choose medium or compact quality."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл уже в этом формате. Чтобы его уменьшить, выберите среднее или компактное качество."
+          }
+        }
+      }
+    },
+    "convert.skip.small" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file is already smaller than a converted one would be, so it was left as it is."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл уже меньше, чем получился бы после конвертации, поэтому оставлен как есть."
+          }
+        }
+      }
+    },
+    "convert.start" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Convert"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Конвертировать"
+          }
+        }
+      }
+    },
+    "convert.subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Files: %ld. New files are saved separately, the originals are not changed."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файлов: %ld. Новые файлы сохраняются отдельно, оригиналы не меняются."
+          }
+        }
+      }
+    },
+    "convert.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Convert"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Конвертировать"
+          }
+        }
+      }
+    },
+    "convert.video" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Videos: %ld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Видео: %ld"
+          }
+        }
+      }
+    },
     "edit.error.failed" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1306,6 +2428,159 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Изменить значение"
+          }
+        }
+      }
+    },
+    "group.chapter" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chapter %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Глава %@"
+          }
+        }
+      }
+    },
+    "group.container" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whole file"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл целиком"
+          }
+        }
+      }
+    },
+    "group.custom" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "custom fields"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "свои поля"
+          }
+        }
+      }
+    },
+    "group.images" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pictures inside"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "картинки внутри"
+          }
+        }
+      }
+    },
+    "group.media" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "video and sound inside"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "видео и звук внутри"
+          }
+        }
+      }
+    },
+    "group.picture" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Picture %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Картинка %@"
+          }
+        }
+      }
+    },
+    "group.properties" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "properties"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "свойства"
+          }
+        }
+      }
+    },
+    "group.stream" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stream %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поток %@"
+          }
+        }
+      }
+    },
+    "group.track" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дорожка %@"
           }
         }
       }
@@ -1854,6 +3129,23 @@
         }
       }
     },
+    "mask.preview.recipe" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crop: left %.1f, right %.1f, top %.1f, bottom %.1f %% · tilt %+.2f° · scale %.1f %% · brightness, contrast, saturation, gamma: %+.1f/%+.1f/%+.1f/%+.1f %% · grain %.1f %%"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обрезка: слева %.1f, справа %.1f, сверху %.1f, снизу %.1f %% · наклон %+.2f° · масштаб %.1f %% · яркость, контраст, насыщенность, гамма: %+.1f/%+.1f/%+.1f/%+.1f %% · зерно %.1f %%"
+          }
+        }
+      }
+    },
     "mask.preview.title" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2217,13 +3509,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Photos, RAW, video, audio, PDF and DOCX. Folders are scanned with all subfolders."
+            "value" : "Photos, RAW, video, audio, PDF, Word, Excel and PowerPoint: clean, edit, convert. Folders are scanned with all subfolders."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Фото, RAW, видео, аудио, PDF и DOCX. Папки просматриваются вместе с вложенными."
+            "value" : "Фото, RAW, видео, аудио, PDF, Word, Excel и PowerPoint: очистить, изменить, конвертировать. Папки просматриваются вместе с вложенными."
           }
         }
       }
@@ -3027,6 +4319,23 @@
         }
       }
     },
+    "media.target.reset" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apply to all files"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Применить ко всем"
+          }
+        }
+      }
+    },
     "media.target.selected" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3057,6 +4366,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Технические, необходимы для работы файла."
+          }
+        }
+      }
+    },
+    "media.tool.remark" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remark of exiftool: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Замечание exiftool: %@"
           }
         }
       }
@@ -3295,6 +4621,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ответ обрезан (часть слишком длинная для этой модели)."
+          }
+        }
+      }
+    },
+    "quit.continue" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep working"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Продолжить обработку"
+          }
+        }
+      }
+    },
+    "quit.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you stop now, files that are not finished stay exactly as they were."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если остановить сейчас, незаконченные файлы останутся такими, какими были."
+          }
+        }
+      }
+    },
+    "quit.stop" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop and quit"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Остановить и выйти"
+          }
+        }
+      }
+    },
+    "quit.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Files are still being processed"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файлы ещё обрабатываются"
           }
         }
       }
@@ -3651,7 +5045,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Насколько смело модель подбирает слова. Ниже: спокойнее и точнее. Выше: живее и непредсказуемее, но чаще странные фразы. Обычно лучше всего 0.9–1.1."
+            "value" : "Насколько смело модель подбирает слова. Ниже: спокойнее и точнее. Выше: живее и непредсказуемее, но чаще странные фразы. Обычно лучше всего 0,9–1,1."
           }
         }
       }
@@ -4230,6 +5624,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Язык интерфейса"
+          }
+        }
+      }
+    },
+    "settings.language.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The menu at the top and the windows for choosing files change after Blank is restarted."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Меню сверху и окна выбора файлов сменят язык после перезапуска Blank."
           }
         }
       }
@@ -5301,6 +6712,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "PDF защищён паролем."
+          }
+        }
+      }
+    },
+    "text.error.running" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A rewrite is running. Pause it first, then open another file."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Идёт рерайт. Сначала поставьте его на паузу, потом откройте другой файл."
           }
         }
       }

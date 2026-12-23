@@ -145,7 +145,7 @@ struct DocumentInfoBar: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 10) {
-                Text(document.sourceName)
+                Text(document.displayName)
                     .font(.system(size: 14, weight: .semibold))
                     .lineLimit(1)
                     .truncationMode(.middle)
@@ -160,7 +160,7 @@ struct DocumentInfoBar: View {
                 Spacer()
             }
             ForEach(Array(document.warnings.enumerated()), id: \.offset) { _, warning in
-                Label(warning, systemImage: "info.circle")
+                Label(warning.text, systemImage: "info.circle")
                     .font(.system(size: 11))
                     .foregroundStyle(Theme.warning)
             }
@@ -254,7 +254,7 @@ struct ExportBar: View {
             ThemeDivider()
             HStack(spacing: 10) {
                 if let message = text.exportMessage {
-                    Label(message, systemImage: "checkmark.circle.fill")
+                    Label(message.text, systemImage: "checkmark.circle.fill")
                         .font(.system(size: 12))
                         .foregroundStyle(Theme.success)
                 }
@@ -265,6 +265,7 @@ struct ExportBar: View {
                     }
                 }
                 .pickerStyle(.menu)
+                .tint(Theme.textPrimary)
                 .fixedSize()
                 Button(L("text.export")) { text.export() }
                     .buttonStyle(SecondaryButtonStyle())

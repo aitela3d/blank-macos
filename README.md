@@ -1,28 +1,48 @@
 # Blank
 
-**A native macOS app that strips hidden metadata from your files and rewrites texts without breaking their structure.**
-Offline by default, no telemetry, no accounts, no subscriptions.
+**Strips hidden metadata from your files, converts them and rewrites texts without breaking their structure.**
+A native macOS app and a web app for the iPhone. Offline by default, no telemetry, no accounts, no subscriptions.
+In English and Russian.
 
 > Every photo carries GPS coordinates, the camera serial number and the exact second it was taken.
-> Every PDF and DOCX remembers its author, editors and software. Blank shows you all of it and removes it
+> Every PDF, Word, Excel and PowerPoint file remembers its author, editors and software. Blank shows you all of it and removes it
 > safely, without touching a single pixel, audio sample or line of text.
 
-**[Engineering notes](docs/ENGINEERING.md)**: architecture, how every change is verified, and the tricky
-problems along the way (Perl vs. a newer SDK, Nikon serial numbers as decryption keys, PDFs that change
-their text when rebuilt, a 2× faster video pipeline).
+### **[Open Blank on your phone →](https://aitela3d.github.io/blank/)**
 
-**[Interesting facts (PDF)](docs/blank-facts.pdf)**: how Blank was built in one day, with the time, cost, stages
-and code size in numbers and charts.
+In Safari tap Share → Add to Home Screen, and it opens like an app and works without the internet.
+Files are processed on the phone itself and are never uploaded.
 
 ![A photo with GPS coordinates, camera, author and software shown before cleaning](docs/screenshots/media.jpg)
 
-| After Boom: nothing informative left | Masking preview: before / after |
+| After Boom: nothing informative left | Convert: almost any format into another |
 |---|---|
-| ![Five files cleaned, 0 fields with information left](docs/screenshots/boom.jpg) | ![Before/after slider with the exact masking parameters](docs/screenshots/masking.jpg) |
+| ![Six files cleaned, 0 fields with information left](docs/screenshots/boom.jpg) | ![Choosing formats and quality for photos, video and audio](docs/screenshots/convert.jpg) |
 
-![Text tab: stock AI phrases highlighted, sentence rhythm and dashes counted](docs/screenshots/text.jpg)
+| Masking preview: before / after | Text: stock AI phrases, rhythm and dashes |
+|---|---|
+| ![Before/after slider with the exact masking parameters](docs/screenshots/masking.jpg) | ![Text tab: stock AI phrases highlighted, sentence rhythm and dashes counted](docs/screenshots/text.jpg) |
+
+![Blank on the iPhone: files, fields of a photo, the converter, the same photo in Russian](docs/screenshots/phone.jpg)
 
 <sub>Screenshots use made-up demo data. Sample photo: Leica M8 RAW from raw.pixls.us (CC0).</sub>
+
+**More to read:** [engineering notes](docs/ENGINEERING.md) (architecture, how every change is verified, the tricky problems along the
+way), [the phone version](web/README.md), and [facts about the first version (PDF)](docs/blank-facts.pdf): built in one day,
+with the time, cost and code size in charts.
+
+## Mac and iPhone
+
+| | Mac | iPhone |
+|---|---|---|
+| See and remove metadata: photos, RAW, video, audio, PDF, DOCX, XLSX, PPTX | ✓ | ✓ |
+| Presets, editing single fields, batches | ✓ | ✓ |
+| Convert | almost anything into anything | only light work, so that the phone stays cool |
+| Rewrite texts (OpenRouter), AI signs, compare, history | ✓ | ✓ |
+| Masking | ✓ | – |
+| The original | goes to the Trash, or is deleted if you choose so | stays as it was, you save a copy |
+
+Both use the same rules, word lists and translations, and the same tools: ExifTool and FFmpeg, on the phone compiled to WebAssembly.
 
 ## Media
 
@@ -31,6 +51,7 @@ and code size in numbers and charts.
 - **See before you delete**: every field, grouped into important / secondary / technical; GPS on a map; AI-generation traces (C2PA, ComfyUI/Stable Diffusion prompts) flagged.
 - **Manual and batch editing**: edit or delete single fields, shift dates across hundreds of files.
 - **Masking**: subtle randomized crop, rotation, tone and noise changes, so a photo or video is no longer a byte- or perceptual-hash match of the original, with a before/after preview.
+- **Convert**: almost any picture, video or audio file into another format, with a choice of quality. New files are saved separately, the originals are never touched.
 - **Safe by design**: work on a copy, verify, then replace atomically; the original goes to the Trash. If anything fails, the original is untouched.
 
 | Category | Formats |
@@ -39,7 +60,22 @@ and code size in numbers and charts.
 | RAW | DNG, CR2, CR3 (Canon), NEF (Nikon), ARW (Sony), RAF (Fujifilm), ORF (Olympus/OM), RW2 (Panasonic) |
 | Video | MP4, MOV, M4V, MKV, WebM, AVI, MPEG, 3GP |
 | Audio | MP3, M4A, WAV, FLAC, OGG, Opus, AIFF |
-| Documents | PDF, DOCX |
+| Documents | PDF, DOCX, XLSX, PPTX |
+
+In Excel and PowerPoint files that means more than the author: the folder where the file was saved, the name of the
+printer, authors of notes and comments, who refreshed a pivot table, the history of changes of a presentation, full paths
+of linked files, and the metadata of photos, videos and workbooks inserted into the document.
+
+### What it converts to
+
+| From | To |
+|---|---|
+| Photos, RAW and dozens of rarer picture formats | JPEG, PNG, HEIC, WebP, AVIF, TIFF, GIF, PDF; also APNG, BMP, JPEG 2000, PSD, TGA, EXR, ICO, ICNS, PPM, PCX, SGI, QOI |
+| Video | MP4, MOV, MKV, WebM, AVI; also M4V, WMV, FLV, MPEG, TS, OGV, MXF, 3GP; only the sound; or an animation (GIF, WebP, APNG) |
+| Audio | MP3, M4A, WAV, FLAC, OGG, Opus, AAC; also ALAC, AIFF, WMA, AC3, CAF, MP2, AU, TTA |
+
+Video is copied without recompression when the new format allows it. HDR photos stay HDR in JPEG and HEIC.
+Every new file is opened again and compared with the source before it is saved.
 
 ### How "safe" is verified
 
@@ -47,8 +83,10 @@ and code size in numbers and charts.
 |---|---|
 | Photo, RAW | SHA-256 of every decoded frame must be identical |
 | Video, audio | SHA-256 of every stream's packets must be identical (no re-encoding) |
-| PDF | Same pages and the same text on every page |
+| PDF | Same pages, the same text and the same look of every page |
 | DOCX | Same text, every XML part still well-formed |
+| XLSX, PPTX | The same bytes in every cell, sheet and style; the same elements and words on every slide |
+| All three | No link inside the document may lead nowhere (Office would call the file damaged) |
 | SVG | Pixel-identical rendering |
 
 ## Text
@@ -68,7 +106,10 @@ and code size in numbers and charts.
   Nothing depends on Homebrew or system scripts; processes are launched directly, never through a shell.
 - The only third-party Swift code is ZIPFoundation.
 - Network is used only by the Text tab (OpenRouter) and "Open in Maps".
-- About 14,500 lines of Swift, 149 XCTest tests, including real RAW files from 8 cameras by 7 makers, 333 UI strings in English and Russian.
+- About 19,500 lines of Swift and 224 XCTest tests, including real RAW files from 8 cameras by 7 makers.
+- Phone version: React and TypeScript, about 7,700 lines, 45 unit tests and 155 browser tests in WebKit. See [web/README.md](web/README.md).
+- Everything is in English and Russian and switches at once: about 500 UI strings and a dictionary with 9,600+ names of metadata fields
+  and 2,000+ of their values (`Localization/`).
 
 ## Build
 
@@ -82,12 +123,15 @@ Requires macOS 26, Xcode 27, Apple Silicon. Ad-hoc signed, not sandboxed, for pe
 
 ## How it was made
 
-I wrote the product spec: priorities, formats, safety rules, UI. Claude Code (Claude Opus 5.5) implemented it
-stage by stage, with tests at every step, in about three hours of agent time.
-The numbers behind this (time, cost, the 15 stages, code and app size) are in the
-[interesting facts PDF](docs/blank-facts.pdf).
+I wrote the product spec: priorities, formats, safety rules, UI. Claude Code implemented it stage by stage, with tests at every step.
+
+- **November 2026, first version** (Claude Opus 5.5): the Mac app in about three hours of agent time. The time, cost, 15 stages and code
+  size are in the [facts PDF](docs/blank-facts.pdf).
+- **December 2026** (Claude Opus 5.6): a full review, the converter, Excel and PowerPoint, the phone version, metadata fields in two
+  languages.
 
 ## Licenses
 
-Bundled tools keep their own licenses (see `Vendor/Tools/licenses`): FFmpeg is GPL v3, Perl and ExifTool use
+The code of Blank is under the [MIT license](LICENSE). Bundled tools keep their own licenses (see `Vendor/Tools/licenses`; in the phone
+version: Settings → Licenses): FFmpeg is GPL v3, Perl and ExifTool use
 the Artistic License / GPL. Test RAW samples are CC0 (raw.pixls.us).

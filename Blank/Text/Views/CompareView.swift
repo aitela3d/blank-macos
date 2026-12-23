@@ -117,7 +117,7 @@ struct AISignsCard: View {
     }
 
     private func variation(_ report: AISignsReport) -> some View {
-        Text(String(format: "%.2f", report.lengthVariation) + (report.isMonotonous ? " ⚠︎" : ""))
+        Text(Localized.number(report.lengthVariation) + (report.isMonotonous ? " ⚠︎" : ""))
             .foregroundStyle(report.isMonotonous ? Theme.warning : Theme.success)
             .help(L("signs.variation.help"))
     }

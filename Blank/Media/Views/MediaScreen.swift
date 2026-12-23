@@ -25,8 +25,8 @@ struct MediaScreen: View {
                 ToolsFailureBanner(report: report)
                     .padding(Theme.padding)
             }
-            if let notice = media.notice {
-                NoticeBar(text: notice) { media.notice = nil }
+            if let notice = media.notices.joined {
+                NoticeBar(text: notice) { media.notices = [] }
             }
             if media.items.isEmpty {
                 EmptyStateView(

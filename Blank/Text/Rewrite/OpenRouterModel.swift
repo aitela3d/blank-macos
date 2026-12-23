@@ -6,12 +6,12 @@ import Observation
 @Observable
 final class OpenRouterModel {
     enum KeyState: Equatable {
-        case unknown, checking, valid, invalid, error(String)
+        case unknown, checking, valid, invalid, error(Phrase)
     }
 
     var models: [ORModel] = []
     var isLoadingModels = false
-    var modelsError: String?
+    var modelsError: Phrase?
     var keyState: KeyState = .unknown
     let spend: SpendTracker
 
@@ -75,7 +75,7 @@ final class OpenRouterModel {
         do {
             keyState = try await client.checkKey(key) ? .valid : .invalid
         } catch {
-            keyState = .error(error.localizedDescription)
+            keyState = .error(Phrase(error))
         }
     }
 
@@ -91,7 +91,7 @@ final class OpenRouterModel {
                 try? AppPaths.writeJSON(fresh, to: cacheURL)
             }
         } catch {
-            modelsError = error.localizedDescription
+            modelsError = Phrase(error)
         }
         isLoadingModels = false
     }

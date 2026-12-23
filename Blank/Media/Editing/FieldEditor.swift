@@ -30,12 +30,13 @@ enum FieldEditor {
         switch format {
         case .bmp, .svg, .mpeg:
             return .none
-        case .docx:
-            if field.source == .docx {
-                if field.group == "DOCX-Core" || field.group == "DOCX-App" || field.group == "DOCX-Custom" {
+        case .docx, .xlsx, .pptx:
+            if field.source == .office {
+                if ["-Core", "-App", "-Custom"].contains(where: field.group.hasSuffix) {
                     return Capability(canDelete: true, canEdit: shortText)
                 }
-                return Capability(canDelete: docxInspectorFields.contains(field.name), canEdit: false)
+                let names = format == .docx ? docxInspectorFields.union(["LinkedFiles", "Printer", "SensitivityLabel", "SharePointProperties"]) : OfficeRules.fieldNames
+                return Capability(canDelete: names.contains(field.name), canEdit: false)
             }
             return docxElement(for: field) != nil ? Capability(canDelete: true, canEdit: shortText) : .none
         case .pdf:
@@ -57,15 +58,15 @@ enum FieldEditor {
             switch format {
             case _ where format.editsWithFFmpeg:
                 try await ffmpegEdit(file: file, format: format, field: field, action: action, tools: tools, work: work)
-            case .docx:
-                try docxEdit(file: file, field: field, action: action)
+            case .docx, .xlsx, .pptx:
+                try officeEdit(file: file, field: field, action: action)
             case .pdf:
                 try pdfEdit(file: file, field: field, action: action)
             default:
                 let arg = "-\(field.group):\(field.name)=" + (action.value ?? "")
                 let result = try await tools.exiftool(["-overwrite_original", "-m", arg, file.path])
                 if !result.succeeded {
-                    throw CleanError(L("edit.error.failed"), details: result.stderrString)
+                    throw CleanError(Phrase("edit.error.failed"), details: result.stderrString)
                 }
             }
             try await verifyChanged(file: file, field: field, action: action, tools: tools)
@@ -80,12 +81,12 @@ enum FieldEditor {
         switch action {
         case .delete:
             if sameName.contains(where: { $0.group == field.group && $0.value == field.value }) {
-                throw CleanError(L("edit.error.unchanged"), details: "\(field.tagKey) is still present")
+                throw CleanError(Phrase("edit.error.unchanged"), details: "\(field.tagKey) is still present")
             }
         case let .set(value):
             let expected = value.trimmingCharacters(in: .whitespacesAndNewlines)
             if !sameName.contains(where: { $0.value == expected || $0.value.contains(expected) }) {
-                throw CleanError(L("edit.error.unchanged"), details: "\(field.tagKey) does not read back as \"\(expected)\"")
+                throw CleanError(Phrase("edit.error.unchanged"), details: "\(field.tagKey) does not read back as \"\(expected)\"")
             }
         }
     }
@@ -120,22 +121,21 @@ enum FieldEditor {
     private static func ffmpegEdit(file: URL, format: MediaFormat, field: MetadataField, action: Action,
                                    tools: Tools, work: WorkArea) async throws {
         guard let target = ffmpegKey(for: field), let muxer = FFmpegCleaner.muxer(for: format) else {
-            throw CleanError(L("edit.error.unsupported"))
+            throw CleanError(Phrase("edit.error.unsupported"))
         }
         let output = work.url("edited.\(file.pathExtension)")
         var args = ["-v", "error", "-i", file.path, "-map", "0", "-c", "copy", "-map_metadata", "0", "-map_chapters", "0"]
-        let spec = target.stream.map { "-metadata:s:\($0)" } ?? "-metadata"
-        args += [spec, "\(target.key)=\(action.value ?? "")"]
+        args += FFmpegCleaner.tagArguments(key: target.key, value: action.value ?? "", stream: target.stream, format: format)
         if format == .aiff { args += ["-write_id3v2", "1"] }
         args += ["-f", muxer, "-y", output.path]
         let result = try await tools.ffmpeg(args)
         guard result.succeeded, SafeWriter.fileSize(output) > 0 else {
-            throw CleanError(L("edit.error.failed"), details: result.stderrString)
+            throw CleanError(Phrase("edit.error.failed"), details: result.stderrString)
         }
         _ = try FileManager.default.replaceItemAt(file, withItemAt: output, backupItemName: nil, options: [.usingNewMetadataOnly])
     }
 
-    // MARK: - DOCX
+    // MARK: - Office files
 
     static let docxInspectorFields: Set<String> = ["CommentAuthors", "RevisionAuthors", "RevisionDates", "EditSessionIDs", "People", "TemplatePath"]
 
@@ -152,26 +152,28 @@ enum FieldEditor {
             "template": "Template", "totaledittime": "TotalTime", "hyperlinkbase": "HyperlinkBase",
         ]
         let lname = field.name.lowercased()
-        if field.group == "DOCX-App" || field.group == "XML", let element = app[lname] { return ("docProps/app.xml", element) }
-        if field.group == "DOCX-Core" || field.group.hasPrefix("XMP"), let element = core[lname] { return ("docProps/core.xml", element) }
+        if field.group.hasSuffix("-App") || field.group == "XML", let element = app[lname] { return ("docProps/app.xml", element) }
+        if field.group.hasSuffix("-Core") || field.group.hasPrefix("XMP"), let element = core[lname] { return ("docProps/core.xml", element) }
         return nil
     }
 
-    private static func docxEdit(file: URL, field: MetadataField, action: Action) throws {
+    private static func officeEdit(file: URL, field: MetadataField, action: Action) throws {
         var items = try ZipPackage.read(file)
+        let properties = OfficeCleaner.PropertyParts(items)
         func update(_ path: String, _ change: (String) -> String) {
-            for index in items.indices where items[index].path == path {
+            let paths = [properties.core, properties.app, properties.custom].first { $0.contains(path) } ?? [path]
+            for index in items.indices where paths.contains(items[index].path) {
                 items[index].data = Data(change(String(decoding: items[index].data, as: UTF8.self)).utf8)
             }
         }
-        if field.group == "DOCX-Custom" {
+        if field.group.hasSuffix("-Custom") {
             update("docProps/custom.xml") { xml in
                 let name = NSRegularExpression.escapedPattern(for: field.name)
                 switch action {
                 case .delete:
-                    return DocxCleaner.replace(xml, #"<property\b[^>]*\bname=""# + name + #""[^>]*>[\s\S]*?</property>"#, with: "")
+                    return OfficeCleaner.replace(xml, #"<property\b[^>]*\bname=""# + name + #""[^>]*>[\s\S]*?</property>"#, with: "")
                 case let .set(value):
-                    return DocxCleaner.replace(xml, #"(<property\b[^>]*\bname=""# + name + #""[^>]*>\s*<vt:[a-z0-9]+>)[^<]*(</vt:)"#,
+                    return OfficeCleaner.replace(xml, #"(<property\b[^>]*\bname=""# + name + #""[^>]*>\s*<vt:[a-z0-9]+>)[^<]*(</vt:)"#,
                                                with: "$1" + NSRegularExpression.escapedTemplate(for: xmlEscape(value)) + "$2")
                 }
             }
@@ -180,40 +182,44 @@ enum FieldEditor {
                 let tag = NSRegularExpression.escapedPattern(for: target.element)
                 switch action {
                 case .delete:
-                    return DocxCleaner.replace(xml, "<\(tag)\\b[^>]*>[\\s\\S]*?</\(tag)>|<\(tag)\\b[^>]*/>", with: "")
+                    return OfficeCleaner.replace(xml, "<\(tag)\\b[^>]*>[\\s\\S]*?</\(tag)>|<\(tag)\\b[^>]*/>", with: "")
                 case let .set(value):
                     let escaped = NSRegularExpression.escapedTemplate(for: xmlEscape(value))
-                    return DocxCleaner.replace(xml, "(<\(tag)\\b[^>]*>)[\\s\\S]*?(</\(tag)>)", with: "$1\(escaped)$2")
+                    return OfficeCleaner.replace(xml, "(<\(tag)\\b[^>]*>)[\\s\\S]*?(</\(tag)>)", with: "$1\(escaped)$2")
                 }
             }
         } else if case .delete = action {
+            OfficeLinks.remove(Set(items.map(\.path).filter { OfficeRules.isRemoved($0, field: field.name) }), from: &items)
+            for index in items.indices where !items[index].isDirectory {
+                items[index].data = OfficeRules.clean(items[index].data, path: items[index].path, field: field.name)
+            }
             for index in items.indices where items[index].path.hasPrefix("word/") && items[index].path.hasSuffix(".xml") {
                 var xml = String(decoding: items[index].data, as: UTF8.self)
                 switch field.name {
                 case "CommentAuthors", "RevisionAuthors":
-                    xml = DocxCleaner.replace(xml, #"(\sw:author=")[^"]*(")"#, with: "$1$2")
-                    xml = DocxCleaner.replace(xml, #"(\sw:initials=")[^"]*(")"#, with: "$1$2")
+                    xml = OfficeCleaner.replace(xml, #"(\sw:author=")[^"]*(")"#, with: "$1$2")
+                    xml = OfficeCleaner.replace(xml, #"(\sw:initials=")[^"]*(")"#, with: "$1$2")
                 case "RevisionDates":
-                    xml = DocxCleaner.replace(xml, #"\s+w:date="[^"]*""#, with: "")
-                    xml = DocxCleaner.replace(xml, #"\s+w16du:dateUtc="[^"]*""#, with: "")
+                    xml = OfficeCleaner.replace(xml, #"\s+w:date="[^"]*""#, with: "")
+                    xml = OfficeCleaner.replace(xml, #"\s+w16du:dateUtc="[^"]*""#, with: "")
                 case "EditSessionIDs":
-                    xml = DocxCleaner.replace(xml, #"\s+w:rsid[A-Za-z]*="[^"]*""#, with: "")
-                    xml = DocxCleaner.replace(xml, #"<w:rsids>[\s\S]*?</w:rsids>"#, with: "")
+                    xml = OfficeCleaner.replace(xml, #"\s+w:rsid[A-Za-z]*="[^"]*""#, with: "")
+                    xml = OfficeCleaner.replace(xml, #"<w:rsids>[\s\S]*?</w:rsids>"#, with: "")
                 case "People":
-                    xml = DocxCleaner.replace(xml, #"(\sw15:author=")[^"]*(")"#, with: "$1$2")
-                    xml = DocxCleaner.replace(xml, #"(\sw15:userId=")[^"]*(")"#, with: "$1$2")
+                    xml = OfficeCleaner.replace(xml, #"(\sw15:author=")[^"]*(")"#, with: "$1$2")
+                    xml = OfficeCleaner.replace(xml, #"(\sw15:userId=")[^"]*(")"#, with: "$1$2")
                 case "TemplatePath":
-                    xml = DocxCleaner.replace(xml, #"<w:attachedTemplate\b[^>]*/>"#, with: "")
+                    xml = OfficeCleaner.replace(xml, #"<w:attachedTemplate\b[^>]*/>"#, with: "")
                 default:
                     break
                 }
                 items[index].data = Data(xml.utf8)
             }
             if field.name == "TemplatePath" {
-                update("word/_rels/settings.xml.rels") { DocxCleaner.replace($0, #"<Relationship\b[^>]*attachedTemplate[^>]*/>"#, with: "") }
+                update("word/_rels/settings.xml.rels") { OfficeCleaner.replace($0, #"<Relationship\b[^>]*attachedTemplate[^>]*/>"#, with: "") }
             }
         } else {
-            throw CleanError(L("edit.error.unsupported"))
+            throw CleanError(Phrase("edit.error.unsupported"))
         }
         try ZipPackage.write(items, to: file)
     }
@@ -255,8 +261,8 @@ enum FieldEditor {
 
     private static func pdfEdit(file: URL, field: MetadataField, action: Action) throws {
         let data = try Data(contentsOf: file)
-        guard let document = PDFDocument(data: data), !document.isLocked else { throw CleanError(L("clean.error.pdf.open")) }
-        if PDFCleaner.isSigned(data) { throw CleanError(L("clean.skip.pdf.signed")) }
+        guard let document = PDFDocument(data: data), !document.isLocked else { throw CleanError(Phrase("clean.error.pdf.open")) }
+        if PDFCleaner.isSigned(data) { throw CleanError(Phrase("clean.skip.pdf.signed")) }
         var attributes: [PDFDocumentAttribute: Any] = [:]
         for (key, value) in document.documentAttributes ?? [:] {
             if let name = key as? String { attributes[PDFDocumentAttribute(rawValue: name)] = value }
@@ -275,14 +281,14 @@ enum FieldEditor {
             }
         }
         document.documentAttributes = Dictionary(uniqueKeysWithValues: attributes.map { ($0.key as AnyHashable, $0.value) })
-        guard var rebuilt = document.dataRepresentation() else { throw CleanError(L("clean.error.pdf.write")) }
+        guard var rebuilt = document.dataRepresentation() else { throw CleanError(Phrase("clean.error.pdf.write")) }
         let keep = Set(attributes.keys.compactMap(pdfKey))
         rebuilt = PDFCleaner.blankInfoDictionaries(rebuilt, keepKeys: keep)
         rebuilt = PDFCleaner.blankXMPStreams(rebuilt)
         if !PDFCleaner.sameContent(data, rebuilt) {
             // A rebuild would change the text (fonts): only deletions can be done in place.
             guard case .delete = action, let patched = PDFCleaner.patchInPlace(data, keepKeys: keep) else {
-                throw CleanError(L("edit.error.pdf.rebuild"))
+                throw CleanError(Phrase("edit.error.pdf.rebuild"))
             }
             rebuilt = patched
         }

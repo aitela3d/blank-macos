@@ -108,7 +108,8 @@ final class MediaCleanerTests: XCTestCase {
         XCTAssertTrue(PDFKitText.first(url)?.contains("€") ?? false)
         let result = try await run(url, .boom)
         assertNoInformation(result)
-        XCTAssertTrue(result.notes.contains(L("clean.note.pdf.inplace")), "\(result.notes)")
+        // macOS 26 damages the fonts in a rebuild (then the file is patched in place), macOS 27 does not.
+        XCTAssertTrue(result.notes.contains(Phrase("clean.note.pdf.inplace")) || result.notes.contains(Phrase("clean.note.pdf.rebuilt")), "\(result.notes)")
         let final = try XCTUnwrap(result.finalURL)
         XCTAssertEqual(ContentVerifier.pdfFingerprint(final), before)
         XCTAssertTrue(PDFKitText.first(final)?.contains("€") ?? false)

@@ -17,6 +17,8 @@ struct RootView: View {
         .background(Theme.background.ignoresSafeArea())
         .foregroundStyle(Theme.textPrimary)
         .tint(Theme.accent)
+        // Date and number fields of the system follow the language too.
+        .environment(\.locale, model.settings.language.locale)
         // Rebuild all views when the interface language changes.
         .id(model.settings.language)
     }

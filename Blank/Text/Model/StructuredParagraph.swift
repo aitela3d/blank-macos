@@ -22,6 +22,17 @@ struct StructuredParagraph {
     let rewritable: Bool
     let role: TextBlock.Role
 
+    /// Plain text of the atoms that have one, by token index (nil when there is none).
+    func shown(_ textOf: (String) -> String) -> [Int: String]? {
+        var out: [Int: String] = [:]
+        for (index, atom) in atoms.enumerated() {
+            guard case let .raw(xml, _) = atom else { continue }
+            let text = textOf(xml)
+            if !text.isEmpty { out[index] = text }
+        }
+        return out.isEmpty ? nil : out
+    }
+
     /// Builds the paragraph XML from (rewritten) text. Nil if the structure tokens are not all present,
     /// exactly once and in the original order.
     func rebuild(_ newText: String, escape: (String) -> String, span: (String, String) -> String) -> String? {

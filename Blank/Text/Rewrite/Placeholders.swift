@@ -206,28 +206,47 @@ enum PostProcessor {
         // Work only between placeholders.
         var out = ""
         var cursor = text.startIndex
+        // A dash opens a dialogue line only at the start of a paragraph (right after its anchor).
+        var startsParagraph = true
         for hit in Placeholders.occurrences(in: text) {
-            out += cleanPlain(String(text[cursor..<hit.range.lowerBound]))
+            let before = text[text.startIndex..<hit.range.lowerBound].last { $0 != " " }
+            out += cleanPlain(String(text[cursor..<hit.range.lowerBound]), startsParagraph: startsParagraph)
             out += text[hit.range]
             cursor = hit.range.upperBound
+            startsParagraph = before == nil || before == "\n"
         }
-        out += cleanPlain(String(text[cursor...]))
+        out += cleanPlain(String(text[cursor...]), startsParagraph: startsParagraph)
         return out
     }
 
-    static func cleanPlain(_ s: String) -> String {
-        // Dialogue dash at the very start of a paragraph is kept.
-        let leading = String(s.prefix { $0 == " " || $0 == "\n" })
-        var t = String(s.dropFirst(leading.count))
-        let dialogue = t.hasPrefix("— ") || t.hasPrefix("– ")
-        if dialogue { t = String(t.dropFirst(2)) }
-        t = t.replacingOccurrences(of: #"\s+[—–]\s+"#, with: ", ", options: .regularExpression)
-        t = t.replacingOccurrences(of: #"(?<=\p{L})[—–](?=\p{L})"#, with: "-", options: .regularExpression)
-        t = t.replacingOccurrences(of: #"\s*[—–]\s*"#, with: ", ", options: .regularExpression)
-        t = t.replacingOccurrences(of: #",\s*,"#, with: ",", options: .regularExpression)
-        t = t.replacingOccurrences(of: #",\s*([.!?;:])"#, with: "$1", options: .regularExpression)
-        t = t.replacingOccurrences(of: #"[ \t]{2,}"#, with: " ", options: .regularExpression)
-        t = t.replacingOccurrences(of: #" +([,.;:!?…])"#, with: "$1", options: .regularExpression)
+    static func cleanPlain(_ s: String, startsParagraph: Bool = true) -> String {
+        s.components(separatedBy: "\n").enumerated()
+            .map { cleanLine($1, mayBeDialogue: $0 > 0 || startsParagraph) }
+            .joined(separator: "\n")
+    }
+
+    private static func cleanLine(_ line: String, mayBeDialogue: Bool) -> String {
+        var leading = ""
+        var t = line
+        var dialogue = false
+        if mayBeDialogue {
+            leading = String(line.prefix { $0 == " " })
+            t = String(line.dropFirst(leading.count))
+            dialogue = t.hasPrefix("— ") || t.hasPrefix("– ")
+            if dialogue { t = String(t.dropFirst(2)) }
+        }
+        func replace(_ pattern: String, _ template: String) {
+            t = t.replacingOccurrences(of: pattern, with: template, options: .regularExpression)
+        }
+        // "Москва — это столица": a comma would be a mistake here, people type a hyphen.
+        replace(#"\s+[—–]\s+(?=(?:это|вот|значит)(?!\p{L}))"#, " - ")
+        replace(#"\s+[—–]\s+"#, ", ")
+        replace(#"(?<=\p{L})[—–](?=\p{L})"#, "-")
+        replace(#"\s*[—–]\s*"#, ", ")
+        replace(#",\s*,"#, ",")
+        replace(#",\s*([.!?;:])"#, "$1")
+        replace(#"[ \t]{2,}"#, " ")
+        replace(#" +([,.;:!?…])"#, "$1")
         return leading + (dialogue ? "— " + t : t)
     }
 }

@@ -89,8 +89,11 @@ struct BatchEdit: Sendable, Equatable {
             case .set: args.append("-AllDates=\(Self.exifDate(date))")
             case .shift: args.append("-AllDates\(op)\(shift)")
             }
-            if let make { args.append("-Make=\(clean(make))") }
-            if let model { args.append("-Model=\(clean(model))") }
+            // A RAW file is decoded by its camera model: with another one it no longer opens.
+            if format.kind != .raw {
+                if let make { args.append("-Make=\(clean(make))") }
+                if let model { args.append("-Model=\(clean(model))") }
+            }
             if let lens { args.append("-LensModel=\(clean(lens))") }
             if let exposureTime { args.append("-ExposureTime=\(clean(exposureTime))") }
             if let fNumber { args.append("-FNumber=\(number(fNumber))") }
@@ -104,14 +107,15 @@ struct BatchEdit: Sendable, Equatable {
     func transform(tools: Tools) -> MediaCleaner.Transform {
         let edit = self
         return { file, format, _ in
+            let keepsCamera = format.kind == .raw && (edit.make != nil || edit.model != nil)
             guard let args = edit.exiftoolArgs(for: format) else {
-                throw CleanError(L("edit.error.format"))
+                throw CleanError(Phrase(keepsCamera ? "batch.note.raw.camera" : "edit.error.format"))
             }
             let result = try await tools.exiftool(["-overwrite_original", "-m"] + args + [file.path])
             if !result.succeeded || result.stderrString.contains("Error:") {
-                throw CleanError(L("edit.error.failed"), details: result.stderrString)
+                throw CleanError(Phrase("edit.error.failed"), details: result.stderrString)
             }
-            return MediaCleaner.TransformResult(contentChanged: false)
+            return MediaCleaner.TransformResult(contentChanged: false, notes: keepsCamera ? [Phrase("batch.note.raw.camera")] : [])
         }
     }
 }

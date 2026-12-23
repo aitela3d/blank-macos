@@ -7,6 +7,7 @@ import Observation
 final class SettingsStore {
     private enum Keys {
         static let language = "appLanguage"
+        static let systemLanguages = "AppleLanguages"
         static let renameFiles = "renameFiles"
         static let originalHandling = "originalHandling"
         static let maskLevel = "maskLevel"
@@ -24,6 +25,12 @@ final class SettingsStore {
         static let stoplistRU = "stoplistRU"
         static let stoplistEN = "stoplistEN"
         static let selfCheck = "selfCheck"
+        static let convertPhoto = "convertPhoto"
+        static let convertVideo = "convertVideo"
+        static let convertAudio = "convertAudio"
+        static let convertCodec = "convertCodec"
+        static let convertQuality = "convertQuality"
+        static let convertRemoveMetadata = "convertRemoveMetadata"
     }
 
     @ObservationIgnored private let defaults: UserDefaults
@@ -32,6 +39,7 @@ final class SettingsStore {
         didSet {
             defaults.set(language.rawValue, forKey: Keys.language)
             Localizer.shared.setLanguage(language)
+            useLanguageForSystemWindows()
         }
     }
 
@@ -51,6 +59,31 @@ final class SettingsStore {
 
     var maskIncludeVideo: Bool {
         didSet { defaults.set(maskIncludeVideo, forKey: Keys.maskIncludeVideo) }
+    }
+
+    /// The last choices in the "Convert" window (the folder is asked anew after every start).
+    var convert: ConvertRequest {
+        didSet {
+            defaults.set(convert.photo.rawValue, forKey: Keys.convertPhoto)
+            defaults.set(convert.video.rawValue, forKey: Keys.convertVideo)
+            defaults.set(convert.audio.rawValue, forKey: Keys.convertAudio)
+            defaults.set(convert.codec.rawValue, forKey: Keys.convertCodec)
+            defaults.set(convert.quality.rawValue, forKey: Keys.convertQuality)
+            defaults.set(convert.removeMetadata, forKey: Keys.convertRemoveMetadata)
+        }
+    }
+
+    private static func storedConvert(_ defaults: UserDefaults) -> ConvertRequest {
+        var request = ConvertRequest()
+        func stored(_ key: String) -> String { defaults.string(forKey: key) ?? "" }
+        // Videos for animated pictures and animations for videos are special cases: not remembered.
+        if let photo = ConvertTarget(rawValue: stored(Keys.convertPhoto)), ConvertTarget.photo.contains(photo) { request.photo = photo }
+        if let video = ConvertTarget(rawValue: stored(Keys.convertVideo)), ConvertTarget.video.contains(video) { request.video = video }
+        if let audio = ConvertTarget(rawValue: stored(Keys.convertAudio)), ConvertTarget.audio.contains(audio) { request.audio = audio }
+        request.codec = VideoCodec(rawValue: stored(Keys.convertCodec)) ?? .auto
+        request.quality = ConvertQuality(rawValue: stored(Keys.convertQuality)) ?? .high
+        request.removeMetadata = defaults.object(forKey: Keys.convertRemoveMetadata) as? Bool ?? true
+        return request
     }
 
     // MARK: Text / OpenRouter
@@ -129,11 +162,12 @@ final class SettingsStore {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        language = AppLanguage(rawValue: defaults.string(forKey: Keys.language) ?? "") ?? .ru
+        language = AppLanguage(rawValue: defaults.string(forKey: Keys.language) ?? "") ?? .ofSystem
         renameFiles = defaults.object(forKey: Keys.renameFiles) as? Bool ?? true
         originalHandling = OriginalHandling(rawValue: defaults.string(forKey: Keys.originalHandling) ?? "") ?? .trash
         maskLevel = MaskLevel(rawValue: defaults.string(forKey: Keys.maskLevel) ?? "") ?? .medium
         maskIncludeVideo = defaults.object(forKey: Keys.maskIncludeVideo) as? Bool ?? false
+        convert = Self.storedConvert(defaults)
         rememberKey = defaults.object(forKey: Keys.rememberKey) as? Bool ?? true
         favoriteModels = defaults.stringArray(forKey: Keys.favoriteModels) ?? []
         primaryModel = defaults.string(forKey: Keys.primaryModel) ?? ""
@@ -153,6 +187,13 @@ final class SettingsStore {
                                    previous: DefaultStoplists.previousEnglish, current: DefaultStoplists.english)
         selfCheck = defaults.object(forKey: Keys.selfCheck) as? Bool ?? true
         Localizer.shared.setLanguage(language)
+        useLanguageForSystemWindows()
+    }
+
+    /// The menu bar, the open and save panels and messages of macOS take the language of the app from here at the next start.
+    private func useLanguageForSystemWindows() {
+        guard defaults.stringArray(forKey: Keys.systemLanguages) != [language.rawValue] else { return }
+        defaults.set([language.rawValue], forKey: Keys.systemLanguages)
     }
 
     func toggleFavorite(_ id: String) {

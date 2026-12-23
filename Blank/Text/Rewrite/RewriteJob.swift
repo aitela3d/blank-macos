@@ -78,7 +78,13 @@ struct PartOutcome: Sendable {
     var texts: [Int: String]?
     var cost: Double
     var error: String?
-    var notes: [String] = []
+    var notes: [Phrase] = []
+}
+
+/// A part stopped (no network, pause…) after some of its requests were already paid for.
+struct PartInterrupted: Error, Sendable {
+    let cost: Double
+    let underlying: any Error
 }
 
 /// Sends one part through one or two models and checks the placeholders.
@@ -87,9 +93,18 @@ struct RewriteEngine: Sendable {
     static let maxAttempts = 3
 
     func rewritePart(blocks: [TextBlock], before: String?, after: String?, options: RewriteOptions, key: String) async throws -> PartOutcome {
+        var cost = 0.0
+        do {
+            return try await rewritePart(blocks: blocks, before: before, after: after, options: options, key: key, cost: &cost)
+        } catch {
+            throw cost > 0 ? PartInterrupted(cost: cost, underlying: error) : error
+        }
+    }
+
+    private func rewritePart(blocks: [TextBlock], before: String?, after: String?, options: RewriteOptions, key: String,
+                             cost: inout Double) async throws -> PartOutcome {
         let protected = Placeholders.protect(blocks.map { ($0.id, $0.text) })
         let language = PromptBuilder.language(of: StructureToken.strip(blocks.map(\.text).joined(separator: "\n")))
-        var cost = 0.0
         var lastError: String?
 
         // Pass 1.
@@ -100,7 +115,7 @@ struct RewriteEngine: Sendable {
             return PartOutcome(texts: nil, cost: cost, error: lastError)
         }
         var final = first
-        var notes: [String] = []
+        var notes: [Phrase] = []
 
         // Pass 2: humanizing edit by the second model, on the already protected text.
         if let second = options.secondModel {
@@ -110,7 +125,7 @@ struct RewriteEngine: Sendable {
                                                 key: key, chunk: protected, cost: &cost, lastError: &lastError) {
                 final = polished
             } else {
-                notes.append(L("rewrite.note.second.failed"))
+                notes.append(Phrase("rewrite.note.second.failed"))
             }
         }
 
@@ -151,6 +166,10 @@ struct RewriteEngine: Sendable {
             try Task.checkCancellation()
             let result = try await client.chat(model: model, system: system, user: user, temperature: options.temperature, key: key)
             cost += result.cost ?? Self.computedCost(result, price: options.prices[model])
+            if result.isTruncated {
+                lastError = OpenRouterError.truncated.localizedDescription
+                continue
+            }
             let cleaned = PostProcessor.clean(result.content)
             switch Placeholders.validate(cleaned, chunk: chunk) {
             case let .failure(error):

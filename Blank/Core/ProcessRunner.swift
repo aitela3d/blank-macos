@@ -88,6 +88,7 @@ private final class ProcessJob: @unchecked Sendable {
     private var didCancel = false
     private var started = false
     private var finished = false
+    private var watchdog: DispatchWorkItem?
 
     init(executable: URL, arguments: [String], environment: [String: String], currentDirectory: URL?, stdin: Data?,
          timeout: TimeInterval, onStdoutLine: (@Sendable (String) -> Void)?) {
@@ -120,6 +121,7 @@ private final class ProcessJob: @unchecked Sendable {
         lock.lock()
         if didCancel {
             lock.unlock()
+            group.leave()
             completion(.failure(ProcessError.cancelled))
             return
         }
@@ -129,6 +131,7 @@ private final class ProcessJob: @unchecked Sendable {
             lock.unlock()
         } catch {
             lock.unlock()
+            group.leave()
             completion(.failure(ProcessError.launchFailed(executable: executableName, reason: error.localizedDescription)))
             return
         }
@@ -177,20 +180,25 @@ private final class ProcessJob: @unchecked Sendable {
             }
         }
 
-        // Timeout watchdog.
-        let pid = process.processIdentifier
-        DispatchQueue.global().asyncAfter(deadline: .now() + timeout) { [self] in
+        // Timeout watchdog. Cancelled as soon as the process ends, so finished jobs (and their
+        // output) are not kept in memory until the timeout.
+        let watchdog = DispatchWorkItem { [weak self] in
+            guard let self else { return }
             let shouldKill = lock.withLock { () -> Bool in
                 guard !finished else { return false }
                 didTimeOut = true
                 return true
             }
-            if shouldKill { Self.terminate(pid: pid) }
+            if shouldKill { terminate() }
         }
+        lock.withLock { self.watchdog = watchdog }
+        DispatchQueue.global().asyncAfter(deadline: .now() + timeout, execute: watchdog)
 
         group.notify(queue: .global()) { [self] in
             let (result, timedOut, cancelled) = lock.withLock { () -> (ProcessResult, Bool, Bool) in
                 finished = true
+                self.watchdog?.cancel()
+                self.watchdog = nil
                 return (
                     ProcessResult(exitCode: process.terminationStatus, stdout: stdoutData, stderr: stderrData),
                     didTimeOut,
@@ -208,19 +216,25 @@ private final class ProcessJob: @unchecked Sendable {
     }
 
     func cancel() {
-        let pid: pid_t? = lock.withLock {
+        let running = lock.withLock { () -> Bool in
             didCancel = true
-            return started && !finished ? process.processIdentifier : nil
+            return started && !finished
         }
-        if let pid { Self.terminate(pid: pid) }
+        if running { terminate() }
     }
 
-    /// SIGTERM, then SIGKILL after a short grace period.
-    private static func terminate(pid: pid_t) {
-        guard pid > 0 else { return }
-        kill(pid, SIGTERM)
-        DispatchQueue.global().asyncAfter(deadline: .now() + 2) {
-            kill(pid, SIGKILL)
+    /// SIGTERM, then SIGKILL after a short grace period. The process is signalled only while it is
+    /// still ours and running: after it ends, its number may already belong to another program.
+    private func terminate() {
+        send(SIGTERM)
+        DispatchQueue.global().asyncAfter(deadline: .now() + 2) { [self] in send(SIGKILL) }
+    }
+
+    private func send(_ signal: Int32) {
+        lock.withLock {
+            guard started, !finished, process.isRunning else { return }
+            let pid = process.processIdentifier
+            if pid > 0 { kill(pid, signal) }
         }
     }
 }

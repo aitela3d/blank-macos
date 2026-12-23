@@ -102,11 +102,50 @@ enum ContentVerifier {
         return PDFFingerprint(pageCount: document.pageCount, textHash: Data(hasher.finalize()))
     }
 
+    /// Renders both PDFs small and compares the pages (up to `limit`, evenly spread). Catches lost
+    /// pictures, shapes or annotations that a text comparison cannot see.
+    static func pdfPagesLookSame(_ first: Data, _ second: Data, limit: Int = 40) -> Bool {
+        guard let a = PDFDocument(data: first), let b = PDFDocument(data: second), a.pageCount == b.pageCount else { return false }
+        let count = a.pageCount
+        let step = max(1, Int((Double(count) / Double(limit)).rounded(.up)))
+        for index in stride(from: 0, to: count, by: step) {
+            guard let pageA = a.page(at: index), let pageB = b.page(at: index),
+                  let pixelsA = renderPage(pageA), let pixelsB = renderPage(pageB), pixelsA.count == pixelsB.count else { return false }
+            // Tiny antialiasing differences are fine; a visible change is not.
+            var different = 0
+            for i in pixelsA.indices where abs(Int(pixelsA[i]) - Int(pixelsB[i])) > 40 { different += 1 }
+            if different > max(20, pixelsA.count / 400) { return false }
+        }
+        return true
+    }
+
+    /// One page as 8-bit grey pixels, at most 500 px on the long side.
+    private static func renderPage(_ page: PDFPage) -> [UInt8]? {
+        let box = page.bounds(for: .cropBox)
+        guard box.width >= 1, box.height >= 1, box.width.isFinite, box.height.isFinite else { return nil }
+        let scale = 500 / max(box.width, box.height)
+        let width = max(1, Int(box.width * scale)), height = max(1, Int(box.height * scale))
+        var pixels = [UInt8](repeating: 255, count: width * height)
+        let drawn = pixels.withUnsafeMutableBytes { buffer -> Bool in
+            guard let context = CGContext(data: buffer.baseAddress, width: width, height: height, bitsPerComponent: 8,
+                                          bytesPerRow: width, space: CGColorSpaceCreateDeviceGray(),
+                                          bitmapInfo: CGImageAlphaInfo.none.rawValue) else { return false }
+            context.scaleBy(x: scale, y: scale)
+            context.translateBy(x: -box.minX, y: -box.minY)
+            page.draw(with: .cropBox, to: context)
+            return true
+        }
+        return drawn ? pixels : nil
+    }
+
     // MARK: - DOCX
 
     /// All text runs (w:t) of the main document, headers, footers and notes, plus a well-formedness check.
     static func docxText(_ url: URL) -> String? {
-        guard let items = try? ZipPackage.read(url) else { return nil }
+        (try? ZipPackage.read(url)).flatMap(docxText)
+    }
+
+    private static func docxText(_ items: [ZipItem]) -> String? {
         guard items.contains(where: { $0.path == "word/document.xml" }) else { return nil }
         var text = ""
         for item in items where item.path.hasPrefix("word/") && item.path.hasSuffix(".xml") {
@@ -121,6 +160,56 @@ enum ContentVerifier {
             guard isWellFormedXML(item.data) else { return nil }
         }
         return text
+    }
+
+    // MARK: - Office files
+
+    /// What must stay the same in an Office file, and links between its parts that lead nowhere.
+    struct OfficeFingerprint: Sendable, Equatable {
+        let content: [String]
+        let brokenLinks: Set<String>
+    }
+
+    static func officeFingerprint(_ url: URL, format: MediaFormat) -> OfficeFingerprint? {
+        guard let items = try? ZipPackage.read(url) else { return nil }
+        let content = format == .docx ? docxText(items).map { [$0] } : officeContent(items, mainPart: format == .xlsx ? "xl/workbook" : "ppt/presentation")
+        return content.map { OfficeFingerprint(content: $0, brokenLinks: OfficeLinks.broken(items)) }
+    }
+
+    /// One line per part of an Excel or PowerPoint file. Parts that cleaning never touches, and all cells of
+    /// the sheets, must be the same bytes; the others keep every element and every word. nil = damaged file.
+    private static func officeContent(_ items: [ZipItem], mainPart: String) -> [String]? {
+        guard items.contains(where: { $0.path.hasPrefix(mainPart) }) else { return nil }
+        func hash(_ data: Data) -> String { SHA256.hash(data: data).prefix(16).map { String(format: "%02x", $0) }.joined() }
+        var out: [String] = []
+        for item in items where !item.isDirectory && !OfficeRules.isRemoved(item.path) {
+            let isXML = item.path.hasSuffix(".xml") || item.path.hasSuffix(".rels")
+            let isContent = ["xl/", "ppt/"].contains { item.path.hasPrefix($0) } && !item.path.hasSuffix(".rels")
+                && !item.path.contains("/media/") && !item.path.contains("/embeddings/")
+            guard isContent else {
+                // Properties, links, pictures: checked for sense here, pictures one by one when they are cleaned.
+                if isXML, !isWellFormedXML(item.data) { return nil }
+                continue
+            }
+            guard OfficeRules.touches(item.path) else {
+                out.append("\(item.path) \(hash(item.data))")
+                continue
+            }
+            let sheet = SheetParts(item.data, path: item.path)
+            if isXML, !isWellFormedXML(sheet.head + sheet.tail) { return nil }
+            var line = "\(item.path) \(hash(sheet.cells)) \(hash(OfficeRules.clean(item.data, path: item.path)))"
+            let xml = String(decoding: sheet.head + sheet.tail, as: UTF8.self)
+            if item.path.hasPrefix("xl/workbook") {
+                // Whole elements are removed here, so the lists of sheets and names are compared as they are.
+                for tag in ["sheets", "definedNames"] { line += " " + (OfficeInspector.elementText(xml, tag: "(?:\\w+:)?\(tag)", isPattern: true) ?? "") }
+            } else {
+                line += " \(xml.utf8.count { $0 == UInt8(ascii: "<") })"
+                // The text of a note begins with the name of its author, which is replaced.
+                if !xml.contains("commentList") { line += " " + hash(Data(OfficeCleaner.replace(xml, "<[^>]*>", with: "").utf8)) }
+            }
+            out.append(line)
+        }
+        return out
     }
 
     static func isWellFormedXML(_ data: Data) -> Bool {

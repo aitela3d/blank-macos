@@ -120,6 +120,13 @@ enum EpubText {
                                    rewritable: words > 0 && builder.atoms.count <= 6000, role: role)
     }
 
+    /// Line breaks and text with unknown entities; other tags have no text.
+    static func shownText(_ xml: String) -> String {
+        guard xml.hasPrefix("<") else { return xml }
+        let name = xml.dropFirst().prefix { $0 != " " && $0 != ">" && $0 != "/" }
+        return localName(String(name)) == "br" ? "\n" : ""
+    }
+
     // MARK: - Load / export
 
     static func load(_ url: URL) throws -> TextDocument {
@@ -130,18 +137,19 @@ enum EpubText {
             throw TextImportError.unreadable(error.localizedDescription)
         }
         var blocks: [TextBlock] = []
-        var warnings: [String] = []
+        var warnings: [Phrase] = []
         for path in try spine(items) {
             guard let item = items.first(where: { $0.path == path }) else { continue }
             guard let tokens = try? XMLTokenizer.tokenize(String(decoding: item.data, as: UTF8.self)) else {
-                warnings.append(L("text.warning.epub.chapter", (path as NSString).lastPathComponent))
+                warnings.append(Phrase("text.warning.epub.chapter", (path as NSString).lastPathComponent))
                 continue
             }
             for (ordinal, paragraph) in paragraphs(tokens).enumerated() {
-                guard !StructureToken.strip(paragraph.text).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { continue }
-                blocks.append(TextBlock(id: blocks.count, role: paragraph.role,
-                                        text: paragraph.text.trimmingCharacters(in: .whitespacesAndNewlines),
-                                        rewritable: paragraph.rewritable, part: path, ordinal: ordinal))
+                let block = TextBlock(id: blocks.count, role: paragraph.role,
+                                      text: paragraph.text.trimmingCharacters(in: .whitespacesAndNewlines),
+                                      rewritable: paragraph.rewritable, shown: paragraph.shown(shownText), part: path, ordinal: ordinal)
+                guard !block.plainText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { continue }
+                blocks.append(block)
             }
         }
         guard blocks.contains(where: \.rewritable) else { throw TextImportError.empty }

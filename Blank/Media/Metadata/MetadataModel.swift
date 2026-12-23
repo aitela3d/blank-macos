@@ -16,7 +16,9 @@ enum FieldCategory: Int, Sendable, Comparable, Codable, CaseIterable {
 enum FieldSource: String, Sendable, Codable {
     case exiftool
     case ffprobe
-    case docx
+    case office
+    /// Metadata of pictures stored inside a PDF or SVG.
+    case embedded
 }
 
 struct MetadataField: Sendable, Identifiable, Hashable {
@@ -38,20 +40,19 @@ struct MetadataField: Sendable, Identifiable, Hashable {
     /// "Group:Name" as used on the exiftool command line.
     var tagKey: String { "\(group):\(name)" }
 
-    /// "DateTimeOriginal" → "Date Time Original".
-    var displayName: String { Self.prettify(name) }
-
     var isInformative: Bool { category != .technical }
 
+    /// "DateTimeOriginal" → "Date Time Original", "GPSLatitudeRef" → "GPS Latitude Ref".
     static func prettify(_ name: String) -> String {
+        let chars = Array(name)
         var out = ""
-        var previous: Character?
-        for char in name {
-            if let prev = previous, char.isUppercase, prev.isLowercase || prev.isNumber {
-                out.append(" ")
+        for (i, char) in chars.enumerated() {
+            if i > 0, char.isUppercase {
+                let afterWord = chars[i - 1].isLowercase || chars[i - 1].isNumber
+                let startsWordAfterAcronym = chars[i - 1].isUppercase && i + 1 < chars.count && chars[i + 1].isLowercase
+                if afterWord || startsWordAfterAcronym { out.append(" ") }
             }
             out.append(char)
-            previous = char
         }
         return out.replacingOccurrences(of: "_", with: " ").trimmingCharacters(in: .whitespaces)
     }

@@ -32,13 +32,14 @@ struct RewritePanel: View {
                     Picker("", selection: $settings.rewriteStyle) {
                         ForEach(RewriteStyle.allCases) { Text(L($0.titleKey)).tag($0) }
                     }
+                    .tint(Theme.textPrimary)
                     .labelsHidden()
                 }
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
                         Text(L("rewrite.liveliness")).font(.system(size: 12)).foregroundStyle(Theme.textSecondary)
                         Spacer()
-                        Text(String(format: "%.2f", settings.temperature))
+                        Text(Localized.number(settings.temperature))
                             .font(.system(size: 12, design: .monospaced))
                             .foregroundStyle(Theme.textSecondary)
                     }
@@ -68,9 +69,9 @@ struct RewritePanel: View {
                 ActionArea()
 
                 if let message = text.rewriteError {
-                    ErrorBox(title: L("rewrite.error.title"), message: message, details: nil)
+                    ErrorBox(title: L("rewrite.error.title"), message: message.text, details: nil)
                 }
-                if let notice = text.rewriteNotice {
+                if let notice = text.rewriteNotice?.joined {
                     Label(notice, systemImage: "info.circle")
                         .font(.system(size: 11))
                         .foregroundStyle(Theme.textSecondary)
@@ -91,8 +92,8 @@ struct RewritePanel: View {
             Button(L("rewrite.limit.continue")) { text.confirmOverLimit() }
             Button(L("common.cancel"), role: .cancel) { text.pendingConfirmation = nil }
         } message: {
-            Text(L("rewrite.limit.message", String(format: "%.2f", openRouter.spend.thisMonth),
-                   String(format: "%.2f", text.pendingConfirmation?.cost ?? 0), String(format: "%.2f", settings.monthlyLimit)))
+            Text(L("rewrite.limit.message", Localized.number(openRouter.spend.thisMonth),
+                   Localized.number(text.pendingConfirmation?.cost ?? 0), Localized.number(settings.monthlyLimit)))
         }
     }
 
@@ -131,6 +132,7 @@ struct ModelPicker: View {
                 Text(model.name).tag(model.id)
             }
         }
+        .tint(Theme.textPrimary)
         .labelsHidden()
     }
 }
@@ -161,11 +163,11 @@ private struct EstimateView: View {
             if let estimate = text.estimate {
                 Text(L("rewrite.estimate", estimate.inputTokens + estimate.outputTokens, estimate.parts))
                     .font(.system(size: 12))
-                Text(estimate.pricesKnown ? L("rewrite.estimate.cost", String(format: "%.3f", estimate.cost))
+                Text(estimate.pricesKnown ? L("rewrite.estimate.cost", Localized.number(estimate.cost, digits: 3))
                                           : L("rewrite.estimate.cost.unknown"))
                     .font(.system(size: 13, weight: .semibold))
             }
-            Text(L("rewrite.spent", String(format: "%.2f", spend.thisMonth), String(format: "%.2f", model.settings.monthlyLimit)))
+            Text(L("rewrite.spent", Localized.number(spend.thisMonth), Localized.number(model.settings.monthlyLimit)))
                 .font(.system(size: 11))
                 .foregroundStyle(spend.thisMonth > model.settings.monthlyLimit ? Theme.warning : Theme.textTertiary)
         }

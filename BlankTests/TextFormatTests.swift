@@ -120,14 +120,36 @@ final class TextFormatTests: XCTestCase {
         let rewritable = document.blocks.filter(\.rewritable)
         XCTAssertEqual(rewritable.first?.role, .heading(1))
         let body = try XCTUnwrap(rewritable.first { $0.plainText.contains("жирное") })
-        // Hyperlinks are kept whole (their text is part of the atom).
-        XCTAssertEqual(body.plainText, "Обычный текст и жирное слово в абзаце & символ.")
+        // Hyperlinks are kept whole (their text is part of the atom) but can be read.
+        XCTAssertEqual(StructureToken.strip(body.text), "Обычный текст и жирное слово в абзаце & символ.")
+        XCTAssertEqual(body.plainText, "Обычный текст и жирное слово в абзаце & символ.\tссылка")
         // Bold boundary + back to normal + tab + hyperlink = 4 structure tokens.
         XCTAssertEqual(StructureToken.sequence(body.text), [0, 1, 2, 3])
         let table = try XCTUnwrap(document.blocks.first { $0.role == .verbatim })
         XCTAssertFalse(table.rewritable)
         XCTAssertTrue(table.text.contains("Ячейка таблицы 1"))
         XCTAssertFalse(rewritable.contains { $0.plainText.contains("Ячейка") }, "table text must not be rewritten")
+    }
+
+    /// Link text, tabs and line breaks are kept as structure; plain formats must still contain them.
+    func testPlainFormatsKeepLinkTextTabsAndLineBreaks() throws {
+        let url = dir.appendingPathComponent("rich.docx")
+        try Self.richDocx(at: url)
+        var document = try DocxText.load(url)
+        let expected = "Обычный текст и жирное слово в абзаце & символ.\tссылка"
+        XCTAssertTrue(document.copyText(rewritten: false).contains(expected), document.copyText(rewritten: false))
+        let index = try XCTUnwrap(document.blocks.firstIndex { $0.plainText == expected })
+        document.blocks[index].rewritten = document.blocks[index].text.replacingOccurrences(of: "Обычный", with: "Простой")
+        for format in [TextExportFormat.txt, .md] {
+            let out = dir.appendingPathComponent("links.\(format.fileExtension)")
+            try TextExporter.export(document, as: format, original: url, to: out)
+            let text = try String(contentsOf: out, encoding: .utf8)
+            XCTAssertTrue(text.contains("Простой текст и жирное слово в абзаце & символ.\tссылка"), text)
+        }
+        XCTAssertEqual(DocxText.shownText("<w:r><w:t>а</w:t><w:br/><w:t>б</w:t><w:br w:type=\"page\"/></w:r>"), "а\nб")
+        XCTAssertEqual(DocxText.shownText("<w:del><w:r><w:delText>нет</w:delText></w:r></w:del>"), "")
+        XCTAssertEqual(EpubText.shownText("<br/>"), "\n")
+        XCTAssertEqual(EpubText.shownText("<em>"), "")
     }
 
     func testDocxExportWithoutChangesIsByteIdentical() throws {
@@ -163,7 +185,7 @@ final class TextFormatTests: XCTestCase {
 
         let reloaded = try DocxText.load(out)
         XCTAssertEqual(reloaded.blocks.filter(\.rewritable).map(\.plainText),
-                       document.blocks.filter(\.rewritable).map { StructureToken.strip($0.rewritten ?? "") })
+                       document.blocks.filter(\.rewritable).map(\.plainFinal))
     }
 
     func testDocxRewriteWithBrokenTokensKeepsOriginalParagraph() throws {

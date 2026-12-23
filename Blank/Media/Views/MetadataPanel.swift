@@ -32,7 +32,7 @@ private struct ItemMetadataView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 18) {
                 header
-                JobBanner(job: item.job)
+                JobBanner(job: item.job) { model.media.revealInFinder([$0]) }
                 switch item.loadState {
                 case .loading:
                     HStack(spacing: 8) {
@@ -63,10 +63,10 @@ private struct ItemMetadataView: View {
                 .truncationMode(.middle)
                 .textSelection(.enabled)
             HStack(spacing: 10) {
-                Text(item.format.label)
-                Text(ByteCountFormatter.string(fromByteCount: item.info.size, countStyle: .file))
+                Text(item.format.label(for: item.url))
+                Text(Localized.size(item.info.size))
                 if let modified = item.info.modified {
-                    Text(L("media.modified", modified.formatted(date: .abbreviated, time: .shortened)))
+                    Text(L("media.modified", Localized.date(modified)))
                 }
             }
             .font(.system(size: 11))
@@ -76,16 +76,17 @@ private struct ItemMetadataView: View {
 
     @ViewBuilder
     private func content(_ metadata: FileMetadata) -> some View {
-        SummaryLine(metadata: metadata)
+        SummaryLine(metadata: metadata, convertOnly: item.format.isConvertOnly)
         if let gps = metadata.gps {
             GPSCard(gps: gps) { model.media.openInMaps(gps) }
         }
         if !metadata.warnings.isEmpty {
             VStack(alignment: .leading, spacing: 2) {
                 ForEach(Array(metadata.warnings.enumerated()), id: \.offset) { _, warning in
-                    Text(warning)
+                    Text(FieldDictionary.shared.remark(warning))
                         .font(.system(size: 11))
                         .foregroundStyle(Theme.textTertiary)
+                        .help(warning)
                 }
             }
         }
@@ -100,9 +101,15 @@ private struct ItemMetadataView: View {
 /// "N fields with information" or the green "0 fields left".
 struct SummaryLine: View {
     let metadata: FileMetadata
+    /// The app does not clean this format, so it does not promise that nothing is left.
+    var convertOnly = false
 
     var body: some View {
-        if metadata.informativeCount == 0 {
+        if metadata.informativeCount == 0, convertOnly {
+            Text(L("convert.only.hint"))
+                .font(.system(size: 12))
+                .foregroundStyle(Theme.textSecondary)
+        } else if metadata.informativeCount == 0 {
             Label(L("media.zero.fields"), systemImage: "checkmark.seal.fill")
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(Theme.success)
@@ -212,11 +219,13 @@ struct FieldRow: View {
                         .foregroundStyle(dimmed ? Theme.textTertiary : Theme.textPrimary)
                     if field.isAI { AIBadge() }
                 }
-                Text(field.group)
+                Text(field.displayGroup)
                     .font(.system(size: 10))
                     .foregroundStyle(Theme.textTertiary)
             }
             .frame(width: 190, alignment: .leading)
+            .contentShape(Rectangle())
+            .help(field.tagKey)
             VStack(alignment: .leading, spacing: 4) {
                 if editing {
                     HStack(spacing: 6) {
@@ -231,7 +240,7 @@ struct FieldRow: View {
                             .buttonStyle(SecondaryButtonStyle(compact: true))
                     }
                 } else {
-                    Text(displayValue)
+                    Text(shownValue)
                         .font(.system(size: 12))
                         .foregroundStyle(dimmed ? Theme.textTertiary : Theme.textSecondary)
                         .textSelection(.enabled)
@@ -285,8 +294,8 @@ struct FieldRow: View {
         editing = false
     }
 
-    private var displayValue: String {
-        if expanded || field.value.count <= Self.previewLimit { return field.value }
+    private var shownValue: String {
+        if expanded || field.value.count <= Self.previewLimit { return field.displayValue }
         return String(field.value.prefix(Self.previewLimit)) + "…"
     }
 }
@@ -303,11 +312,12 @@ private struct XAttrSection: View {
                         if index > 0 { ThemeDivider().opacity(0.6) }
                         HStack(alignment: .firstTextBaseline, spacing: 12) {
                             VStack(alignment: .leading, spacing: 1) {
-                                Text(entry.name)
+                                Text(entry.displayName)
                                     .font(.system(size: 12, weight: entry.isSystemProtected ? .regular : .medium))
                                     .foregroundStyle(entry.isSystemProtected ? Theme.textTertiary : Theme.textPrimary)
                                     .lineLimit(1)
                                     .truncationMode(.middle)
+                                    .help(entry.name)
                                 if entry.isSystemProtected {
                                     Text(L("media.xattr.protected"))
                                         .font(.system(size: 10))
@@ -335,20 +345,37 @@ private struct XAttrSection: View {
 /// Result of the last operation on the file.
 private struct JobBanner: View {
     let job: MediaItem.JobState
+    let reveal: (URL) -> Void
 
     var body: some View {
         switch job {
-        case let .failed(message, details):
-            ErrorBox(title: L("media.job.failed"), message: message, details: details)
-        case let .skipped(message):
-            ErrorBox(title: L("media.job.skipped"), message: message, details: nil)
+        case let .converted(url, notes):
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 10) {
+                    Label(L("convert.done", url.lastPathComponent, Self.size(url)), systemImage: "checkmark.circle.fill")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(Theme.success)
+                        .textSelection(.enabled)
+                    Button(L("media.reveal")) { reveal(url) }
+                        .buttonStyle(SecondaryButtonStyle(compact: true))
+                }
+                ForEach(Array(notes.enumerated()), id: \.offset) { _, note in
+                    Text(note.text)
+                        .font(.system(size: 11))
+                        .foregroundStyle(Theme.textSecondary)
+                }
+            }
+        case let .failed(phrase, details):
+            ErrorBox(title: L("media.job.failed"), message: phrase.text, details: details)
+        case let .skipped(phrase):
+            ErrorBox(title: L("media.job.skipped"), message: phrase.text, details: nil)
         case let .done(notes):
             VStack(alignment: .leading, spacing: 4) {
                 Label(L("media.job.done"), systemImage: "checkmark.circle.fill")
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(Theme.success)
                 ForEach(Array(notes.enumerated()), id: \.offset) { _, note in
-                    Text(note)
+                    Text(note.text)
                         .font(.system(size: 11))
                         .foregroundStyle(Theme.textSecondary)
                 }
@@ -367,6 +394,10 @@ private struct JobBanner: View {
         case .idle, .queued:
             EmptyView()
         }
+    }
+
+    private static func size(_ url: URL) -> String {
+        Localized.size(SafeWriter.fileSize(url))
     }
 
     private func stageKey(_ stage: MediaCleaner.Stage) -> String {
