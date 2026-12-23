@@ -4,17 +4,12 @@ import { Button, Details, dialogs, Empty, MenuRow, Notice, Progress, Sheet, Swit
 import { fileSize, L } from '../app/loc'
 import { useModel } from '../app/observable'
 import { open } from '../app/router'
-import { kindOf, labelOf } from '../engine/formats'
+import { acceptedFiles, kindOf, labelOf } from '../engine/formats'
 import { informativeFields } from '../engine/types'
 import { settings } from '../settings/settings'
 import { BatchSheet } from './BatchSheet'
 import { ConvertSheet } from './ConvertSheet'
 import { media, stateText, type Item } from './model'
-
-/** What the file dialogs of iOS may offer. RAW and rare formats have no common type, so extensions are listed too. */
-const accept = ['image/*', 'video/*', 'audio/*', 'application/pdf', '.docx', '.xlsx', '.pptx', '.svg', '.dng', '.cr2', '.cr3', '.nef', '.arw', '.raf', '.orf', '.rw2',
-  '.heic', '.heif', '.avif', '.webp', '.tif', '.tiff', '.mkv', '.webm', '.avi', '.mpg', '.mpeg', '.3gp', '.flac', '.ogg', '.oga', '.opus', '.aiff', '.aif', '.wav',
-  'application/vnd.openxmlformats-officedocument.wordprocessingml.document'].join(',')
 
 export function MediaScreen() {
   useModel(settings)
@@ -23,7 +18,7 @@ export function MediaScreen() {
   const [sheet, setSheet] = useState<'more' | 'batch' | 'convert' | 'heic' | null>(null)
   const choose = () => input.current?.click()
   const picker = (
-    <input ref={input} type="file" multiple accept={accept} hidden data-testid="files" onChange={(event) => {
+    <input ref={input} type="file" multiple accept={acceptedFiles} hidden data-testid="files" onChange={(event) => {
       const files = [...(event.target.files ?? [])]
       event.target.value = ''
       if (files.length) model.add(files)

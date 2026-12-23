@@ -34,19 +34,27 @@
 > Every PDF, Word, Excel and PowerPoint file remembers its author, editors and software. Blank shows you all of it and removes it
 > safely, without touching a single pixel, audio sample or line of text.
 
-![A photo with GPS coordinates, camera, author and software shown before cleaning](docs/screenshots/media.jpg)
+![A photo with GPS coordinates, camera, author and software shown before cleaning](docs/screenshots/mac-fields.png)
 
 | After Boom: nothing informative left | Convert: almost any format into another |
 |---|---|
-| ![Six files cleaned, 0 fields with information left](docs/screenshots/boom.jpg) | ![Choosing formats and quality for photos, video and audio](docs/screenshots/convert.jpg) |
+| ![Six files cleaned, 0 fields with information left](docs/screenshots/mac-boom.png) | ![Choosing formats and quality for photos, video and audio](docs/screenshots/mac-convert.png) |
 
 | Masking preview: before / after | Text: stock AI phrases, rhythm and dashes |
 |---|---|
-| ![Before/after slider with the exact masking parameters](docs/screenshots/masking.jpg) | ![Text tab: stock AI phrases highlighted, sentence rhythm and dashes counted](docs/screenshots/text.jpg) |
+| ![Before/after slider with the exact masking parameters](docs/screenshots/mac-masking.webp) | ![Text tab: stock AI phrases highlighted, sentence rhythm and dashes counted](docs/screenshots/mac-text.png) |
 
-![Blank on the iPhone: files, fields of a photo, the converter, the same photo in Russian](docs/screenshots/phone.jpg)
+The same on the iPhone: files, what is inside a photo, after Boom, the converter, and the same photo in Russian.
 
-<sub>Screenshots use made-up demo data. Sample photo: Leica M8 RAW from raw.pixls.us (CC0).</sub>
+<p align="center">
+  <img src="docs/screenshots/iphone-files.png" width="19%" alt="Six files on the iPhone with the number of fields in each">
+  <img src="docs/screenshots/iphone-fields.png" width="19%" alt="GPS coordinates and other fields of a photo">
+  <img src="docs/screenshots/iphone-boom.png" width="19%" alt="After Boom: 0 fields with information left in every file">
+  <img src="docs/screenshots/iphone-convert.png" width="19%" alt="Converter with formats for photos, video and audio">
+  <img src="docs/screenshots/iphone-russian.png" width="19%" alt="The same fields of the photo in Russian">
+</p>
+
+<sub>Screenshots use made-up demo data; the iPhone ones are from the iOS simulator. Sample photo: Leica M8 RAW from raw.pixls.us (CC0).</sub>
 
 **More to read:** [engineering notes](docs/ENGINEERING.md) (architecture, how every change is verified, the tricky problems along the
 way), [the phone version](web/README.md), and [facts about the first version (PDF)](docs/blank-facts.pdf): built in one day,
@@ -73,8 +81,8 @@ only for rewriting texts and when you click **Open in Maps**.
 
 ### On the iPhone
 
-Open **[aitela3d.github.io/blank](https://aitela3d.github.io/blank/)** in Safari and tap **Share → Add to Home Screen**. It opens
-like an app and works without the internet. Files are processed on the phone itself and are never uploaded.
+Open **[aitela3d.github.io/blank](https://aitela3d.github.io/blank/)** in Safari, tap **Share**, then **Add to Home Screen**
+(on iOS 27 it is under the last button, the one with an arrow down). It opens like an app and works without the internet. Files are processed on the phone itself and are never uploaded.
 
 ## Mac and iPhone
 
@@ -152,7 +160,7 @@ Every new file is opened again and compared with the source before it is saved.
 - The only third-party Swift code is ZIPFoundation.
 - Network is used only by the Text tab (OpenRouter) and "Open in Maps".
 - About 19,500 lines of Swift and 224 XCTest tests, including real RAW files from 8 cameras by 7 makers.
-- Phone version: React and TypeScript, about 7,700 lines, 45 unit tests and 156 browser tests in WebKit. See [web/README.md](web/README.md).
+- Phone version: React and TypeScript, about 7,700 lines, 46 unit tests and 156 browser tests in WebKit. See [web/README.md](web/README.md).
 - Everything is in English and Russian and switches at once: about 500 UI strings and a dictionary with 9,600+ names of metadata fields
   and 2,000+ of their values (`Localization/`).
 

@@ -44,3 +44,9 @@ const mimeTypes: Partial<Record<Format, string>> = {
   pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
 }
 export const mimeOf = (format: Format) => mimeTypes[format] ?? 'application/octet-stream'
+
+// iOS offers these by "image/*" and "video/*".
+const common = new Set(['jpg', 'jpeg', 'jpe', 'png', 'gif', 'bmp', 'mp4', 'mov', 'm4v'])
+/** What the file dialog may offer. iOS takes "audio/*" for video and knows no RAW, so every such extension is listed. */
+export const acceptedFiles = ['image/*', 'video/*', 'audio/*', ...Object.keys(extensions).filter((name) => !common.has(name)).map((name) => `.${name}`),
+  'application/pdf', ...(['docx', 'xlsx', 'pptx'] as const).map((format) => mimeTypes[format])].join(',')

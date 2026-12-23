@@ -110,7 +110,7 @@ struct MaskPreviewSheet: View {
                     ProgressView()
                 }
             }
-            .frame(width: 820, height: 560)
+            .frame(width: 820, height: 546)
             .clipShape(RoundedRectangle(cornerRadius: Theme.cornerRadius, style: .continuous))
 
             HStack(spacing: 10) {
@@ -122,6 +122,7 @@ struct MaskPreviewSheet: View {
                 Text(summary(params))
                     .font(.system(size: 11, design: .monospaced))
                     .foregroundStyle(Theme.textTertiary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Toggle(L("mask.preview.fullframe"), isOn: $showFullFrame)
                 .toggleStyle(.checkbox)
