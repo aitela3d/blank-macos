@@ -5,7 +5,7 @@
 # Every download is verified against a pinned SHA-256. Every Mach-O is checked
 # with `otool -L`: only /usr/lib and /System/Library are allowed.
 #
-# Usage: scripts/build_vendor.sh [all|perl|perl-copy|exiftool|ffmpeg|zipfoundation|licenses|verify]
+# Usage: scripts/build_vendor.sh [all|perl|perl-copy|perl-clean|exiftool|ffmpeg|zipfoundation|licenses|verify]
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -125,10 +125,23 @@ install_perl_bundle() {
   while IFS= read -r -d '' f; do
     if is_macho "$f"; then codesign -s - -f "$f" 2>/dev/null; check_macho_deps "$f"; fi
   done < <(find "$OUT/perl" -type f \( -perm -u+x -o -name '*.bundle' \) -print0)
+  clean_perl
   mkdir -p "$OUT/licenses"
   install -m 644 "$WORK/perl-$PERL_VER/Artistic" "$OUT/licenses/perl-Artistic.txt"
   install -m 644 "$WORK/perl-$PERL_VER/Copying" "$OUT/licenses/perl-Copying.txt"
   install -m 644 "$WORK/Archive-Zip-$ARCHIVE_ZIP_VER/README.md" "$OUT/licenses/Archive-Zip-README.txt"
+}
+
+# Blank only starts bin/perl. The other scripts, the C headers and the install logs are not used and name the
+# folder where Perl was built, and with it the user of this Mac. Safe to run again on a clean copy.
+clean_perl() {
+  local arch="$OUT/perl/lib/$PERL_VER/darwin-2level"
+  log "Removing parts of Perl that Blank does not use"
+  find "$OUT/perl/bin" -type f ! -name perl -delete
+  rm -rf "$arch/CORE"
+  find "$OUT/perl" -type f \( -name .packlist -o -name perllocal.pod \) -delete
+  LC_ALL=C sed -i '' -E "s#/[^' ]*/Vendor/\.work/perl-install#/perl#g" "$arch/Config_heavy.pl"
+  if grep -rlaF -e "$HOME/" "$OUT"; then die "paths of this Mac are left in the files above"; fi
 }
 
 build_exiftool() {
@@ -210,6 +223,8 @@ Bundled third-party components (all run locally, no network access):
   ExifTool $EXIFTOOL_VER     $EXIFTOOL_URL — by Phil Harvey, License: same as Perl (exiftool-README.txt)
   FFmpeg $FFMPEG_VER       static arm64 build from https://ffmpeg.martin-riedl.de
                         License: GPL v3 (ffmpeg-GPLv3.txt); libraries in ffmpeg-build-info.txt
+                        Source: https://ffmpeg.org/releases/ffmpeg-$FFMPEG_VER.tar.xz,
+                        build script with all libraries: https://git.martin-riedl.de/ffmpeg/build-script
   ZIPFoundation $ZIPF_VER (compiled into the app) — MIT (ZIPFoundation-LICENSE.txt)
 EOF
 }
@@ -240,6 +255,7 @@ case "$step" in
   perl) build_perl ;;
   perl-copy) install_perl_bundle ;;
   exiftool) build_exiftool ;;
+  perl-clean) clean_perl; verify_all ;;
   ffmpeg) build_ffmpeg ;;
   zipfoundation) vendor_zipfoundation ;;
   licenses) write_manifest ;;

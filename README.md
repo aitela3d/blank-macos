@@ -1,17 +1,38 @@
-# Blank
+<p align="center">
+  <img src="docs/icon.png" width="128" height="128" alt="Blank app icon">
+</p>
 
-**Strips hidden metadata from your files, converts them and rewrites texts without breaking their structure.**
-A native macOS app and a web app for the iPhone. Offline by default, no telemetry, no accounts, no subscriptions.
-In English and Russian.
+<h1 align="center">Blank</h1>
+
+<p align="center">
+  <b>Strips hidden metadata from your files, converts them and rewrites texts without breaking their structure.</b><br>
+  A native macOS app and a web app for the iPhone. Offline by default, no telemetry, no accounts, no subscriptions.<br>
+  In English and Russian.<br>
+  <sub>Designed by me, built with Claude Code · <a href="#how-it-was-made">how it was made</a> ·
+  <a href="docs/blank-facts.pdf">facts about the first version (PDF)</a></sub>
+</p>
+
+<p align="center">
+  <img alt="macOS 26+" src="https://img.shields.io/badge/macOS-26%2B-111827?logo=apple&logoColor=white">
+  <img alt="Apple silicon" src="https://img.shields.io/badge/Apple%20silicon-arm64-111827">
+  <img alt="Swift 6" src="https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white">
+  <img alt="SwiftUI" src="https://img.shields.io/badge/UI-SwiftUI-5A9BE0">
+  <img alt="Works offline" src="https://img.shields.io/badge/works-offline-2EA043">
+  <img alt="Phone version: React and TypeScript" src="https://img.shields.io/badge/phone-React%20%2B%20TypeScript-3178C6?logo=typescript&logoColor=white">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-420%2B%20passing-2EA043">
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/code-MIT-blue"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/aitela3d/blank-macos/releases/latest/download/Blank.dmg"><img alt="Download Blank for Mac" src="https://img.shields.io/badge/Download-Blank%20for%20Mac-2EA043?style=for-the-badge&logo=apple&logoColor=white"></a><br>
+  <sub>Free · 70 MB · macOS 26+ on Apple silicon · <a href="#install">first launch steps</a></sub><br><br>
+  <a href="https://aitela3d.github.io/blank/"><img alt="Open Blank on a phone" src="https://img.shields.io/badge/Open-Blank%20on%20a%20phone-C2453D?style=for-the-badge&logo=safari&logoColor=white"></a><br>
+  <sub>Opens in Safari · works offline · <a href="#on-the-iphone">how to add it to the Home Screen</a></sub>
+</p>
 
 > Every photo carries GPS coordinates, the camera serial number and the exact second it was taken.
 > Every PDF, Word, Excel and PowerPoint file remembers its author, editors and software. Blank shows you all of it and removes it
 > safely, without touching a single pixel, audio sample or line of text.
-
-### **[Open Blank on your phone →](https://aitela3d.github.io/blank/)**
-
-In Safari tap Share → Add to Home Screen, and it opens like an app and works without the internet.
-Files are processed on the phone itself and are never uploaded.
 
 ![A photo with GPS coordinates, camera, author and software shown before cleaning](docs/screenshots/media.jpg)
 
@@ -30,6 +51,30 @@ Files are processed on the phone itself and are never uploaded.
 **More to read:** [engineering notes](docs/ENGINEERING.md) (architecture, how every change is verified, the tricky problems along the
 way), [the phone version](web/README.md), and [facts about the first version (PDF)](docs/blank-facts.pdf): built in one day,
 with the time, cost and code size in charts.
+
+## Install
+
+### On the Mac
+
+You need a Mac with Apple silicon and macOS 26 or later. Everything Blank uses is inside the app, there is nothing else to install.
+
+1. Download **[Blank.dmg](https://github.com/aitela3d/blank-macos/releases/latest/download/Blank.dmg)** from the
+   [latest release](https://github.com/aitela3d/blank-macos/releases/latest).
+2. Open it and drag **Blank** into **Applications**.
+3. Open Blank. The first time, macOS says it could not verify the app, because Blank is a free app that is not notarized by
+   Apple. Click **Done**, then go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway** next to the
+   message about Blank. Confirm with your password or Touch ID.
+
+You only need to do this once. Blank never updates itself: to update, download the new version and replace the app. Settings and
+history stay.
+
+Rewriting texts needs your own [OpenRouter](https://openrouter.ai) key; everything else works without one. Blank uses the internet
+only for rewriting texts and when you click **Open in Maps**.
+
+### On the iPhone
+
+Open **[aitela3d.github.io/blank](https://aitela3d.github.io/blank/)** in Safari and tap **Share → Add to Home Screen**. It opens
+like an app and works without the internet. Files are processed on the phone itself and are never uploaded.
 
 ## Mac and iPhone
 
@@ -111,15 +156,16 @@ Every new file is opened again and compared with the source before it is saved.
 - Everything is in English and Russian and switches at once: about 500 UI strings and a dictionary with 9,600+ names of metadata fields
   and 2,000+ of their values (`Localization/`).
 
-## Build
+## Build from source
 
 ```bash
 scripts/build_vendor.sh all   # builds Perl, fetches ExifTool and FFmpeg (pinned checksums)
 scripts/fetch_raw_fixtures.sh # CC0 RAW samples from raw.pixls.us, tests only
 scripts/test.sh               # build + all tests, fails on any warning
+scripts/release.sh            # builds build/release/Blank.dmg
 ```
 
-Requires macOS 26, Xcode 27, Apple Silicon. Ad-hoc signed, not sandboxed, for personal use.
+Requires macOS 26, Xcode 27, Apple Silicon. The app is ad-hoc signed and not sandboxed.
 
 ## How it was made
 
@@ -132,6 +178,7 @@ I wrote the product spec: priorities, formats, safety rules, UI. Claude Code imp
 
 ## Licenses
 
-The code of Blank is under the [MIT license](LICENSE). Bundled tools keep their own licenses (see `Vendor/Tools/licenses`; in the phone
-version: Settings → Licenses): FFmpeg is GPL v3, Perl and ExifTool use
-the Artistic License / GPL. Test RAW samples are CC0 (raw.pixls.us).
+The code of Blank is under the [MIT license](LICENSE). Bundled tools keep their own licenses (on the Mac: Settings → Licenses of
+built-in tools, on the phone: Settings → Licenses): FFmpeg is GPL v3, Perl and ExifTool use the Artistic License / GPL. Blank starts them as separate programs. The source of FFmpeg in the Mac app:
+[ffmpeg-9.0.2.tar.xz](https://ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz) and the
+[build script with all its libraries](https://git.martin-riedl.de/ffmpeg/build-script). Test RAW samples are CC0 (raw.pixls.us).
