@@ -37,7 +37,7 @@ is read back.
 | Video, audio | MP3, M4A, WAV | copied when possible, otherwise encoded |
 
 Safari returns PNG data under the name of HEIC, AVIF or TIFF, so these are not offered and the first bytes of every
-result are checked. Measured in the simulator on an M2 Pro: a 12-megapixel photo 0.6–1.4 s, a 4-minute song to MP3
+result are checked. Measured in the simulator on a Mac: a 12-megapixel photo 0.6–1.4 s, a 4-minute song to MP3
 2.2 s, a minute of 1080p video 2.3 s. Peak memory: about 730 MB for thirty 12-megapixel photos, 1.4 GB for one
 48-megapixel WebP.
 

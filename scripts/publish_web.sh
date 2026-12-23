@@ -19,6 +19,9 @@ git archive HEAD web Blank Localization Vendor/Tools/licenses | tar -x -C "$WORK
 (cd "$WORK/src/web" && ln -s "$ROOT/web/node_modules" node_modules && npm run build > "$WORK/build.log" 2>&1) || { tail -30 "$WORK/build.log"; exit 1; }
 cp -R "$WORK/src/web/dist/." "$WORK/pages/"
 touch "$WORK/pages/.nojekyll"
+# The presentation is for people who open the repository. It is added after the build, so the app never downloads it.
+git archive HEAD docs/blank-en.pdf docs/blank-ru.pdf | tar -x -C "$WORK/src"
+cp "$WORK/src/docs/blank-en.pdf" "$WORK/src/docs/blank-ru.pdf" "$WORK/pages/"
 
 echo "==> Checking that nothing personal and no keys leave"
 # A rule of the cleaner itself contains "/Users/|": only a path with a name after it counts.

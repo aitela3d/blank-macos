@@ -9,7 +9,7 @@
   A native macOS app and a web app for the iPhone. Offline by default, no telemetry, no accounts, no subscriptions.<br>
   In English and Russian.<br>
   <sub>Designed by me, built with Claude Code · <a href="#how-it-was-made">how it was made</a> ·
-  <a href="docs/blank-facts.pdf">facts about the first version (PDF)</a></sub>
+  Blank in 9 pages (PDF): <a href="docs/blank-en.pdf">English</a>, <a href="docs/blank-ru.pdf">Russian</a></sub>
 </p>
 
 <p align="center">
@@ -57,8 +57,8 @@ The same on the iPhone: files, what is inside a photo, after Boom, the converter
 <sub>Screenshots use made-up demo data; the iPhone ones are from the iOS simulator. Sample photo: Leica M8 RAW from raw.pixls.us (CC0).</sub>
 
 **More to read:** [engineering notes](docs/ENGINEERING.md) (architecture, how every change is verified, the tricky problems along the
-way), [the phone version](web/README.md), and [facts about the first version (PDF)](docs/blank-facts.pdf): built in one day,
-with the time, cost and code size in charts.
+way), [the phone version](web/README.md), and Blank in 9 pages (PDF, [English](docs/blank-en.pdf) and
+[Russian](docs/blank-ru.pdf)): what it does, how it keeps files safe and how it was made.
 
 ## Install
 
@@ -177,12 +177,8 @@ Requires macOS 26, Xcode 27, Apple Silicon. The app is ad-hoc signed and not san
 
 ## How it was made
 
-I wrote the product spec: priorities, formats, safety rules, UI. Claude Code implemented it stage by stage, with tests at every step.
-
-- **November 2026, first version** (Claude Opus 5.5): the Mac app in about three hours of agent time. The time, cost, 15 stages and code
-  size are in the [facts PDF](docs/blank-facts.pdf).
-- **December 2026** (Claude Opus 5.6): a full review, the converter, Excel and PowerPoint, the phone version, metadata fields in two
-  languages.
+I wrote the product spec: priorities, formats, safety rules, UI. Claude Code (Claude Opus 5.5 and 5.6) implemented it stage by stage,
+with tests at every step. All of it, from the first version to the release for the Mac and the iPhone, took under 15 hours of work.
 
 ## Licenses
 
